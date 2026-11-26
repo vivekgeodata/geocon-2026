@@ -1,0 +1,701 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+  Search,
+  Users,
+  XCircle,
+} from "lucide-react";
+import { CATEGORY_LABELS } from "@/data/conference";
+import { Modal } from "@/components/ui/Modal";
+import { StatusBadge, deriveRegistrationStage } from "@/components/ui/StatusBadge";
+import { useToast } from "@/components/ui/ToastProvider";
+
+interface AdminStats {
+  totalUsers: number;
+  verifiedUsers: number;
+  totalAbstracts: number;
+  pendingVerifications: number;
+  approved: number;
+  rejected: number;
+  byCategory: Record<string, number>;
+}
+
+interface RegistrationRow {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  institution: string;
+  category: string;
+  cityCountry: string;
+  isVerified: boolean;
+  registrationCode: string | null;
+  expectedFee: number;
+  createdAt: string;
+  abstract: {
+    id: string;
+    title: string;
+    authors: string;
+    presentingEmail: string;
+    mode: string;
+    body: string;
+    wordCount: number;
+    submittedAt: string;
+  } | null;
+  payment: {
+    id: string;
+    amount: number;
+    transactionId: string;
+    paidDate: string;
+    status: string;
+    adminRemark: string | null;
+    reviewedAt: string | null;
+    reviewedBy: string | null;
+  } | null;
+}
+
+export function RegistrationsClient() {
+  const { showToast } = useToast();
+
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [rows, setRows] = useState<RegistrationRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [modeFilter, setModeFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
+
+  const [selected, setSelected] = useState<RegistrationRow | null>(null);
+  const [remark, setRemark] = useState("");
+  const [reviewing, setReviewing] = useState(false);
+  const [copiedTx, setCopiedTx] = useState(false);
+
+  const fetchStats = useCallback(async () => {
+    const res = await fetch("/api/admin/stats", { cache: "no-store" });
+    if (res.ok) {
+      setStats(await res.json());
+    }
+  }, []);
+
+  const fetchRows = useCallback(async () => {
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams({
+        page: String(page),
+        limit: "10",
+        status: statusFilter,
+        category: categoryFilter,
+        mode: modeFilter,
+        search,
+      });
+      const res = await fetch(`/api/admin/registrations?${qs.toString()}`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRows(data.items);
+        setTotal(data.total);
+        setTotalPages(data.totalPages);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [page, statusFilter, categoryFilter, modeFilter, search]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRows();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [fetchRows]);
+
+  const openDetail = (row: RegistrationRow) => {
+    setSelected(row);
+    setRemark(row.payment?.adminRemark || "");
+    setCopiedTx(false);
+  };
+
+  const handleCopyTxId = async (txId: string) => {
+    try {
+      await navigator.clipboard.writeText(txId);
+      setCopiedTx(true);
+      showToast("Transaction ID copied to clipboard", "success");
+      setTimeout(() => setCopiedTx(false), 2000);
+    } catch {
+      showToast("Unable to copy automatically. Select and copy manually.", "error");
+    }
+  };
+
+  const handleReview = async (action: "APPROVED" | "REJECTED") => {
+    if (!selected) return;
+    if (action === "REJECTED" && remark.trim().length < 3) {
+      showToast("Please enter a rejection remark before rejecting.", "error");
+      return;
+    }
+
+    setReviewing(true);
+    try {
+      const res = await fetch(`/api/admin/registrations/${selected.id}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, adminRemark: remark }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Unable to submit review", "error");
+        return;
+      }
+
+      showToast(data.message || `Registration ${action.toLowerCase()}.`, "success");
+      setSelected((prev) =>
+        prev
+          ? {
+              ...prev,
+              registrationCode: data.registrationCode ?? prev.registrationCode,
+              payment: data.payment,
+            }
+          : null
+      );
+      await Promise.all([fetchStats(), fetchRows()]);
+    } catch {
+      showToast("Network error while saving review.", "error");
+    } finally {
+      setReviewing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Top KPI Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        {[
+          {
+            label: "Total Users",
+            value: stats?.totalUsers ?? "—",
+            sub: stats ? `${stats.verifiedUsers} verified` : "",
+            tone: "bg-white border-ice-border text-navy",
+          },
+          {
+            label: "Abstracts",
+            value: stats?.totalAbstracts ?? "—",
+            sub: "Submitted",
+            tone: "bg-white border-ice-border text-teal",
+          },
+          {
+            label: "Pending Review",
+            value: stats?.pendingVerifications ?? "—",
+            sub: "Awaiting action",
+            tone: "bg-amber-50 border-gold text-amber-900",
+          },
+          {
+            label: "Approved",
+            value: stats?.approved ?? "—",
+            sub: "Confirmed",
+            tone: "bg-emerald-50 border-emerald-300 text-emerald-900",
+          },
+          {
+            label: "Rejected",
+            value: stats?.rejected ?? "—",
+            sub: "Needs correction",
+            tone: "bg-red-50 border-red-300 text-red-900",
+          },
+        ].map((card) => (
+          <div
+            key={card.label}
+            className={`rounded-2xl border p-5 shadow-soft ${card.tone}`}
+          >
+            <div className="text-xs font-heading font-bold uppercase tracking-wider opacity-75">
+              {card.label}
+            </div>
+            <div className="text-3xl font-heading font-extrabold mt-1">{card.value}</div>
+            {card.sub && <div className="text-xs opacity-75 mt-1">{card.sub}</div>}
+          </div>
+        ))}
+      </div>
+
+      {/* Category Totals & Export Actions */}
+      <div className="bg-white rounded-3xl p-6 border border-ice-border shadow-soft flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-teal">
+            <Users className="w-4 h-4" /> Totals by Category
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+              <span
+                key={key}
+                className="inline-flex items-center gap-2 rounded-full bg-ice px-3.5 py-1.5 text-xs font-semibold text-navy"
+              >
+                <span>{label}:</span>
+                <strong className="text-teal font-heading">
+                  {stats?.byCategory?.[key] ?? 0}
+                </strong>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <a
+            href="/api/admin/export?format=csv"
+            className="inline-flex items-center gap-1.5 rounded-full bg-ice border border-ice-border px-4 py-2 text-xs font-heading font-bold text-navy hover:bg-ice-border/50 transition"
+          >
+            <Download className="w-3.5 h-3.5 text-teal" />
+            Export CSV
+          </a>
+          <a
+            href="/api/admin/export?format=xlsx"
+            className="inline-flex items-center gap-1.5 rounded-full bg-navy text-white px-4 py-2 text-xs font-heading font-bold hover:bg-navy-light transition"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-gold" />
+            Export Excel (.xlsx)
+          </a>
+          <a
+            href="/api/admin/abstracts/download?format=pdf"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-4 py-2 text-xs font-heading font-bold hover:bg-gold-light transition"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Download All Abstracts (PDF)
+          </a>
+          <a
+            href="/api/admin/abstracts/download?format=txt"
+            className="inline-flex items-center gap-1.5 rounded-full border border-navy/20 px-4 py-2 text-xs font-heading font-bold text-navy hover:bg-ice transition"
+          >
+            Abstracts (.txt)
+          </a>
+        </div>
+      </div>
+
+      {/* Filters & Search */}
+      <div className="bg-white rounded-3xl border border-ice-border shadow-soft overflow-hidden">
+        <div className="p-5 border-b border-ice-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search name, email, Transaction ID, title..."
+              className="w-full rounded-xl border border-ice-border pl-9 pr-3 py-2 text-sm focus:border-teal focus:outline-none"
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-ice-border px-3 py-2 text-sm bg-white focus:border-teal focus:outline-none"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="PENDING">Under Review</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="PAYMENT_PENDING">Abstract Submitted / Payment Pending</option>
+            <option value="NOT_SUBMITTED">Not Submitted</option>
+          </select>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-ice-border px-3 py-2 text-sm bg-white focus:border-teal focus:outline-none"
+          >
+            <option value="ALL">All Categories</option>
+            {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={modeFilter}
+            onChange={(e) => {
+              setModeFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-ice-border px-3 py-2 text-sm bg-white focus:border-teal focus:outline-none"
+          >
+            <option value="ALL">Oral &amp; Poster (All Modes)</option>
+            <option value="ORAL">Oral Only</option>
+            <option value="POSTER">Poster Only</option>
+          </select>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-ice-soft border-b border-ice-border text-[11px] font-heading font-bold uppercase tracking-wider text-navy">
+              <tr>
+                <th className="px-5 py-3.5">Participant</th>
+                <th className="px-5 py-3.5">Category &amp; Affiliation</th>
+                <th className="px-5 py-3.5">Abstract</th>
+                <th className="px-5 py-3.5">Fee / Transaction ID</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ice-border">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                    <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-teal" />
+                    Loading registrations...
+                  </td>
+                </tr>
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                    No registrations match the current filters.
+                  </td>
+                </tr>
+              ) : (
+                rows.map((row) => {
+                  const stage = deriveRegistrationStage(
+                    Boolean(row.abstract),
+                    row.payment?.status
+                  );
+                  const amountMismatch =
+                    Boolean(row.payment) && row.payment?.amount !== row.expectedFee;
+
+                  return (
+                    <tr
+                      key={row.id}
+                      onClick={() => openDetail(row)}
+                      className="hover:bg-ice-soft/70 cursor-pointer transition"
+                    >
+                      <td className="px-5 py-4">
+                        <div className="font-heading font-bold text-navy">{row.name}</div>
+                        <div className="text-xs text-slate-500">{row.email}</div>
+                        {row.registrationCode && (
+                          <div className="text-[11px] font-bold text-emerald-700 mt-0.5">
+                            ID: {row.registrationCode}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="font-semibold text-teal text-xs">
+                          {CATEGORY_LABELS[row.category] || row.category}
+                        </div>
+                        <div className="text-xs text-slate-600 line-clamp-1">
+                          {row.institution}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        {row.abstract ? (
+                          <div>
+                            <span className="inline-block rounded-full bg-navy/10 text-navy px-2 py-0.5 text-[10px] font-heading font-bold uppercase">
+                              {row.abstract.mode}
+                            </span>
+                            <div className="text-xs text-slate-700 font-medium mt-1 line-clamp-1 max-w-[220px]">
+                              {row.abstract.title}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400">Not submitted</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        {row.payment ? (
+                          <div className="text-xs space-y-0.5">
+                            <div className="flex items-center gap-1.5">
+                              <strong className="text-navy">INR {row.payment.amount}/-</strong>
+                              {amountMismatch && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 text-[10px] font-bold">
+                                  <AlertTriangle className="w-3 h-3" />
+                                  Due {row.expectedFee}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-slate-500 font-mono">
+                              {row.payment.transactionId}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400">
+                            Pending (Due INR {row.expectedFee}/-)
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <StatusBadge stage={stage} />
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDetail(row);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-ice hover:bg-navy hover:text-white text-navy px-3.5 py-1.5 text-xs font-heading font-bold transition"
+                        >
+                          <Eye className="w-3.5 h-3.5" /> Inspect
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="px-5 py-4 border-t border-ice-border flex items-center justify-between text-xs text-slate-600">
+          <span>
+            Showing page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex items-center gap-1 rounded-lg border border-ice-border px-3 py-1.5 font-semibold disabled:opacity-40 hover:bg-ice"
+            >
+              <ChevronLeft className="w-4 h-4" /> Prev
+            </button>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="inline-flex items-center gap-1 rounded-lg border border-ice-border px-3 py-1.5 font-semibold disabled:opacity-40 hover:bg-ice"
+            >
+              Next <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Participant Detail + Payment Verification Modal */}
+      <Modal
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected ? `Registration Review — ${selected.name}` : "Review"}
+        maxWidthClass="max-w-4xl"
+      >
+        {selected && (
+          <div className="space-y-6">
+            {/* Profile Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-ice-soft rounded-2xl p-4 border border-ice-border">
+              <div>
+                <div className="font-bold uppercase text-slate-400">Participant</div>
+                <div className="font-bold text-navy text-sm mt-0.5">{selected.name}</div>
+                <div className="text-slate-600">{selected.email}</div>
+                <div className="text-slate-600">{selected.phone}</div>
+              </div>
+              <div>
+                <div className="font-bold uppercase text-slate-400">Affiliation &amp; Category</div>
+                <div className="font-bold text-teal mt-0.5">
+                  {CATEGORY_LABELS[selected.category] || selected.category}
+                </div>
+                <div className="text-slate-700">{selected.institution}</div>
+                <div className="text-slate-500">{selected.cityCountry || "India"}</div>
+              </div>
+              <div>
+                <div className="font-bold uppercase text-slate-400">Verification &amp; ID</div>
+                <div className="mt-1">
+                  <StatusBadge
+                    stage={deriveRegistrationStage(
+                      Boolean(selected.abstract),
+                      selected.payment?.status
+                    )}
+                  />
+                </div>
+                {selected.registrationCode && (
+                  <div className="font-mono font-bold text-navy mt-1.5">
+                    {selected.registrationCode}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Abstract Block */}
+            <div className="bg-white rounded-2xl border border-ice-border p-5 space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="font-heading font-extrabold text-navy text-sm uppercase tracking-wider">
+                  Submitted Abstract
+                </h4>
+                {selected.abstract && (
+                  <span className="text-xs font-bold text-teal">
+                    {selected.abstract.mode} &middot; {selected.abstract.wordCount} words
+                  </span>
+                )}
+              </div>
+              {selected.abstract ? (
+                <div className="space-y-2 text-sm">
+                  <div className="font-heading font-bold text-navy text-base">
+                    {selected.abstract.title}
+                  </div>
+                  <div className="text-xs text-slate-600">
+                    <strong>Authors:</strong> {selected.abstract.authors}
+                  </div>
+                  <div className="text-xs text-slate-600">
+                    <strong>Presenting Email:</strong> {selected.abstract.presentingEmail}
+                  </div>
+                  <div className="mt-2 bg-ice-soft rounded-xl p-4 text-xs sm:text-sm text-slate-700 whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto">
+                    {selected.abstract.body}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">No abstract submitted yet.</p>
+              )}
+            </div>
+
+            {/* Payment Verification Details + Copy Tx ID + Approve/Reject */}
+            <div className="bg-white rounded-2xl border border-ice-border p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-heading font-extrabold text-navy text-sm uppercase tracking-wider">
+                  Payment Verification Details
+                </h4>
+                {selected.payment && selected.payment.amount !== selected.expectedFee && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-400 px-3 py-1 text-xs font-heading font-bold text-amber-900">
+                    <AlertTriangle className="w-4 h-4 text-amber-700" />
+                    Amount Mismatch: Paid INR {selected.payment.amount}/- vs Fee Due INR{" "}
+                    {selected.expectedFee}/-
+                  </span>
+                )}
+              </div>
+
+              {selected.payment ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-ice rounded-2xl p-4 border border-ice-border">
+                    <div>
+                      <div className="text-slate-500 uppercase font-bold text-[10px]">
+                        Fee Due
+                      </div>
+                      <div className="font-heading font-extrabold text-navy text-sm mt-0.5">
+                        INR {selected.expectedFee}/-
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500 uppercase font-bold text-[10px]">
+                        Amount Paid
+                      </div>
+                      <div
+                        className={`font-heading font-extrabold text-sm mt-0.5 ${
+                          selected.payment.amount !== selected.expectedFee
+                            ? "text-amber-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        INR {selected.payment.amount}/-
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500 uppercase font-bold text-[10px]">
+                        Payment Date
+                      </div>
+                      <div className="font-bold text-navy text-sm mt-0.5">
+                        {selected.payment.paidDate.slice(0, 10)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500 uppercase font-bold text-[10px]">
+                        Transaction / UTR ID
+                      </div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="font-mono font-bold text-navy text-sm break-all">
+                          {selected.payment.transactionId}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTxId(selected.payment!.transactionId)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-ice border border-ice-border hover:bg-navy hover:text-white text-navy px-4 py-2 text-xs font-heading font-bold transition"
+                    >
+                      {copiedTx ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          Copied Transaction ID
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 text-teal" />
+                          Copy Transaction ID
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Admin Remark & Decision Buttons */}
+                  <div className="space-y-3 pt-2 border-t border-ice-border">
+                    <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy">
+                      Admin Remark (required when rejecting; optional note when approving)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={remark}
+                      onChange={(e) => setRemark(e.target.value)}
+                      placeholder="e.g. UTR verified against bank statement / Transaction ID not found..."
+                      className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none"
+                    />
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        disabled={reviewing}
+                        onClick={() => handleReview("APPROVED")}
+                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white px-6 py-2.5 font-heading font-bold text-sm hover:bg-emerald-700 disabled:opacity-60 transition"
+                      >
+                        {reviewing ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4" />
+                        )}
+                        Approve Registration
+                      </button>
+                      <button
+                        type="button"
+                        disabled={reviewing}
+                        onClick={() => handleReview("REJECTED")}
+                        className="inline-flex items-center gap-2 rounded-full bg-red-600 text-white px-6 py-2.5 font-heading font-bold text-sm hover:bg-red-700 disabled:opacity-60 transition"
+                      >
+                        <XCircle className="w-4 h-4" />
+                        Reject Payment
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Participant has not submitted payment details yet. Fee due: INR{" "}
+                  {selected.expectedFee}/-.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

@@ -1,0 +1,129 @@
+import React from "react";
+import type { Metadata } from "next";
+import { ABOUT_COPY } from "@/data/conference";
+import { PageHeader } from "@/components/layout/PageHeader";
+
+export const metadata: Metadata = {
+  title: "About Us",
+  description:
+    "About Cochin University of Science and Technology (CUSAT), the School of Marine Sciences, and the Department of Marine Geology and Geophysics.",
+};
+
+export default function AboutPage() {
+  return (
+    <div>
+      <PageHeader
+        kicker="GEOCON-2026 · Academic Heritage"
+        title="About Us"
+        subtitle="Over five decades of excellence in marine geology, geophysics, oceanography, and polar sciences along the Arabian Sea coast in Kochi."
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+        {/* CUSAT Campus Feature */}
+        <section className="space-y-8">
+          <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">
+            <img
+              src="/images/cusat-campus.jpg"
+              alt="Cochin University of Science and Technology (CUSAT) campus"
+              className="w-full h-64 sm:h-96 object-cover"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="bg-white rounded-3xl p-8 border border-ice-border shadow-soft space-y-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/logos/cusat-slot.svg"
+                  alt="CUSAT logo slot"
+                  className="w-14 h-14 object-contain shrink-0"
+                />
+                <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-teal">
+                  {ABOUT_COPY.cusat.title}
+                </h2>
+              </div>
+              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
+                {ABOUT_COPY.cusat.body}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-3xl p-8 border border-ice-border shadow-soft space-y-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/logos/sms-slot.svg"
+                  alt="School of Marine Sciences logo slot"
+                  className="w-14 h-14 object-contain shrink-0"
+                />
+                <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-teal">
+                  {ABOUT_COPY.school.title}
+                </h2>
+              </div>
+              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
+                {ABOUT_COPY.school.body}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Department of Marine Geology and Geophysics + 1976 / 1992 / 2026 Timeline */}
+        <section className="space-y-8">
+          <div className="space-y-2">
+            <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
+              Host Department
+            </p>
+            <h2 className="text-3xl font-heading font-extrabold text-navy">
+              {ABOUT_COPY.department.title}
+            </h2>
+          </div>
+
+          <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">
+            <img
+              src="/images/marine-sciences-campus.jpg"
+              alt="Department of Marine Geology and Geophysics lakeside campus"
+              className="w-full h-56 sm:h-80 object-cover"
+            />
+          </div>
+
+          <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base max-w-4xl">
+            {ABOUT_COPY.department.paragraphs.map((p) => (
+              <p key={p.slice(0, 24)}>{p}</p>
+            ))}
+          </div>
+
+          {/* Timeline Cards matching Brochure Page 3 */}
+          <div className="pt-4">
+            <h3 className="text-sm font-heading font-bold tracking-[0.2em] uppercase text-navy mb-5">
+              Departmental Timeline
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {ABOUT_COPY.department.milestones.map((m) => (
+                <div
+                  key={m.year}
+                  className={`rounded-3xl p-8 transition ${
+                    m.featured
+                      ? "bg-navy text-white shadow-card"
+                      : "bg-ice text-navy border border-ice-border"
+                  }`}
+                >
+                  <div
+                    className={`text-4xl sm:text-5xl font-heading font-extrabold ${
+                      m.featured ? "text-gold" : "text-teal"
+                    }`}
+                  >
+                    {m.year}
+                  </div>
+                  <p
+                    className={`mt-3 text-base font-medium leading-snug ${
+                      m.featured ? "text-slate-100" : "text-slate-700"
+                    }`}
+                  >
+                    {m.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

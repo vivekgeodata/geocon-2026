@@ -1,0 +1,103 @@
+import { Prisma } from "@prisma/client";
+import { NextRequest, NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/lib/auth";
+import { verifySameOrigin } from "@/lib/csrf";
+import { prisma } from "@/lib/prisma";
+import { getFeeForCategory, getSiteSettings } from "@/lib/settings";
+import { trySendSubmissionReceivedEmail } from "@/lib/submission-email";
+import { paymentSchema } from "@/lib/validators";
+
+const DUPLICATE_TX_MESSAGE =
+  "This transaction ID has already been used. Please check and re-enter.";
+
+export async function POST(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+
+  const sessionUser = await getAuthenticatedUser();
+  if (!sessionUser) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+
+  try {
+    const existingPayment = await prisma.payment.findUnique({
+      where: { userId: sessionUser.id },
+    });
+
+    if (existingPayment?.status === "APPROVED") {
+      return NextResponse.json(
+        { error: "Your registration payment is already approved." },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const parsed = paymentSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.errors[0]?.message || "Invalid payment details" },
+        { status: 400 }
+      );
+    }
+
+    const settings = await getSiteSettings();
+    const expectedFee = getFeeForCategory(sessionUser.category, settings.fees);
+    const amountPaid = expectedFee;
+
+    const duplicate = await prisma.payment.findFirst({
+      where: {
+        transactionId: parsed.data.transactionId,
+        userId: { not: sessionUser.id },
+      },
+      select: { id: true },
+    });
+
+    if (duplicate) {
+      return NextResponse.json({ error: DUPLICATE_TX_MESSAGE }, { status: 409 });
+    }
+
+    const payment = await prisma.payment.upsert({
+      where: { userId: sessionUser.id },
+      update: {
+        amount: amountPaid,
+        transactionId: parsed.data.transactionId,
+        paidDate: new Date(`${parsed.data.paidDate}T00:00:00+05:30`),
+        status: "PENDING",
+        adminRemark: null,
+        reviewedAt: null,
+        reviewedBy: null,
+      },
+      create: {
+        userId: sessionUser.id,
+        amount: amountPaid,
+        transactionId: parsed.data.transactionId,
+        paidDate: new Date(`${parsed.data.paidDate}T00:00:00+05:30`),
+        status: "PENDING",
+      },
+    });
+
+    // Sends ONE "Submission Received" email only if abstract also exists
+    // and receivedEmailSentAt is still empty.
+    await trySendSubmissionReceivedEmail(sessionUser.id);
+
+    return NextResponse.json(
+      {
+        message: "Payment details submitted successfully.",
+        payment,
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json({ error: DUPLICATE_TX_MESSAGE }, { status: 409 });
+    }
+    const message = error instanceof Error ? error.message : "Failed to save payment details";
+    console.error("Payment submission error:", error);
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}

@@ -1,0 +1,112 @@
+import React from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, QrCode, FileCheck2 } from "lucide-react";
+import { CATEGORY_LABELS } from "@/data/conference";
+import { getSiteSettings } from "@/lib/settings";
+import { PageHeader } from "@/components/layout/PageHeader";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Registration & Fees",
+  description:
+    "GEOCON-2026 registration fee structure across Faculty/Scientists, Post-Docs, Research Scholars, and Students.",
+};
+
+export default async function RegistrationPage() {
+  const settings = await getSiteSettings();
+  const { fees } = settings;
+
+  const feeRows = [
+    { key: "FACULTY_SCIENTIST", amount: fees.FACULTY_SCIENTIST },
+    { key: "POST_DOC", amount: fees.POST_DOC },
+    { key: "RESEARCH_SCHOLAR", amount: fees.RESEARCH_SCHOLAR },
+    { key: "STUDENT", amount: fees.STUDENT },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        kicker="Participation & Fee Structure"
+        title="Registration & Fees"
+        subtitle="Complete your registration online by submitting your abstract and uploading payment verification proof through your participant dashboard."
+      />
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+        {/* Brochure-style Fee Rows */}
+        <section className="space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
+            Registration Fee
+          </h2>
+          <div className="space-y-3.5">
+            {feeRows.map((row) => (
+              <div
+                key={row.key}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-ice rounded-2xl px-6 py-5 border border-ice-border"
+              >
+                <span className="text-base sm:text-lg font-semibold text-navy">
+                  {CATEGORY_LABELS[row.key]}
+                </span>
+                <span className="text-xl sm:text-2xl font-heading font-extrabold text-teal">
+                  INR {row.amount}/-
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* How Registration Works */}
+        <section className="bg-white rounded-3xl p-8 border border-ice-border shadow-card space-y-6">
+          <h3 className="text-xl font-heading font-extrabold text-navy">
+            Online Registration Workflow
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
+              <CheckCircle2 className="w-6 h-6 text-teal" />
+              <h4 className="font-heading font-bold text-navy text-sm">
+                1. Account &amp; OTP Verification
+              </h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Create an account with your category and verify your email using the 6-digit OTP.
+              </p>
+            </div>
+            <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
+              <FileCheck2 className="w-6 h-6 text-teal" />
+              <h4 className="font-heading font-bold text-navy text-sm">
+                2. Submit Your Abstract
+              </h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Enter title, authors, presenting author email, Oral/Poster mode, and ~300-word text.
+              </p>
+            </div>
+            <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
+              <QrCode className="w-6 h-6 text-teal" />
+              <h4 className="font-heading font-bold text-navy text-sm">
+                3. Pay via QR &amp; Upload Receipt
+              </h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Pay your category fee using the dashboard QR code, enter Transaction/UTR ID, and upload proof.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 rounded-full bg-gold text-navy px-6 py-3 font-heading font-bold text-sm hover:bg-gold-light transition"
+            >
+              Create Participant Account <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-full border border-navy/20 text-navy px-6 py-3 font-heading font-bold text-sm hover:bg-ice transition"
+            >
+              Already Registered? Log In
+            </Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

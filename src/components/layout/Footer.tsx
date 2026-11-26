@@ -1,0 +1,97 @@
+import React from "react";
+import Link from "next/link";
+import { Mail, MapPin } from "lucide-react";
+import { CONFERENCE_INFO } from "@/data/conference";
+import { InstitutionalLogos } from "./InstitutionalLogos";
+
+export function Footer() {
+  return (
+    <footer className="mt-auto">
+      {/* Kochi Sunset Scenic Divider matching Brochure Page 8 */}
+      <div className="relative h-36 sm:h-48 w-full overflow-hidden">
+        <img
+          src="/images/kochi-sunset.jpg"
+          alt="Fort Kochi sunset with Chinese fishing nets"
+          className="h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-navy/20 to-navy" />
+      </div>
+
+      {/* Main Deep Navy Footer */}
+      <div className="bg-navy text-white pt-6 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+            <div className="space-y-3">
+              <div className="font-heading font-extrabold text-3xl tracking-tight">
+                GEOCON<span className="text-gold-gradient">-2026</span>
+              </div>
+              <p className="text-slate-300 text-sm">{CONFERENCE_INFO.fullName}</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {CONFERENCE_INFO.tagline}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-xs font-heading font-bold tracking-[0.2em] uppercase text-gold">
+                Contact
+              </p>
+              <a
+                href={`mailto:${CONFERENCE_INFO.email}`}
+                className="inline-flex items-center gap-2 text-base font-heading font-bold text-white hover:text-gold transition"
+              >
+                <Mail className="w-4 h-4 text-gold" />
+                {CONFERENCE_INFO.email}
+              </a>
+              <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
+                <MapPin className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />
+                <span>{CONFERENCE_INFO.address}</span>
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-xs font-heading font-bold tracking-[0.2em] uppercase text-gold">
+                Quick Links
+              </p>
+              <div className="grid grid-cols-2 gap-2 text-sm text-slate-300">
+                <Link href="/about" className="hover:text-gold transition">
+                  About Us
+                </Link>
+                <Link href="/themes" className="hover:text-gold transition">
+                  Focal Themes
+                </Link>
+                <Link href="/call-for-abstracts" className="hover:text-gold transition">
+                  Call for Abstracts
+                </Link>
+                <Link href="/registration" className="hover:text-gold transition">
+                  Registration Fees
+                </Link>
+                <Link href="/important-dates" className="hover:text-gold transition">
+                  Dates &amp; Venue
+                </Link>
+                <Link href="/contact" className="hover:text-gold transition">
+                  Contact Form
+                </Link>
+                <Link href="/login" className="hover:text-gold transition">
+                  Participant Login
+                </Link>
+                <Link href="/admin/login" className="hover:text-gold transition">
+                  Admin Portal
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <InstitutionalLogos compact />
+
+          <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <p>
+              © {new Date().getFullYear()} GEOCON-2026 · Department of Marine Geology and
+              Geophysics, CUSAT &amp; NCPOR
+            </p>
+            <p>50 Years of Marine Geology at CUSAT (1976 – 2026)</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
