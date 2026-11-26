@@ -68,8 +68,8 @@ export function Footer() {
                 <Link href="/important-dates" className="hover:text-gold transition">
                   Dates &amp; Venue
                 </Link>
-                <Link href="/contact" className="hover:text-gold transition">
-                  Contact Form
+                <Link href="/faq" className="hover:text-gold transition">
+                  FAQ
                 </Link>
                 <Link href="/login" className="hover:text-gold transition">
                   Participant Login

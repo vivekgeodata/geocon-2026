@@ -20,13 +20,11 @@ const PRIMARY_LINKS = [
   { href: "/call-for-abstracts", label: "Call for Abstracts" },
   { href: "/registration", label: "Fees" },
   { href: "/important-dates", label: "Dates & Venue" },
-  { href: "/contact", label: "Contact" },
 ];
 
 const MORE_LINKS = [
   { href: "/committees", label: "Committees" },
   { href: "/programme", label: "Programme" },
-  { href: "/travel", label: "Travel & Accommodation" },
   { href: "/faq", label: "FAQ" },
 ];
 
@@ -172,7 +170,7 @@ export function Navbar() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="xl:hidden bg-navy-dark border-t border-white/10 px-4 pb-6 pt-3 space-y-2">
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {[...PRIMARY_LINKS, ...MORE_LINKS].map((item) => {
               const active = pathname === item.href;
               return (

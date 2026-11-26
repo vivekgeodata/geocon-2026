@@ -78,7 +78,7 @@ export default function RegisterPage() {
 
   return (
     <div className="w-full max-w-2xl bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-8 py-6">
+      <div className="bg-navy text-white px-6 sm:px-8 py-6">
         <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
           GEOCON-2026 Participant Registration
         </p>
@@ -90,7 +90,7 @@ export default function RegisterPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-8 space-y-5">
+      <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
         {error && (
           <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-3 text-sm text-red-700">
             {error}

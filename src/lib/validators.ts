@@ -163,14 +163,6 @@ export const adminReviewSchema = z
     }
   );
 
-export const contactSchema = z.object({
-  name: z.string().trim().min(2, "Your name is required").max(120),
-  email: z.string().trim().email("Valid email address is required"),
-  affiliation: z.string().trim().max(200).optional().default(""),
-  subject: z.string().trim().min(3, "Subject is required").max(200),
-  message: z.string().trim().min(10, "Message must be at least 10 characters").max(4000),
-});
-
 export const feesSchema = z.object({
   FACULTY_SCIENTIST: z.coerce.number().int().min(0).max(100000),
   POST_DOC: z.coerce.number().int().min(0).max(100000),

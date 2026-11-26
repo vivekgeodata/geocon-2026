@@ -15,8 +15,8 @@ export default function GoldenJubileePage() {
     <div className="bg-navy text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-14">
         {/* Big "50 YEARS OF MARINE GEOLOGY AT CUSAT 1976 - 2026" lockup matching Brochure Page 4 */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-10">
-          <div className="text-8xl sm:text-9xl font-heading font-extrabold text-gold-gradient leading-none">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-10">
+          <div className="text-7xl sm:text-9xl font-heading font-extrabold text-gold-gradient leading-none">
             50
           </div>
           <div className="space-y-2">

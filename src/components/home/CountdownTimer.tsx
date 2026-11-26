@@ -54,9 +54,9 @@ export function CountdownTimer({
   ];
 
   return (
-    <div className="bg-ice border border-ice-border rounded-3xl p-6 sm:p-8 shadow-soft">
+    <div className="bg-white/95 backdrop-blur-md border border-ice-border rounded-3xl p-5 sm:p-8 shadow-card">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 text-center lg:text-left">
           <div className="inline-flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-[0.2em] text-teal">
             <Clock className="w-4 h-4" />
             Abstract Submission Countdown
@@ -66,21 +66,21 @@ export function CountdownTimer({
               ? "Abstract Submission Deadline Has Passed"
               : `Deadline: ${deadlineLabel}`}
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-xs sm:text-sm text-slate-600">
             Submit your ~300-word abstract via the participant portal before the closing date.
           </p>
         </div>
 
-        <div className="grid grid-cols-4 gap-3 sm:gap-4 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full lg:w-auto shrink-0">
           {boxes.map((b) => (
             <div
               key={b.label}
-              className="bg-navy text-white rounded-2xl px-3 py-3 sm:px-5 sm:py-4 text-center shadow-md border border-navy-light border-t-2 border-t-gold min-w-[68px] sm:min-w-[84px]"
+              className="bg-navy text-white rounded-2xl px-3 py-3.5 sm:px-5 sm:py-4 text-center shadow-md border border-navy-light border-t-2 border-t-gold min-w-0 sm:min-w-[84px]"
             >
               <div className="text-2xl sm:text-3xl font-heading font-extrabold text-gold-gradient tabular-nums">
                 {b.value}
               </div>
-              <div className="text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-300 mt-1">
+              <div className="text-[10px] sm:text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-300 mt-1">
                 {b.label}
               </div>
             </div>

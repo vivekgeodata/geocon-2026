@@ -346,35 +346,3 @@ export async function sendPaymentReviewEmail(
       : `Dear ${name},\n\nYour payment submission was REJECTED. Remark: ${remark || "Please edit and resubmit."}`,
   });
 }
-
-export async function sendContactFormEmail(payload: {
-  name: string;
-  email: string;
-  affiliation?: string;
-  subject: string;
-  message: string;
-}): Promise<void> {
-  const contactTarget = process.env.CONFERENCE_CONTACT_EMAIL || "geocon.cusat@gmail.com";
-
-  const bodyHtml = `
-    <p style="margin:0 0 16px;line-height:1.6;">A new inquiry was submitted via the GEOCON-2026 website contact form:</p>
-    <table width="100%" cellpadding="10" cellspacing="0" style="background:#F3F8FA;border-radius:10px;border:1px solid #D3E4EB;font-size:14px;">
-      <tr><td style="font-weight:700;color:#0B2A4A;width:130px;">Name:</td><td>${escapeHtml(payload.name)}</td></tr>
-      <tr><td style="font-weight:700;color:#0B2A4A;">Email:</td><td>${escapeHtml(payload.email)}</td></tr>
-      <tr><td style="font-weight:700;color:#0B2A4A;">Affiliation:</td><td>${escapeHtml(payload.affiliation || "Not specified")}</td></tr>
-      <tr><td style="font-weight:700;color:#0B2A4A;">Subject:</td><td>${escapeHtml(payload.subject)}</td></tr>
-    </table>
-    <div style="margin-top:18px;padding:16px;background:#FFFFFF;border:1px solid #D3E4EB;border-radius:10px;white-space:pre-wrap;line-height:1.6;">
-      ${escapeHtml(payload.message)}
-    </div>
-  `;
-
-  await sendMail({
-    to: contactTarget,
-    replyTo: payload.email,
-    subject: `[GEOCON-2026 Contact] ${payload.subject}`,
-    title: "New Conference Inquiry",
-    bodyHtml,
-    textFallback: `From: ${payload.name} <${payload.email}>\nAffiliation: ${payload.affiliation || "-"}\nSubject: ${payload.subject}\n\n${payload.message}`,
-  });
-}

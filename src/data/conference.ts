@@ -29,25 +29,25 @@ export const INSTITUTIONAL_LOGOS = [
     id: "cusat",
     name: "Cochin University of Science and Technology (CUSAT)",
     shortLabel: "CUSAT",
-    src: "/images/logos/cusat-slot.svg",
+    src: "/images/logos/cusat.png",
   },
   {
     id: "sms",
     name: "School of Marine Sciences, CUSAT",
     shortLabel: "School of Marine Sciences",
-    src: "/images/logos/sms-slot.svg",
+    src: "/images/logos/Marinesciences.jpg",
   },
   {
     id: "cusat-ncpor",
     name: "CUSAT-NCPOR Centre for Polar Sciences",
     shortLabel: "CUSAT-NCPOR",
-    src: "/images/logos/cusat-ncpor-slot.svg",
+    src: "/images/logos/cusat_ncpor.jpg",
   },
   {
     id: "ncpor",
     name: "National Centre for Polar and Ocean Research (NCPOR)",
     shortLabel: "NCPOR",
-    src: "/images/logos/ncpor-slot.svg",
+    src: "/images/logos/ncpor.jpg",
   },
 ];
 

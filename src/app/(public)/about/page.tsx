@@ -30,14 +30,16 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="bg-white rounded-3xl p-8 border border-ice-border shadow-soft space-y-4">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/images/logos/cusat-slot.svg"
-                  alt="CUSAT logo slot"
-                  className="w-14 h-14 object-contain shrink-0"
-                />
-                <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-teal">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-soft space-y-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-16 h-16 rounded-2xl bg-ice-soft border border-ice-border p-1.5 flex items-center justify-center shrink-0">
+                  <img
+                    src="/images/logos/cusat.png"
+                    alt="CUSAT logo"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <h2 className="text-lg sm:text-2xl font-heading font-extrabold text-teal leading-snug">
                   {ABOUT_COPY.cusat.title}
                 </h2>
               </div>
@@ -46,14 +48,16 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl p-8 border border-ice-border shadow-soft space-y-4">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/images/logos/sms-slot.svg"
-                  alt="School of Marine Sciences logo slot"
-                  className="w-14 h-14 object-contain shrink-0"
-                />
-                <h2 className="text-xl sm:text-2xl font-heading font-extrabold text-teal">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-soft space-y-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-16 h-16 rounded-2xl bg-ice-soft border border-ice-border p-1.5 flex items-center justify-center shrink-0">
+                  <img
+                    src="/images/logos/Marinesciences.jpg"
+                    alt="School of Marine Sciences logo"
+                    className="max-h-full max-w-full object-contain rounded-full"
+                  />
+                </div>
+                <h2 className="text-lg sm:text-2xl font-heading font-extrabold text-teal leading-snug">
                   {ABOUT_COPY.school.title}
                 </h2>
               </div>

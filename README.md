@@ -20,7 +20,7 @@ Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: 
 - **Institutional Logos**: Clean placeholder slots are located in `public/images/logos/`:
   - `cusat-slot.svg`
   - `sms-slot.svg`
-  - `cusat-ncpor-slot.svg`
+  - `.svg`
   - `ncpor-slot.svg`
 - **Payment QR**: Default placeholder lives at `public/payment-qr.png`. Organisers can upload and replace the QR code live anytime from `/admin/settings` (saved to `public/qr/`).
 

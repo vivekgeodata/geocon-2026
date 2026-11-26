@@ -52,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
-      <body className="min-h-screen antialiased bg-white text-slate-800 flex flex-col">
+      <body className="min-h-screen overflow-x-hidden antialiased bg-white text-slate-800 flex flex-col">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

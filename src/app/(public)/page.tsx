@@ -116,31 +116,31 @@ export default async function HomePage() {
               <Link
                 key={theme.number}
                 href={`/themes#theme-${theme.number}`}
-                className="group bg-ice hover:bg-white rounded-2xl p-6 border border-ice-border shadow-soft hover:shadow-card transition flex flex-col justify-between gap-4"
+                className="group bg-white hover:bg-ice-soft rounded-3xl p-6 border border-ice-border shadow-soft hover:shadow-card transition-all duration-300 flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start gap-4">
                   <span
-                    className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-heading font-extrabold text-white text-base ${
+                    className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center font-heading font-extrabold text-white text-base shadow-sm ${
                       theme.accent === "teal" ? "bg-teal" : "bg-navy"
                     }`}
                   >
-                    {theme.number}
+                    0{theme.number}
                   </span>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-heading font-bold text-navy text-base group-hover:text-teal transition leading-snug">
                       {theme.title}
                     </h3>
                     <ul className="mt-2.5 space-y-1 text-xs text-slate-600">
                       {theme.subThemes.slice(0, 2).map((sub) => (
-                        <li key={sub} className="truncate">
+                        <li key={sub} className="line-clamp-1">
                           &bull; {sub}
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
-                <div className="text-xs font-heading font-bold text-teal flex items-center gap-1">
-                  Explore 4 sub-themes <ArrowRight className="w-3.5 h-3.5" />
+                <div className="text-xs font-heading font-bold text-teal flex items-center gap-1 pt-1 border-t border-ice-border/60">
+                  Explore 4 sub-themes <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </Link>
             ))}
@@ -166,25 +166,25 @@ export default async function HomePage() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between gap-4 border-b border-white/10 pb-3">
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
                 <span className="text-slate-300">Abstract Submission Deadline</span>
                 <span className="font-heading font-bold text-gold">
                   {importantDates.abstractDeadlineLabel}
                 </span>
               </div>
-              <div className="flex justify-between gap-4 border-b border-white/10 pb-3">
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
                 <span className="text-slate-300">Notification of Acceptance</span>
                 <span className="font-semibold text-white">
                   {importantDates.acceptanceNotification}
                 </span>
               </div>
-              <div className="flex justify-between gap-4 border-b border-white/10 pb-3">
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
                 <span className="text-slate-300">Registration Deadline</span>
                 <span className="font-semibold text-white">
                   {importantDates.registrationDeadline}
                 </span>
               </div>
-              <div className="flex justify-between gap-4 pb-1">
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 pb-1">
                 <span className="text-slate-300">Conference Dates</span>
                 <span className="font-semibold text-white">
                   {importantDates.conferenceDates}
