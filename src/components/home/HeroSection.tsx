@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, LogIn, Sparkles, UserPlus } from "lucide-react";
 import { CONFERENCE_INFO } from "@/data/conference";
 import { InstitutionalLogos } from "@/components/layout/InstitutionalLogos";
+import { GoldenJubileeBadge } from "@/components/home/GoldenJubileeBadge";
 
 const JUBILEE_SPARKLES = [
   { top: "14%", left: "10%", delay: "0s", size: "w-1.5 h-1.5" },
@@ -56,8 +57,8 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         </div>
 
         {/* Main Hero Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          <div className="lg:col-span-8 space-y-5 sm:space-y-6 text-center lg:text-left animate-fade-up">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-gold/35 px-4 py-1.5 backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5 text-gold-light shrink-0" />
               <span className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.2em] uppercase text-gold-light">
@@ -109,37 +110,8 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
           </div>
 
           {/* Celebratory Golden Jubilee "50 YEARS" Medallion */}
-          <div className="lg:col-span-4 flex justify-center lg:justify-end">
-            <div className="relative flex items-center justify-center w-52 h-52 sm:w-60 sm:h-60 animate-float-slow">
-              {/* Outer Ambient Golden Halo */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-2 rounded-full bg-gold/25 blur-2xl"
-              />
-              {/* Rotating Dashed Celebration Ring */}
-              <div
-                aria-hidden="true"
-                className="animate-spin-slow absolute inset-0 rounded-full border-2 border-dashed border-gold/65"
-              />
-              {/* Main Metallic Gold Medallion */}
-              <div className="relative flex flex-col items-center justify-center w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gold-gradient border-4 border-white shadow-[0_20px_50px_rgba(200,150,46,0.45)] ring-4 ring-gold/30">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-2 rounded-full border border-white/55 pointer-events-none"
-                />
-                <div className="relative flex flex-col items-center justify-center text-center text-navy px-4">
-                  <span className="text-5xl sm:text-6xl font-heading font-extrabold leading-none tracking-tight">
-                    50
-                  </span>
-                  <span className="mt-1.5 text-xs sm:text-sm font-heading font-extrabold tracking-[0.34em] ml-[0.34em] uppercase">
-                    Years
-                  </span>
-                  <span className="mt-1.5 text-[11px] sm:text-xs font-heading font-bold tracking-[0.14em] uppercase text-navy/85 border-t border-navy/20 pt-1">
-                    1976 &ndash; 2026
-                  </span>
-                </div>
-              </div>
-            </div>
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <GoldenJubileeBadge />
           </div>
         </div>
 
