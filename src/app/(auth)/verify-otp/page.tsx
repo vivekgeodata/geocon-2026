@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, Loader2, RefreshCw } from "lucide-react";
@@ -17,6 +17,36 @@ function VerifyOtpInner() {
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(60);
   const [error, setError] = useState<string | null>(null);
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const handleOtpDigit = (index: number, raw: string) => {
+    const cleaned = raw.replace(/\D/g, "");
+    if (!cleaned) {
+      const chars = otp.padEnd(6, " ").split("");
+      chars[index] = " ";
+      setOtp(chars.join("").replace(/\s+$/g, "").replace(/\s/g, ""));
+      return;
+    }
+    if (cleaned.length > 1) {
+      const nextOtp = cleaned.slice(0, 6);
+      setOtp(nextOtp);
+      const focusIdx = Math.min(5, nextOtp.length - 1);
+      otpRefs.current[focusIdx]?.focus();
+      return;
+    }
+    const chars = Array.from({ length: 6 }, (_, i) => otp[i] || "");
+    chars[index] = cleaned;
+    setOtp(chars.join(""));
+    if (index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
 
   useEffect(() => {
     const paramEmail = searchParams.get("email");
@@ -91,7 +121,7 @@ function VerifyOtpInner() {
 
   return (
     <div className="w-full max-w-md bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-8 py-6">
+      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6">
         <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
           Email Verification
         </p>
@@ -101,7 +131,7 @@ function VerifyOtpInner() {
         </p>
       </div>
 
-      <form onSubmit={handleVerify} className="p-8 space-y-5">
+      <form onSubmit={handleVerify} className="p-5 sm:p-8 space-y-5">
         {error && (
           <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-3 text-sm text-red-700">
             {error}
@@ -114,35 +144,52 @@ function VerifyOtpInner() {
           </label>
           <input
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@institution.edu"
-            className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+            className="input-touch"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy mb-1.5">
+          <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy mb-2">
             6-Digit OTP Code
           </label>
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="\d{6}"
-            maxLength={6}
-            required
-            value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="123456"
-            className="w-full rounded-xl border border-ice-border px-4 py-3 text-center font-heading font-extrabold text-2xl tracking-[0.45em] text-navy focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
-          />
+          <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <input
+                key={idx}
+                ref={(el) => {
+                  otpRefs.current[idx] = el;
+                }}
+                type="text"
+                inputMode="numeric"
+                autoComplete={idx === 0 ? "one-time-code" : "off"}
+                maxLength={6}
+                aria-label={`OTP digit ${idx + 1}`}
+                value={otp[idx] || ""}
+                onChange={(e) => handleOtpDigit(idx, e.target.value)}
+                onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                  if (pasted) {
+                    e.preventDefault();
+                    setOtp(pasted);
+                    otpRefs.current[Math.min(5, pasted.length - 1)]?.focus();
+                  }
+                }}
+                className="h-12 sm:h-14 w-full rounded-xl border border-ice-border text-center font-heading font-extrabold text-xl sm:text-2xl text-navy focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+              />
+            ))}
+          </div>
         </div>
 
         <button
           type="submit"
           disabled={submitting || otp.length !== 6}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-6 py-3.5 font-heading font-bold text-sm hover:bg-gold-light disabled:opacity-60 transition"
+          className="btn-touch w-full rounded-full bg-gold text-navy px-6 py-3 text-sm hover:bg-gold-light disabled:opacity-60"
         >
           {submitting ? (
             <>

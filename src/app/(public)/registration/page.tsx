@@ -91,16 +91,16 @@ export default async function RegistrationPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 rounded-full bg-gold-gradient text-navy px-6 py-3 font-heading font-bold text-sm transition"
+              className="btn-touch w-full sm:w-auto rounded-full bg-gold-gradient text-navy px-6 py-3 text-sm"
             >
-              Create Participant Account <ArrowRight className="w-4 h-4" />
+              Create Participant Account <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full border border-navy/20 text-navy px-6 py-3 font-heading font-bold text-sm hover:bg-ice transition"
+              className="btn-touch w-full sm:w-auto rounded-full border border-navy/20 text-navy px-6 py-3 text-sm hover:bg-ice"
             >
               Already Registered? Log In
             </Link>

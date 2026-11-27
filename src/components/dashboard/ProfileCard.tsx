@@ -71,7 +71,7 @@ export function ProfileCard({
             <h2 className="text-lg font-heading font-extrabold text-navy">
               Participant Profile
             </h2>
-            <p className="text-xs text-slate-500">{user.email}</p>
+            <p className="text-xs text-slate-500 wrap-anywhere">{user.email}</p>
           </div>
         </div>
 
@@ -88,9 +88,9 @@ export function ProfileCard({
               });
               setEditing(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-ice-border px-3.5 py-1.5 text-xs font-heading font-bold text-navy hover:bg-ice transition"
+            className="btn-touch rounded-full border border-ice-border px-3.5 py-1.5 text-xs text-navy hover:bg-ice shrink-0"
           >
-            <Edit3 className="w-3.5 h-3.5 text-teal" /> Edit Profile
+            <Edit3 className="w-3.5 h-3.5 text-teal shrink-0" /> Edit<span className="hidden sm:inline"> Profile</span>
           </button>
         )}
       </div>

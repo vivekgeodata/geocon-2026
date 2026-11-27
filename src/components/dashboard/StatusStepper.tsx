@@ -130,7 +130,7 @@ export function StatusStepper({
   };
 
   return (
-    <div className="relative overflow-hidden bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-card space-y-6">
+    <div className="relative overflow-hidden bg-white rounded-3xl p-4 sm:p-8 border border-ice-border shadow-card space-y-5 sm:space-y-6">
       {showConfetti && (
         <div
           aria-hidden="true"
@@ -237,7 +237,7 @@ export function StatusStepper({
           <button
             type="button"
             onClick={handleEditAndResubmit}
-            className="self-start sm:self-center shrink-0 rounded-full bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 text-xs font-heading font-bold uppercase tracking-wider transition shadow-sm"
+            className="btn-touch w-full sm:w-auto shrink-0 rounded-full bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 text-xs uppercase tracking-wider shadow-sm"
           >
             Edit and Resubmit
           </button>

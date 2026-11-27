@@ -107,16 +107,16 @@ export default function DashboardPage() {
     Boolean(data.payment) && data.payment?.status !== "REJECTED";
 
   return (
-    <div className="min-h-screen flex flex-col bg-ice-soft">
+    <div className="min-h-[100dvh] flex flex-col bg-ice-soft">
       <Navbar />
 
-      <section className="bg-navy text-white py-10">
+      <section className="bg-navy text-white py-7 sm:py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
               Participant Dashboard
             </p>
-            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold mt-1">
+            <h1 className="text-xl sm:text-3xl font-heading font-extrabold mt-1 break-words">
               Welcome, {data.user.name}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
@@ -126,17 +126,17 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="self-start sm:self-auto inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-xs font-heading font-bold text-white hover:bg-white/10 transition"
+            className="btn-touch self-start sm:self-auto rounded-full border border-white/25 px-4 py-2 text-xs text-white hover:bg-white/10"
           >
-            <LogOut className="w-4 h-4 text-gold" /> Sign Out
+            <LogOut className="w-4 h-4 text-gold shrink-0" /> Sign Out
           </button>
         </div>
       </section>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8">
         {/* Prominent Approved Banner + Confirmation PDF Download */}
         {isApproved && (
-          <div className="bg-emerald-50 border-2 border-emerald-500 rounded-3xl p-6 sm:p-8 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="bg-emerald-50 border-2 border-emerald-500 rounded-3xl p-4 sm:p-8 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-7 h-7" />
@@ -157,10 +157,11 @@ export default function DashboardPage() {
 
             <a
               href="/api/user/confirmation-pdf"
-              className="inline-flex items-center gap-2 rounded-full bg-navy text-white px-6 py-3.5 text-sm font-heading font-bold hover:bg-navy-light transition shrink-0 shadow-md"
+              className="btn-touch w-full sm:w-auto rounded-full bg-navy text-white px-5 sm:px-6 py-3 text-sm hover:bg-navy-light shrink-0 shadow-md"
             >
-              <Download className="w-4 h-4 text-gold" />
-              Download Acknowledgement PDF
+              <Download className="w-4 h-4 text-gold shrink-0" />
+              <span className="sm:hidden">Download Confirmation PDF</span>
+              <span className="hidden sm:inline">Download Acknowledgement PDF</span>
             </a>
           </div>
         )}

@@ -106,7 +106,7 @@ export function PaymentSection({
   return (
     <div
       id="payment-section"
-      className="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-soft space-y-6"
+      className="scroll-mt-24 bg-white rounded-3xl p-4 sm:p-8 border border-ice-border shadow-soft space-y-5 sm:space-y-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -232,8 +232,8 @@ export function PaymentSection({
                   pattern="[A-Za-z0-9]{8,30}"
                   value={transactionId}
                   onChange={(e) => setTransactionId(e.target.value)}
-                  placeholder="e.g. 432198765432 (8-30 alphanumeric characters)"
-                  className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm font-mono focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+                  placeholder="e.g. 432198765432"
+                  className="input-touch font-mono"
                 />
                 <p className="mt-1 text-[11px] text-slate-500">
                   Enter the exact 8–30 character alphanumeric UTR / bank transaction reference.
@@ -251,7 +251,7 @@ export function PaymentSection({
                     max={todayIst}
                     value={paidDate}
                     onChange={(e) => setPaidDate(e.target.value)}
-                    className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+                    className="input-touch"
                   />
                 </div>
                 <div>
@@ -263,7 +263,7 @@ export function PaymentSection({
                     readOnly
                     value={`INR ${expectedFee}/-`}
                     aria-label="Amount paid based on category fee"
-                    className="w-full rounded-xl border border-ice-border bg-ice-soft px-4 py-2.5 text-sm font-heading font-bold text-navy cursor-not-allowed"
+                    className="input-touch bg-ice-soft font-heading font-bold text-navy cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -271,7 +271,7 @@ export function PaymentSection({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient text-navy px-7 py-3 font-heading font-bold text-sm disabled:opacity-60 transition"
+                className="btn-touch w-full sm:w-auto rounded-full bg-gold-gradient text-navy px-7 py-3 text-sm disabled:opacity-60"
               >
                 {submitting ? (
                   <>

@@ -184,7 +184,7 @@ export function AbstractForm({
                   type="button"
                   disabled={locked}
                   onClick={() => setForm({ ...form, mode: m })}
-                  className={`rounded-xl border py-2.5 text-sm font-heading font-bold transition ${
+                  className={`min-h-[44px] rounded-xl border py-2.5 text-sm font-heading font-bold transition ${
                     form.mode === m
                       ? "bg-navy text-white border-navy"
                       : "bg-ice-soft text-navy border-ice-border hover:bg-ice"
@@ -221,7 +221,7 @@ export function AbstractForm({
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
             placeholder={`Enter your abstract text (~${wordTarget} words)...`}
-            className="w-full rounded-xl border border-ice-border px-4 py-3 text-sm leading-relaxed disabled:bg-slate-50 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+            className="w-full min-h-[220px] rounded-xl border border-ice-border px-4 py-3 text-base sm:text-sm leading-relaxed disabled:bg-slate-50 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
           />
 
           {overSoftLimit && (
@@ -238,7 +238,7 @@ export function AbstractForm({
           <button
             type="submit"
             disabled={submitting || overHardLimit}
-            className="inline-flex items-center gap-2 rounded-full bg-gold text-navy px-7 py-3 font-heading font-bold text-sm hover:bg-gold-light disabled:opacity-60 transition"
+            className="btn-touch w-full sm:w-auto rounded-full bg-gold text-navy px-7 py-3 text-sm hover:bg-gold-light disabled:opacity-60"
           >
             {submitting ? (
               <>

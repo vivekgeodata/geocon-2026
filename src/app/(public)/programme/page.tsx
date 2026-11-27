@@ -49,20 +49,20 @@ export default function ProgrammePage() {
         subtitle="Tentative structure of the Golden Jubilee conference. Detailed session timings and speaker schedules will be published after abstract review."
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-6">
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-sm text-amber-900">
-          <Sparkles className="w-5 h-5 text-gold shrink-0" />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-14 space-y-5 sm:space-y-6">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start sm:items-center gap-3 text-sm text-amber-900">
+          <Sparkles className="w-5 h-5 text-gold shrink-0 mt-0.5 sm:mt-0" />
           <span>
             This is a tentative programme outline. Final scientific sessions and presentation slots
             will be decided by the Technical Committee.
           </span>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           {TENTATIVE_SESSIONS.map((block) => (
             <div
               key={block.day}
-              className="bg-white rounded-3xl p-7 border border-ice-border shadow-soft space-y-4"
+              className="bg-white rounded-3xl p-5 sm:p-7 border border-ice-border shadow-soft space-y-4"
             >
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-navy text-gold px-4 py-1 text-xs font-heading font-bold uppercase tracking-wider">

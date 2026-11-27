@@ -48,6 +48,25 @@ export function Navbar() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    setMobileOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
@@ -59,9 +78,9 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-navy/95 backdrop-blur-md border-b border-white/10 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-[72px]">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-white">
+        <div className="flex items-center justify-between h-14 lg:h-[72px]">
+          <Link href="/" className="flex items-center gap-2 shrink-0 min-h-[44px]">
+            <span className="font-heading font-extrabold text-lg sm:text-2xl tracking-tight text-white">
               GEOCON<span className="text-gold-gradient">-2026</span>
             </span>
           </Link>
@@ -160,7 +179,8 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation menu"
-            className="xl:hidden p-2 rounded-lg text-white hover:bg-white/10 transition"
+            aria-expanded={mobileOpen}
+            className="xl:hidden min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-white hover:bg-white/10 transition"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -169,7 +189,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden bg-navy-dark border-t border-white/10 px-4 pb-6 pt-3 space-y-2">
+        <div className="xl:hidden bg-navy-dark border-t border-white/10 px-4 pb-6 pt-3 space-y-3 max-h-[calc(100dvh-3.5rem)] overflow-y-auto pb-safe">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {[...PRIMARY_LINKS, ...MORE_LINKS].map((item) => {
               const active = pathname === item.href;
@@ -178,7 +198,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 rounded-lg text-sm font-medium ${
+                  className={`min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                     active ? "bg-white/10 text-gold font-semibold" : "text-slate-200 hover:bg-white/5"
                   }`}
                 >
@@ -187,20 +207,20 @@ export function Navbar() {
               );
             })}
           </div>
-          <div className="pt-3 border-t border-white/10 flex flex-wrap gap-2">
+          <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
             {user ? (
               <>
                 <Link
                   href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center px-4 py-2.5 rounded-full bg-gold text-navy font-heading font-bold text-sm"
+                  className="btn-touch px-4 py-2.5 rounded-full bg-gold text-navy text-sm"
                 >
-                  {user.role === "ADMIN" ? "Admin Portal" : "My Dashboard"}
+                  {user.role === "ADMIN" ? "Admin Portal" : "Dashboard"}
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="px-4 py-2.5 rounded-full border border-white/25 text-white text-sm font-semibold"
+                  className="btn-touch px-4 py-2.5 rounded-full border border-white/25 text-white text-sm"
                 >
                   Logout
                 </button>
@@ -210,14 +230,14 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center px-4 py-2.5 rounded-full border border-white/30 text-white font-heading font-semibold text-sm"
+                  className="btn-touch px-4 py-2.5 rounded-full border border-white/30 text-white text-sm"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center px-4 py-2.5 rounded-full bg-gold text-navy font-heading font-bold text-sm"
+                  className="btn-touch px-4 py-2.5 rounded-full bg-gold text-navy text-sm"
                 >
                   Register
                 </Link>

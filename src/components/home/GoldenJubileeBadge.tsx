@@ -4,7 +4,7 @@ const LAUREL_ANGLES = [-68, -50, -32, -14, 4, 22, 40, 58];
 
 export function GoldenJubileeBadge() {
   return (
-    <div className="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72 lg:w-[310px] lg:h-[310px] select-none animate-float-slow">
+    <div className="relative flex items-center justify-center w-52 h-52 sm:w-72 sm:h-72 lg:w-[310px] lg:h-[310px] select-none animate-float-slow">
       {/* 1. Ambient Radial Golden Aura */}
       <div
         aria-hidden="true"
@@ -168,7 +168,7 @@ export function GoldenJubileeBadge() {
       />
 
       {/* 6. Central Beveled Metallic Gold Medallion */}
-      <div className="relative flex flex-col items-center justify-center w-44 h-44 sm:w-48 sm:h-48 lg:w-[208px] lg:h-[208px] rounded-full bg-gold-gradient border-[3px] border-[#FFF5D1] shadow-[0_20px_50px_rgba(200,150,46,0.55)] ring-4 ring-gold/30 overflow-hidden">
+      <div className="relative flex flex-col items-center justify-center w-36 h-36 sm:w-48 sm:h-48 lg:w-[208px] lg:h-[208px] rounded-full bg-gold-gradient border-[3px] border-[#FFF5D1] shadow-[0_20px_50px_rgba(200,150,46,0.55)] ring-4 ring-gold/30 overflow-hidden">
         {/* Continuous Metallic Gleam Sweep */}
         <div
           aria-hidden="true"
@@ -185,20 +185,20 @@ export function GoldenJubileeBadge() {
           className="absolute inset-3 rounded-full border border-white/50 pointer-events-none"
         />
 
-        <div className="relative z-10 flex flex-col items-center justify-center text-center text-navy px-4">
-          <span className="text-[9px] sm:text-[10px] font-heading font-extrabold tracking-[0.26em] ml-[0.26em] uppercase text-navy/85">
+        <div className="relative z-10 flex flex-col items-center justify-center text-center text-navy px-3 sm:px-4">
+          <span className="text-[8px] sm:text-[10px] font-heading font-extrabold tracking-[0.22em] sm:tracking-[0.26em] ml-[0.22em] uppercase text-navy/85">
             Golden Jubilee
           </span>
 
-          <span className="mt-0.5 text-5xl sm:text-[3.5rem] lg:text-6xl font-heading font-extrabold leading-none tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
+          <span className="mt-0.5 text-4xl sm:text-[3.5rem] lg:text-6xl font-heading font-extrabold leading-none tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
             50
           </span>
 
-          <span className="mt-1 text-xs sm:text-sm font-heading font-extrabold tracking-[0.36em] ml-[0.36em] uppercase text-navy">
+          <span className="mt-0.5 sm:mt-1 text-[10px] sm:text-sm font-heading font-extrabold tracking-[0.3em] sm:tracking-[0.36em] ml-[0.3em] uppercase text-navy">
             Years
           </span>
 
-          <span className="mt-2 inline-flex items-center rounded-full bg-navy text-gold-light px-3.5 py-0.5 text-[10px] sm:text-[11px] font-heading font-bold tracking-[0.18em] shadow-sm">
+          <span className="mt-1.5 sm:mt-2 inline-flex items-center rounded-full bg-navy text-gold-light px-2.5 sm:px-3.5 py-0.5 text-[9px] sm:text-[11px] font-heading font-bold tracking-[0.14em] sm:tracking-[0.18em] shadow-sm">
             1976 &ndash; 2026
           </span>
         </div>

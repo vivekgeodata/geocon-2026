@@ -59,7 +59,7 @@ function LoginFormInner() {
 
   return (
     <div className="w-full max-w-md bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-8 py-6">
+      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6">
         <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
           Participant Portal
         </p>
@@ -69,7 +69,7 @@ function LoginFormInner() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-8 space-y-5">
+      <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-4 sm:space-y-5">
         {error && (
           <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-3 text-sm text-red-700">
             {error}
@@ -82,11 +82,12 @@ function LoginFormInner() {
           </label>
           <input
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@institution.edu"
-            className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+            className="input-touch"
           />
         </div>
 
@@ -97,7 +98,7 @@ function LoginFormInner() {
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-semibold text-teal hover:underline"
+              className="text-xs font-semibold text-teal hover:underline py-1"
             >
               Forgot Password?
             </Link>
@@ -105,17 +106,18 @@ function LoginFormInner() {
           <div className="relative">
             <input
               type={showPw ? "text" : "password"}
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-ice-border px-4 py-2.5 pr-10 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+              className="input-touch pr-12"
             />
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
               aria-label="Toggle password visibility"
-              className="absolute right-3 top-2.5 text-slate-400 hover:text-navy"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-navy"
             >
               {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -125,7 +127,7 @@ function LoginFormInner() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-6 py-3.5 font-heading font-bold text-sm hover:bg-gold-light disabled:opacity-60 transition"
+          className="btn-touch w-full rounded-full bg-gold text-navy px-6 py-3 text-sm hover:bg-gold-light disabled:opacity-60"
         >
           {submitting ? (
             <>

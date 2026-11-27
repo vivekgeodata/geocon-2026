@@ -1,8 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG } from "@/config/site";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -51,7 +57,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
-      <body className="min-h-screen overflow-x-hidden antialiased bg-white text-slate-800 flex flex-col">
+      <body className="min-h-[100dvh] overflow-x-hidden antialiased bg-white text-slate-800 flex flex-col">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

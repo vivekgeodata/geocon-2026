@@ -25,26 +25,28 @@ export default async function HomePage() {
       </section>
 
       {/* Golden Jubilee Introduction + Milestones */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8 sm:space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-4">
             <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
               Golden Jubilee Milestone · 1976 – 2026
             </p>
-            <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-navy leading-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-navy leading-tight">
               {GOLDEN_JUBILEE_COPY.heading}
             </h2>
-            <p className="text-slate-600 leading-relaxed">{GOLDEN_JUBILEE_COPY.story}</p>
-            <div className="flex flex-wrap gap-3 pt-2">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{GOLDEN_JUBILEE_COPY.story}</p>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
               <Link
                 href="/golden-jubilee"
-                className="inline-flex items-center gap-2 rounded-full bg-navy text-white px-5 py-2.5 text-sm font-heading font-bold hover:bg-navy-light transition"
+                className="btn-touch w-full sm:w-auto rounded-full bg-navy text-white px-5 py-2.5 text-sm hover:bg-navy-light"
               >
-                Marine Geology and our Golden Jubilee journey <ArrowRight className="w-4 h-4 text-gold" />
+                <span className="sm:hidden">Our Golden Jubilee Journey</span>
+                <span className="hidden sm:inline">Marine Geology and our Golden Jubilee journey</span>
+                <ArrowRight className="w-4 h-4 text-gold shrink-0" />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 rounded-full border border-navy/20 text-navy px-5 py-2.5 text-sm font-heading font-bold hover:bg-ice transition"
+                className="btn-touch w-full sm:w-auto rounded-full border border-navy/20 text-navy px-5 py-2.5 text-sm hover:bg-ice"
               >
                 About CUSAT &amp; Department
               </Link>
@@ -56,28 +58,28 @@ export default async function HomePage() {
               <img
                 src="/images/marine-sciences-campus.jpg"
                 alt="School of Marine Sciences lakeside campus at CUSAT, Kochi"
-                className="w-full h-56 object-cover"
+                className="w-full h-48 sm:h-56 object-cover"
               />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {ABOUT_COPY.department.milestones.map((m) => (
                 <div
                   key={m.year}
-                  className={`rounded-2xl p-4 ${
+                  className={`rounded-2xl p-2.5 sm:p-4 ${
                     m.featured
                       ? "bg-navy text-white shadow-lg"
                       : "bg-ice text-navy border border-ice-border"
                   }`}
                 >
                   <div
-                    className={`text-2xl font-heading font-extrabold ${
+                    className={`text-lg sm:text-2xl font-heading font-extrabold ${
                       m.featured ? "text-gold" : "text-teal"
                     }`}
                   >
                     {m.year}
                   </div>
                   <p
-                    className={`text-xs mt-1 leading-snug ${
+                    className={`text-[11px] sm:text-xs mt-1 leading-snug ${
                       m.featured ? "text-slate-200" : "text-slate-600"
                     }`}
                   >
@@ -91,14 +93,14 @@ export default async function HomePage() {
       </section>
 
       {/* Highlights of the 9 Focal Themes */}
-      <section className="bg-ice-soft border-y border-ice-border py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section className="bg-ice-soft border-y border-ice-border py-10 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
             <div>
               <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
                 Scientific Scope
               </p>
-              <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-navy mt-1">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-navy mt-1">
                 9 Focal Themes
               </h2>
             </div>
@@ -148,10 +150,10 @@ export default async function HomePage() {
       </section>
 
       {/* Key Dates & Registration Fee Snapshot */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Key Dates */}
-          <div className="bg-navy text-white rounded-3xl p-8 shadow-card space-y-6">
+          <div className="bg-navy text-white rounded-3xl p-5 sm:p-8 shadow-card space-y-5 sm:space-y-6">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-gold/20 border border-gold/40 flex items-center justify-center">
                 <Calendar className="w-5 h-5 text-gold" />
@@ -210,7 +212,7 @@ export default async function HomePage() {
           </div>
 
           {/* Registration Fee */}
-          <div className="bg-white rounded-3xl p-8 border border-ice-border shadow-card space-y-6">
+          <div className="bg-white rounded-3xl p-5 sm:p-8 border border-ice-border shadow-card space-y-5 sm:space-y-6">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-ice flex items-center justify-center">
                 <GraduationCap className="w-5 h-5 text-teal" />
@@ -246,19 +248,20 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 pt-2">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-gold text-navy px-6 py-3 text-sm font-heading font-bold hover:bg-gold-light transition"
+                className="btn-touch w-full sm:w-auto rounded-full bg-gold text-navy px-5 sm:px-6 py-3 text-sm hover:bg-gold-light"
               >
-                <FileText className="w-4 h-4" />
-                Submit Abstract &amp; Register
+                <FileText className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Register &amp; Submit Abstract</span>
+                <span className="hidden sm:inline">Submit Abstract &amp; Register</span>
               </Link>
               <Link
                 href="/registration"
-                className="inline-flex items-center gap-2 rounded-full border border-navy/20 text-navy px-5 py-3 text-sm font-heading font-semibold hover:bg-ice transition"
+                className="btn-touch w-full sm:w-auto rounded-full border border-navy/20 text-navy px-5 py-3 text-sm font-semibold hover:bg-ice"
               >
-                <Compass className="w-4 h-4 text-teal" />
+                <Compass className="w-4 h-4 text-teal shrink-0" />
                 Registration Guide
               </Link>
             </div>

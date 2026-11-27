@@ -50,9 +50,9 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         ))}
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-10 sm:pb-24 space-y-8 sm:space-y-12">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-10 sm:pb-20 lg:pb-24 space-y-6 sm:space-y-12">
         {/* Main Hero Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-6 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-gold/35 px-4 py-1.5 backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5 text-gold-light shrink-0" />
@@ -79,28 +79,29 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
             <div className="pt-1 flex justify-center lg:justify-start">
               <Link
                 href="/call-for-abstracts"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient px-5 sm:px-7 py-3 text-xs sm:text-base font-heading font-bold text-navy shadow-lg transition hover:scale-[1.02]"
+                className="btn-touch w-full sm:w-auto max-w-sm sm:max-w-none rounded-full bg-gold-gradient px-4 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-base text-navy shadow-lg hover:scale-[1.02]"
               >
-                <span>Call for Abstracts &middot; Deadline {deadlineLabel}</span>
+                <span className="sm:hidden">Abstracts &middot; Due {deadlineLabel}</span>
+                <span className="hidden sm:inline">Call for Abstracts &middot; Deadline {deadlineLabel}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1 max-w-sm sm:max-w-none mx-auto lg:mx-0">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-navy px-7 py-3.5 text-sm font-heading font-bold shadow-md hover:bg-ice transition"
+                className="btn-touch rounded-full bg-white text-navy px-4 sm:px-7 py-3 text-sm shadow-md hover:bg-ice"
               >
-                <UserPlus className="w-4 h-4 text-teal" />
-                Register Now
+                <UserPlus className="w-4 h-4 text-teal shrink-0" />
+                <span>Register<span className="hidden sm:inline"> Now</span></span>
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/35 bg-white/5 backdrop-blur-sm text-white px-7 py-3.5 text-sm font-heading font-bold hover:bg-white/15 transition"
+                className="btn-touch rounded-full border-2 border-white/35 bg-white/5 backdrop-blur-sm text-white px-4 sm:px-7 py-3 text-sm hover:bg-white/15"
               >
-                <LogIn className="w-4 h-4 text-gold-light" />
-                Participant Login
+                <LogIn className="w-4 h-4 text-gold-light shrink-0" />
+                <span><span className="hidden sm:inline">Participant </span>Login</span>
               </Link>
             </div>
           </div>

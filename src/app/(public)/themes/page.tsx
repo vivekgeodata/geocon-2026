@@ -20,34 +20,34 @@ export default function ThemesPage() {
         subtitle="GEOCON-2026 invites original research contributions across nine interdisciplinary tracks spanning Earth, Ocean, Polar, and Atmospheric Sciences."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-7 sm:space-y-10">
         {/* Quick Jump Theme Navigator */}
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-ice-border shadow-soft space-y-3">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-ice-border shadow-soft space-y-3">
           <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-[0.2em] text-teal">
-            <Layers className="w-4 h-4" /> Jump to a Focal Theme
+            <Layers className="w-4 h-4 shrink-0" /> Jump to a Focal Theme
           </div>
           <div className="flex flex-wrap gap-2">
             {FOCAL_THEMES.map((t) => (
               <a
                 key={t.number}
                 href={`#theme-${t.number}`}
-                className="inline-flex items-center gap-2 rounded-full bg-ice-soft hover:bg-navy hover:text-white border border-ice-border px-3.5 py-1.5 text-xs font-heading font-bold text-navy transition"
+                className="inline-flex items-center gap-2 min-h-[38px] sm:min-h-[34px] rounded-full bg-ice-soft hover:bg-navy hover:text-white border border-ice-border px-3 sm:px-3.5 py-1.5 text-xs font-heading font-bold text-navy transition max-w-full"
               >
                 <span
-                  className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center text-white ${
+                  className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center text-white shrink-0 ${
                     t.accent === "teal" ? "bg-teal" : "bg-navy"
                   }`}
                 >
                   {t.number}
                 </span>
-                <span className="truncate max-w-[190px] sm:max-w-xs">{t.title}</span>
+                <span className="truncate max-w-[200px] sm:max-w-xs">{t.title}</span>
               </a>
             ))}
           </div>
         </div>
 
         {/* Redesigned 2-Column Editorial Theme Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-7">
           {FOCAL_THEMES.map((theme) => {
             const isTeal = theme.accent === "teal";
             const isLastOdd = theme.number === 9;
@@ -66,19 +66,19 @@ export default function ThemesPage() {
                   }`}
                 />
 
-                <div className="p-6 sm:p-8 flex-1 flex flex-col gap-5">
-                  <div className="flex items-start gap-4 sm:gap-5">
+                <div className="p-4 sm:p-8 flex-1 flex flex-col gap-4 sm:gap-5">
+                  <div className="flex items-start gap-3.5 sm:gap-5">
                     <div
-                      className={`w-14 h-14 rounded-2xl shrink-0 flex flex-col items-center justify-center text-white shadow-md ring-4 ${
+                      className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl shrink-0 flex flex-col items-center justify-center text-white shadow-md ring-4 ${
                         isTeal
                           ? "bg-teal ring-teal/15"
                           : "bg-navy ring-navy/10"
                       }`}
                     >
-                      <span className="text-[9px] font-heading uppercase tracking-widest opacity-80 leading-none">
+                      <span className="text-[8px] sm:text-[9px] font-heading uppercase tracking-widest opacity-80 leading-none">
                         Track
                       </span>
-                      <span className="text-xl font-heading font-extrabold leading-tight">
+                      <span className="text-base sm:text-xl font-heading font-extrabold leading-tight">
                         0{theme.number}
                       </span>
                     </div>

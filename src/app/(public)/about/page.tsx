@@ -18,19 +18,19 @@ export default function AboutPage() {
         subtitle="Over five decades of excellence in marine geology, geophysics, oceanography, and polar sciences along the Arabian Sea coast in Kochi."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-14 space-y-10 sm:space-y-16">
         {/* CUSAT Campus Feature */}
-        <section className="space-y-8">
+        <section className="space-y-6 sm:space-y-8">
           <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">
             <img
               src="/images/cusat-campus.jpg"
               alt="Cochin University of Science and Technology (CUSAT) campus"
-              className="w-full h-64 sm:h-96 object-cover"
+              className="w-full h-48 sm:h-96 object-cover"
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-soft space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-ice-border shadow-soft space-y-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-16 h-16 rounded-2xl bg-ice-soft border border-ice-border p-1.5 flex items-center justify-center shrink-0">
                   <img
@@ -95,28 +95,28 @@ export default function AboutPage() {
 
           {/* Timeline Cards matching Brochure Page 3 */}
           <div className="pt-4">
-            <h3 className="text-sm font-heading font-bold tracking-[0.2em] uppercase text-navy mb-5">
+            <h3 className="text-sm font-heading font-bold tracking-[0.2em] uppercase text-navy mb-4 sm:mb-5">
               Departmental Timeline
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
               {ABOUT_COPY.department.milestones.map((m) => (
                 <div
                   key={m.year}
-                  className={`rounded-3xl p-8 transition ${
+                  className={`rounded-2xl sm:rounded-3xl p-4 sm:p-8 flex md:block items-center gap-4 transition ${
                     m.featured
                       ? "bg-navy text-white shadow-card"
                       : "bg-ice text-navy border border-ice-border"
                   }`}
                 >
                   <div
-                    className={`text-4xl sm:text-5xl font-heading font-extrabold ${
+                    className={`text-3xl sm:text-5xl font-heading font-extrabold shrink-0 ${
                       m.featured ? "text-gold" : "text-teal"
                     }`}
                   >
                     {m.year}
                   </div>
                   <p
-                    className={`mt-3 text-base font-medium leading-snug ${
+                    className={`md:mt-3 text-sm sm:text-base font-medium leading-snug ${
                       m.featured ? "text-slate-100" : "text-slate-700"
                     }`}
                   >

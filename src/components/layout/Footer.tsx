@@ -18,11 +18,11 @@ export function Footer() {
       </div>
 
       {/* Main Deep Navy Footer */}
-      <div className="bg-navy text-white pt-6 pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-            <div className="space-y-3">
-              <div className="font-heading font-extrabold text-3xl tracking-tight">
+      <div className="bg-navy text-white pt-6 pb-10 sm:pb-12 pb-safe">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-8 items-start">
+            <div className="space-y-2.5">
+              <div className="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight">
                 {SITE_CONFIG.brandLeft}
                 <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
               </div>
@@ -38,9 +38,9 @@ export function Footer() {
               </p>
               <a
                 href={`mailto:${SITE_CONFIG.contactEmail}`}
-                className="inline-flex items-center gap-2 text-base font-heading font-bold text-white hover:text-gold transition"
+                className="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base font-heading font-bold text-white hover:text-gold transition wrap-anywhere"
               >
-                <Mail className="w-4 h-4 text-gold" />
+                <Mail className="w-4 h-4 text-gold shrink-0" />
                 {SITE_CONFIG.contactEmail}
               </a>
               <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">

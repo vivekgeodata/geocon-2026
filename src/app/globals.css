@@ -4,12 +4,33 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   color: #1e293b;
   background-color: #ffffff;
   font-family: var(--font-open-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+@layer utilities {
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@layer components {
+  .btn-touch {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] font-heading font-bold transition;
+  }
+  .input-touch {
+    @apply w-full min-h-[44px] rounded-xl border border-ice-border px-4 py-2.5 text-base sm:text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20;
+  }
 }
 
 h1,

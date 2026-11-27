@@ -35,8 +35,8 @@ export function InstitutionalLogos({
       )}
 
       <div
-        className={`flex flex-wrap items-stretch justify-center ${
-          compact ? "gap-2.5 sm:gap-3" : "gap-2.5 sm:gap-3.5"
+        className={`grid grid-cols-3 sm:flex sm:flex-wrap items-stretch justify-center ${
+          compact ? "gap-2 sm:gap-3" : "gap-2.5 sm:gap-3.5"
         }`}
       >
         {INSTITUTIONAL_LOGOS.map((logo, idx) => (
@@ -50,8 +50,8 @@ export function InstitutionalLogos({
                 : "bg-white hover:bg-ice border-ice-border hover:border-teal/50 shadow-soft hover:shadow-card"
             } ${
               compact
-                ? "w-[calc(33.333%-0.5rem)] sm:w-[118px] px-2.5 py-2.5"
-                : "w-[calc(33.333%-0.5rem)] sm:w-[124px] px-2.5 py-3"
+                ? "w-full sm:w-[118px] px-1.5 sm:px-2.5 py-2 sm:py-2.5"
+                : "w-full sm:w-[124px] px-2 sm:px-2.5 py-2.5 sm:py-3"
             }`}
           >
             <div

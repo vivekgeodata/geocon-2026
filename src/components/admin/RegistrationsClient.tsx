@@ -254,31 +254,32 @@ export function RegistrationsClient() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 shrink-0">
           <a
             href="/api/admin/export?format=csv"
-            className="inline-flex items-center gap-1.5 rounded-full bg-ice border border-ice-border px-4 py-2 text-xs font-heading font-bold text-navy hover:bg-ice-border/50 transition"
+            className="btn-touch rounded-full bg-ice border border-ice-border px-3.5 sm:px-4 py-2 text-xs text-navy hover:bg-ice-border/50"
           >
-            <Download className="w-3.5 h-3.5 text-teal" />
+            <Download className="w-3.5 h-3.5 text-teal shrink-0" />
             Export CSV
           </a>
           <a
             href="/api/admin/export?format=xlsx"
-            className="inline-flex items-center gap-1.5 rounded-full bg-navy text-white px-4 py-2 text-xs font-heading font-bold hover:bg-navy-light transition"
+            className="btn-touch rounded-full bg-navy text-white px-3.5 sm:px-4 py-2 text-xs hover:bg-navy-light"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-gold" />
-            Export Excel (.xlsx)
+            <FileSpreadsheet className="w-3.5 h-3.5 text-gold shrink-0" />
+            <span>Export <span className="hidden sm:inline">Excel (</span>.xlsx<span className="hidden sm:inline">)</span></span>
           </a>
           <a
             href="/api/admin/abstracts/download?format=pdf"
-            className="inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-4 py-2 text-xs font-heading font-bold hover:bg-gold-light transition"
+            className="btn-touch rounded-full bg-gold text-navy px-3.5 sm:px-4 py-2 text-xs hover:bg-gold-light"
           >
-            <FileText className="w-3.5 h-3.5" />
-            Download All Abstracts (PDF)
+            <FileText className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Abstracts PDF</span>
+            <span className="hidden sm:inline">Download All Abstracts (PDF)</span>
           </a>
           <a
             href="/api/admin/abstracts/download?format=txt"
-            className="inline-flex items-center gap-1.5 rounded-full border border-navy/20 px-4 py-2 text-xs font-heading font-bold text-navy hover:bg-ice transition"
+            className="btn-touch rounded-full border border-navy/20 px-3.5 sm:px-4 py-2 text-xs text-navy hover:bg-ice"
           >
             Abstracts (.txt)
           </a>
@@ -349,8 +350,70 @@ export function RegistrationsClient() {
           </select>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
+        {/* Mobile Card List (< md) */}
+        <div className="md:hidden divide-y divide-ice-border">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-slate-500 text-sm">
+              <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-teal" />
+              Loading registrations...
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="px-4 py-10 text-center text-slate-500 text-sm">
+              No registrations match the current filters.
+            </div>
+          ) : (
+            rows.map((row) => {
+              const stage = deriveRegistrationStage(
+                Boolean(row.abstract),
+                row.payment?.status
+              );
+              const amountMismatch =
+                Boolean(row.payment) && row.payment?.amount !== row.expectedFee;
+
+              return (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => openDetail(row)}
+                  className="w-full text-left p-4 space-y-2.5 hover:bg-ice-soft/70 active:bg-ice transition"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-heading font-bold text-navy text-sm truncate">
+                        {row.name}
+                      </div>
+                      <div className="text-xs text-slate-500 wrap-anywhere">{row.email}</div>
+                    </div>
+                    <StatusBadge stage={stage} />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-teal">
+                      {CATEGORY_LABELS[row.category] || row.category}
+                    </span>
+                    {row.payment ? (
+                      <span className="font-mono font-semibold text-navy">
+                        INR {row.payment.amount}/- · {row.payment.transactionId}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">Due INR {row.expectedFee}/-</span>
+                    )}
+                  </div>
+
+                  {amountMismatch && (
+                    <div className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 text-[11px] font-bold">
+                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                      Fee Mismatch (Due {row.expectedFee})
+                    </div>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-ice-soft border-b border-ice-border text-[11px] font-heading font-bold uppercase tracking-wider text-navy">
               <tr>
@@ -661,28 +724,30 @@ export function RegistrationsClient() {
                       className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none"
                     />
 
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="sticky bottom-0 z-10 bg-white/95 backdrop-blur-sm pt-3 pb-1 border-t border-ice-border grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
                       <button
                         type="button"
                         disabled={reviewing}
                         onClick={() => handleReview("APPROVED")}
-                        className="inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white px-6 py-2.5 font-heading font-bold text-sm hover:bg-emerald-700 disabled:opacity-60 transition"
+                        className="btn-touch rounded-full bg-emerald-600 text-white px-4 sm:px-6 py-2.5 text-sm hover:bg-emerald-700 disabled:opacity-60"
                       >
                         {reviewing ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                         ) : (
-                          <CheckCircle2 className="w-4 h-4" />
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
                         )}
-                        Approve Registration
+                        <span className="sm:hidden">Approve</span>
+                        <span className="hidden sm:inline">Approve Registration</span>
                       </button>
                       <button
                         type="button"
                         disabled={reviewing}
                         onClick={() => handleReview("REJECTED")}
-                        className="inline-flex items-center gap-2 rounded-full bg-red-600 text-white px-6 py-2.5 font-heading font-bold text-sm hover:bg-red-700 disabled:opacity-60 transition"
+                        className="btn-touch rounded-full bg-red-600 text-white px-4 sm:px-6 py-2.5 text-sm hover:bg-red-700 disabled:opacity-60"
                       >
-                        <XCircle className="w-4 h-4" />
-                        Reject Payment
+                        <XCircle className="w-4 h-4 shrink-0" />
+                        <span className="sm:hidden">Reject</span>
+                        <span className="hidden sm:inline">Reject Payment</span>
                       </button>
                     </div>
                   </div>

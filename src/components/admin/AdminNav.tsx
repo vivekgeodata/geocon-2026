@@ -17,13 +17,13 @@ export function AdminNav({ adminEmail }: { adminEmail: string }) {
 
   return (
     <header className="bg-navy text-white border-b border-white/10 shadow-md sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <Link href="/admin" className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-gold" />
-            <span className="font-heading font-extrabold text-lg sm:text-xl">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+          <Link href="/admin" className="flex items-center gap-2 min-w-0">
+            <ShieldCheck className="w-5 h-5 text-gold shrink-0" />
+            <span className="font-heading font-extrabold text-base sm:text-xl whitespace-nowrap">
               GEOCON<span className="text-gold">-2026</span>
-              <span className="ml-2 text-[11px] uppercase tracking-widest bg-white/10 px-2 py-0.5 rounded-full text-gold">
+              <span className="ml-1.5 sm:ml-2 text-[10px] sm:text-[11px] uppercase tracking-widest bg-white/10 px-2 py-0.5 rounded-full text-gold">
                 Admin
               </span>
             </span>
@@ -66,27 +66,27 @@ export function AdminNav({ adminEmail }: { adminEmail: string }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1.5 text-xs font-heading font-bold hover:bg-white/10 transition"
+            className="btn-touch rounded-full border border-white/25 px-3.5 py-1.5 text-xs hover:bg-white/10 shrink-0"
           >
-            <LogOut className="w-3.5 h-3.5 text-gold" /> Logout
+            <LogOut className="w-3.5 h-3.5 text-gold shrink-0" /> Logout
           </button>
         </div>
       </div>
 
       {/* Mobile Admin Nav */}
-      <div className="sm:hidden border-t border-white/10 px-4 py-2 flex gap-2">
+      <div className="sm:hidden border-t border-white/10 px-4 py-2 grid grid-cols-2 gap-2">
         <Link
           href="/admin"
-          className={`flex-1 text-center py-1.5 rounded-lg text-xs font-bold ${
-            pathname === "/admin" ? "bg-white/15 text-gold" : "text-slate-200"
+          className={`min-h-[44px] flex items-center justify-center rounded-xl text-xs font-bold whitespace-nowrap ${
+            pathname === "/admin" ? "bg-white/15 text-gold" : "text-slate-200 hover:bg-white/5"
           }`}
         >
           Registrations
         </Link>
         <Link
           href="/admin/settings"
-          className={`flex-1 text-center py-1.5 rounded-lg text-xs font-bold ${
-            pathname === "/admin/settings" ? "bg-white/15 text-gold" : "text-slate-200"
+          className={`min-h-[44px] flex items-center justify-center rounded-xl text-xs font-bold whitespace-nowrap ${
+            pathname === "/admin/settings" ? "bg-white/15 text-gold" : "text-slate-200 hover:bg-white/5"
           }`}
         >
           Settings &amp; QR

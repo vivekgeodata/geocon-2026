@@ -72,16 +72,16 @@ export function CountdownTimer({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full lg:w-auto shrink-0">
+        <div className="grid grid-cols-4 gap-2 sm:gap-4 w-full lg:w-auto shrink-0">
           {boxes.map((b) => (
             <div
               key={b.label}
-              className="bg-navy text-white rounded-2xl px-3 py-3.5 sm:px-5 sm:py-4 text-center shadow-md border border-navy-light border-t-2 border-t-gold min-w-0 sm:min-w-[84px]"
+              className="bg-navy text-white rounded-xl sm:rounded-2xl px-1.5 py-2.5 sm:px-5 sm:py-4 text-center shadow-md border border-navy-light border-t-2 border-t-gold min-w-0 sm:min-w-[84px]"
             >
-              <div className="text-2xl sm:text-3xl font-heading font-extrabold text-gold-gradient tabular-nums">
+              <div className="text-xl sm:text-3xl font-heading font-extrabold text-gold-gradient tabular-nums">
                 {b.value}
               </div>
-              <div className="text-[10px] sm:text-[11px] font-heading font-semibold uppercase tracking-wider text-slate-300 mt-1">
+              <div className="text-[9px] sm:text-[11px] font-heading font-semibold uppercase tracking-wide sm:tracking-wider text-slate-300 mt-1">
                 {b.label}
               </div>
             </div>
