@@ -61,7 +61,7 @@ export default async function HomePage() {
                 className="w-full h-48 sm:h-56 object-cover"
               />
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 sm:gap-3">
               {ABOUT_COPY.department.milestones.map((m) => (
                 <div
                   key={m.year}

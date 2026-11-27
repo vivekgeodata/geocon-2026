@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, Mail, RefreshCw } from "lucide-react";
+import { ShineLogo } from "@/components/ui/ShineLogo";
+import { SpamNotice } from "@/components/ui/SpamNotice";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export default function ForgotPasswordPage() {
@@ -97,26 +99,31 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-md bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-8 py-6">
-        <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
-          Account Recovery
-        </p>
-        <h1 className="text-2xl font-heading font-extrabold mt-1">
-          {step === 1 ? "Forgot Password" : "Reset Password"}
-        </h1>
-        <p className="text-xs text-slate-300 mt-1">
-          {step === 1
-            ? "Enter your registered email address to receive a 6-digit reset OTP."
-            : "Enter the 6-digit OTP from your email along with your new password."}
-        </p>
+      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
+            Account Recovery
+          </p>
+          <h1 className="text-2xl font-heading font-extrabold mt-1">
+            {step === 1 ? "Forgot Password" : "Reset Password"}
+          </h1>
+          <p className="text-xs text-slate-300 mt-1">
+            {step === 1
+              ? "Enter your registered email address to receive a 6-digit reset OTP."
+              : "Enter the 6-digit OTP from your email along with your new password."}
+          </p>
+        </div>
+        <ShineLogo size={64} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
       </div>
 
-      <div className="p-8 space-y-5">
+      <div className="p-5 sm:p-8 space-y-5">
         {error && (
           <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
+
+        <SpamNotice />
 
         {step === 1 ? (
           <form onSubmit={handleRequestOtp} className="space-y-4">
@@ -126,18 +133,19 @@ export default function ForgotPasswordPage() {
               </label>
               <input
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@institution.edu"
-                className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+                className="input-touch"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-6 py-3.5 font-heading font-bold text-sm hover:bg-gold-light disabled:opacity-60 transition"
+              className="btn-touch w-full rounded-full bg-gold text-navy px-6 py-3 text-sm hover:bg-gold-light disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -174,11 +182,12 @@ export default function ForgotPasswordPage() {
               </label>
               <input
                 type="password"
+                autoComplete="new-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min 8 chars, upper, lower, number, symbol"
-                className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none"
+                className="input-touch"
               />
             </div>
 
@@ -188,18 +197,19 @@ export default function ForgotPasswordPage() {
               </label>
               <input
                 type="password"
+                autoComplete="new-password"
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
-                className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none"
+                className="input-touch"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-6 py-3.5 font-heading font-bold text-sm hover:bg-gold-light disabled:opacity-60 transition"
+              className="btn-touch w-full rounded-full bg-gold text-navy px-6 py-3 text-sm hover:bg-gold-light disabled:opacity-60"
             >
               {submitting ? (
                 <>

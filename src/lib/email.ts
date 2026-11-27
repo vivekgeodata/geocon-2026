@@ -31,6 +31,7 @@ function getTransporter() {
 }
 
 function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: string): string {
+  const logoUrl = `${SITE_CONFIG.siteUrl}/images/brand/logo-160.png`;
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -44,16 +45,25 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
         <td align="center">
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #D3E4EB;">
             <tr>
-              <td style="background-color:#0B2A4A;padding:26px 28px;text-align:left;border-bottom:4px solid #C8962E;">
-                <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C8962E;font-weight:700;">
-                  ${escapeHtml(SITE_CONFIG.fullName)}
-                </div>
-                <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:28px;font-weight:800;color:#FFFFFF;margin-top:6px;line-height:1.2;">
-                  ${escapeHtml(SITE_CONFIG.brandLeft)}<span style="color:#C8962E;">${escapeHtml(SITE_CONFIG.brandRight)}</span>
-                </div>
-                <div style="font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:13px;color:#CBD5E1;margin-top:4px;">
-                  ${escapeHtml(SITE_CONFIG.heroHeadline)} (${escapeHtml(SITE_CONFIG.jubileeYearsSpan)})
-                </div>
+              <td style="background-color:#0B2A4A;padding:22px 28px;text-align:left;border-bottom:4px solid #C8962E;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="vertical-align:middle;">
+                      <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C8962E;font-weight:700;">
+                        ${escapeHtml(SITE_CONFIG.fullName)}
+                      </div>
+                      <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:28px;font-weight:800;color:#FFFFFF;margin-top:6px;line-height:1.2;">
+                        ${escapeHtml(SITE_CONFIG.brandLeft)}<span style="color:#C8962E;">${escapeHtml(SITE_CONFIG.brandRight)}</span>
+                      </div>
+                      <div style="font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:13px;color:#CBD5E1;margin-top:4px;">
+                        ${escapeHtml(SITE_CONFIG.heroHeadline)} (${escapeHtml(SITE_CONFIG.jubileeYearsSpan)})
+                      </div>
+                    </td>
+                    <td width="64" align="right" style="vertical-align:middle;padding-left:12px;">
+                      <img src="${escapeHtml(logoUrl)}" width="56" height="56" alt="${escapeHtml(SITE_CONFIG.brandLogoAlt)}" style="display:block;width:56px;height:56px;border-radius:50%;border:0;" />
+                    </td>
+                  </tr>
+                </table>
               </td>
             </tr>
             <tr>
@@ -110,6 +120,7 @@ async function sendMail(options: {
   const transporter = getTransporter();
   await transporter.sendMail({
     from,
+    replyTo: SITE_CONFIG.contactEmail,
     to: options.to,
     subject: options.subject,
     text: options.textFallback,
@@ -148,8 +159,11 @@ export async function sendOtpEmail(
         ${escapeHtml(otp)}
       </div>
     </div>
-    <p style="margin:0;font-size:13px;color:#64748B;line-height:1.6;">
+    <p style="margin:0 0 12px;font-size:13px;color:#64748B;line-height:1.6;">
       For security, do not share this OTP with anyone. You have up to 5 verification attempts before a new code is required.
+    </p>
+    <p style="margin:0;padding:10px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:12px;color:#78350F;line-height:1.5;">
+      ${escapeHtml(SITE_CONFIG.spamNotice)}
     </p>
   `;
 
@@ -158,7 +172,7 @@ export async function sendOtpEmail(
     subject,
     title,
     bodyHtml,
-    textFallback: `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} OTP is: ${otp}\nValid for 10 minutes.\n`,
+    textFallback: `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} OTP is: ${otp}\nValid for 10 minutes.\n\n${SITE_CONFIG.spamNotice}\n`,
   });
 }
 
@@ -177,8 +191,7 @@ export interface SubmissionReceivedEmailPayload {
 export async function sendSubmissionReceivedEmail(
   payload: SubmissionReceivedEmailPayload
 ): Promise<void> {
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  const dashboardUrl = `${appUrl}${SITE_CONFIG.dashboardPath}`;
+  const dashboardUrl = `${SITE_CONFIG.siteUrl}${SITE_CONFIG.dashboardPath}`;
   const categoryLabel =
     CATEGORY_LABELS[payload.category as ParticipantCategory] || payload.category;
   const modeLabel = payload.mode === "POSTER" ? "Poster" : "Oral";
@@ -286,7 +299,7 @@ export async function sendSubmissionReceivedEmail(
     title: "Submission Received",
     bodyHtml,
     textFallback,
-    customFooterNote: "This is an automated message. Please do not reply directly to this email.",
+    customFooterNote: `${SITE_CONFIG.spamNotice} This is an automated message.`,
   });
 }
 
@@ -341,7 +354,8 @@ export async function sendPaymentReviewEmail(
     title: isApproved ? "Registration Approved" : "Payment Verification Update",
     bodyHtml,
     textFallback: isApproved
-      ? `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} registration is APPROVED. Registration ID: ${registrationCode}.`
-      : `Dear ${name},\n\nYour payment submission was REJECTED. Remark: ${remark || "Please edit and resubmit."}`,
+      ? `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} registration is APPROVED. Registration ID: ${registrationCode}.\n\n${SITE_CONFIG.spamNotice}`
+      : `Dear ${name},\n\nYour payment submission was REJECTED. Remark: ${remark || "Please edit and resubmit."}\n\n${SITE_CONFIG.spamNotice}`,
+    customFooterNote: SITE_CONFIG.spamNotice,
   });
 }

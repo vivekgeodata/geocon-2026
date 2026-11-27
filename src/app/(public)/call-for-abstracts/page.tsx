@@ -26,7 +26,7 @@ export default async function CallForAbstractsPage() {
       <PageHeader
         kicker="Scientific Submissions"
         title="Call for Abstracts"
-        subtitle="Researchers, faculty members, post-docs, Ph.D. scholars, and students are invited to submit abstracts strictly through the website portal."
+        subtitle="Faculty members, scientists, post-docs, research scholars, project associates, and students are invited to submit abstracts strictly through the website portal."
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">

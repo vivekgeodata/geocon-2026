@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { PDFDocument, StandardFonts, rgb, PDFFont, PDFPage } from "pdf-lib";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 
@@ -110,6 +112,22 @@ export async function generateConfirmationPdf(data: {
     font: fontBold,
     color: GOLD,
   });
+
+  try {
+    const logoPath = path.join(process.cwd(), "public", "images", "brand", "logo-160.png");
+    if (fs.existsSync(logoPath)) {
+      const logoBytes = fs.readFileSync(logoPath);
+      const logoImage = await pdfDoc.embedPng(logoBytes);
+      page.drawImage(logoImage, {
+        x: width - 122,
+        y: height - 102,
+        width: 78,
+        height: 78,
+      });
+    }
+  } catch {
+    // Non-fatal fallback if static brand logo is unavailable
+  }
 
   // Status + Registration ID Card
   let y = height - 165;

@@ -98,7 +98,7 @@ export default function AboutPage() {
             <h3 className="text-sm font-heading font-bold tracking-[0.2em] uppercase text-navy mb-4 sm:mb-5">
               Departmental Timeline
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {ABOUT_COPY.department.milestones.map((m) => (
                 <div
                   key={m.year}

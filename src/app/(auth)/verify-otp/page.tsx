@@ -4,6 +4,8 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, Loader2, RefreshCw } from "lucide-react";
+import { ShineLogo } from "@/components/ui/ShineLogo";
+import { SpamNotice } from "@/components/ui/SpamNotice";
 import { useToast } from "@/components/ui/ToastProvider";
 
 function VerifyOtpInner() {
@@ -121,14 +123,17 @@ function VerifyOtpInner() {
 
   return (
     <div className="w-full max-w-md bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6">
-        <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
-          Email Verification
-        </p>
-        <h1 className="text-2xl font-heading font-extrabold mt-1">Enter 6-Digit OTP</h1>
-        <p className="text-xs text-slate-300 mt-1">
-          Check your inbox (and spam folder). OTP is valid for 10 minutes (max 5 wrong attempts).
-        </p>
+      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
+            Email Verification
+          </p>
+          <h1 className="text-2xl font-heading font-extrabold mt-1">Enter 6-Digit OTP</h1>
+          <p className="text-xs text-slate-300 mt-1">
+            OTP is valid for 10 minutes (max 5 wrong attempts).
+          </p>
+        </div>
+        <ShineLogo size={64} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
       </div>
 
       <form onSubmit={handleVerify} className="p-5 sm:p-8 space-y-5">
@@ -202,12 +207,14 @@ function VerifyOtpInner() {
           )}
         </button>
 
+        <SpamNotice />
+
         <div className="flex items-center justify-between pt-2 border-t border-ice-border text-xs">
           <button
             type="button"
             onClick={handleResend}
             disabled={cooldown > 0 || resending || !email}
-            className="inline-flex items-center gap-1.5 font-heading font-bold text-teal hover:text-navy disabled:text-slate-400 transition"
+            className="btn-touch px-0 min-h-[44px] font-bold text-teal hover:text-navy disabled:text-slate-400"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${resending ? "animate-spin" : ""}`} />
             {cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Resend OTP"}

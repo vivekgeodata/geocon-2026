@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
+import { ShineLogo } from "@/components/ui/ShineLogo";
 import { InstitutionalLogos } from "./InstitutionalLogos";
 
 export function Footer() {
@@ -21,10 +22,13 @@ export function Footer() {
       <div className="bg-navy text-white pt-6 pb-10 sm:pb-12 pb-safe">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-8 items-start">
-            <div className="space-y-2.5">
-              <div className="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight">
-                {SITE_CONFIG.brandLeft}
-                <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <ShineLogo size={68} src="/images/brand/logo-160.png" subtleGlow />
+                <div className="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight">
+                  {SITE_CONFIG.brandLeft}
+                  <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
+                </div>
               </div>
               <p className="text-slate-300 text-sm">{SITE_CONFIG.fullName}</p>
               <p className="text-xs text-slate-400 leading-relaxed">
@@ -69,6 +73,9 @@ export function Footer() {
                 <Link href="/important-dates" className="hover:text-gold transition">
                   Dates &amp; Venue
                 </Link>
+                <Link href="/committees" className="hover:text-gold transition">
+                  Committees
+                </Link>
                 <Link href="/faq" className="hover:text-gold transition">
                   FAQ
                 </Link>
@@ -84,10 +91,10 @@ export function Footer() {
 
           <InstitutionalLogos compact />
 
-          <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 text-center sm:text-left">
             <p>
               © {new Date().getFullYear()} {SITE_CONFIG.shortName} &middot;{" "}
-              {SITE_CONFIG.organisers[0]}, CUSAT &amp; NCPOR
+              CUSAT, NCPOR, INCOIS &amp; NCESS
             </p>
             <p>
               {SITE_CONFIG.heroHeadline} ({SITE_CONFIG.jubileeYearsSpan})

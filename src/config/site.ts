@@ -5,9 +5,9 @@ export type ParticipantCategory =
   | "STUDENT";
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  FACULTY_SCIENTIST: "Faculty / Scientists",
+  FACULTY_SCIENTIST: "Faculty Members / Scientists",
   POST_DOC: "Post-Docs",
-  RESEARCH_SCHOLAR: "Ph.D. Scholars",
+  RESEARCH_SCHOLAR: "Research Scholars / Project Associates",
   STUDENT: "Students",
 };
 
@@ -37,8 +37,12 @@ export const SITE_CONFIG = {
   heroHeadline: "50 Years of Marine Geology at CUSAT",
   heroSubheadline: "Advancing Earth, Ocean and Climate Sciences",
   jubileeYearsSpan: "1976 – 2026",
+  siteUrl: (process.env.NEXT_PUBLIC_APP_URL || "https://geocon-2026.vercel.app").replace(/\/$/, ""),
   contactEmail: "geocon.cusat@gmail.com",
-  smtpFromDefault: "GEOCON-2026 Secretariat <geocon.cusat@gmail.com>",
+  smtpFromDefault: "GEOCON-2026 Organising Committee <geocon.cusat@gmail.com>",
+  spamNotice:
+    "Can't find our email? Please check your Spam or Junk folder and mark geocon.cusat@gmail.com as 'Not spam'.",
+  brandLogoAlt: "M.Sc. Marine Geology Golden Jubilee, CUSAT",
   adminEmailDefault: "admin@geocon2026.cusat.ac.in",
   adminNameDefault: "GEOCON-2026 Secretariat",
   dashboardPath: "/dashboard",
@@ -49,15 +53,15 @@ export const SITE_CONFIG = {
   organisers: [
     "Department of Marine Geology and Geophysics",
     "School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences",
-    "Cochin University of Science and Technology (CUSAT)",
-    "& National Centre for Polar and Ocean Research",
+    "Cochin University of Science and Technology (CUSAT) | National Centre for Polar and Ocean Research (NCPOR)",
+    "Indian National Centre for Ocean Information Services (INCOIS) | National Centre for Earth Science Studies (NCESS)",
   ],
   defaultDeadlineIso: "2026-12-05T23:59:59+05:30",
   defaultDeadlineLabel: "5 December 2026",
   defaultFees: {
-    FACULTY_SCIENTIST: 2000,
-    POST_DOC: 1250,
-    RESEARCH_SCHOLAR: 1000,
+    FACULTY_SCIENTIST: 2250,
+    POST_DOC: 1750,
+    RESEARCH_SCHOLAR: 1250,
     STUDENT: 500,
   } satisfies FeesConfig,
   defaultImportantDates: {
@@ -80,18 +84,18 @@ export const SITE_CONFIG = {
   },
   patrons: [
     {
-      name: "Prof. (Dr.) M. Junaid Bushiri",
-      designation: "Vice Chancellor, CUSAT",
+      name: "Dr. T. Srinivasa Kumar",
+      designation: "Secretary, MoES, New Delhi",
     },
     {
-      name: "Secretary, Ministry of Earth Sciences (MoES)",
-      designation: "Government of India",
+      name: "Prof. (Dr.) M. Junaid Bushiri",
+      designation: "Vice Chancellor, CUSAT, Kochi",
     },
   ],
   advisoryCommittee: [
     {
       name: "Dr. K. K. Ramachandran",
-      designation: "Executive Vice President, KSCSTE",
+      designation: "Executive Vice President, KSCSTE, Trivandrum",
     },
   ],
 } as const;

@@ -80,10 +80,18 @@ export async function POST(request: NextRequest) {
 
     await trySendSubmissionReceivedEmail(sessionUser.id);
 
+    const hasAbstractRecord = await prisma.abstract.findUnique({
+      where: { userId: sessionUser.id },
+      select: { id: true },
+    });
+
     return NextResponse.json(
       {
         message: "Payment details submitted successfully.",
         payment,
+        registrationCode: sessionUser.registrationCode,
+        hasAbstract: Boolean(hasAbstractRecord),
+        submittedAt: payment.updatedAt.toISOString(),
       },
       { status: 201 }
     );

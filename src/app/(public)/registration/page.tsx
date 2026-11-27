@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Registration & Fees",
-  description: `${SITE_CONFIG.shortName} registration fee structure across Faculty / Scientists, Post-Docs, Ph.D. Scholars, and Students.`,
+  description: `${SITE_CONFIG.shortName} registration fee structure across ${CATEGORY_LABELS.FACULTY_SCIENTIST}, ${CATEGORY_LABELS.POST_DOC}, ${CATEGORY_LABELS.RESEARCH_SCHOLAR}, and ${CATEGORY_LABELS.STUDENT}.`,
 };
 
 export default async function RegistrationPage() {

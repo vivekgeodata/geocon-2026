@@ -4,6 +4,8 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShieldCheck, UserPlus } from "lucide-react";
+import { ShineLogo } from "@/components/ui/ShineLogo";
+import { SpamNotice } from "@/components/ui/SpamNotice";
 import { CATEGORY_LABELS } from "@/data/conference";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -78,16 +80,19 @@ export default function RegisterPage() {
 
   return (
     <div className="w-full max-w-2xl bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-6 sm:px-8 py-6">
-        <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
-          GEOCON-2026 Participant Registration
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-heading font-extrabold mt-1">
-          Create Your Account
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1">
-          Register to submit your abstract and complete fee verification.
-        </p>
+      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
+            GEOCON-2026 Participant Registration
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold mt-1">
+            Create Your Account
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">
+            Register to submit your abstract and complete fee verification.
+          </p>
+        </div>
+        <ShineLogo size={68} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
       </div>
 
       <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-4 sm:space-y-5">
@@ -108,7 +113,6 @@ export default function RegisterPage() {
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Dr. Priya Menon"
               className="input-touch"
             />
           </div>
@@ -123,7 +127,6 @@ export default function RegisterPage() {
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="priya@university.edu"
               className="input-touch"
             />
           </div>
@@ -141,7 +144,6 @@ export default function RegisterPage() {
               required
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="+91 9876543210"
               className="input-touch"
             />
           </div>
@@ -153,7 +155,7 @@ export default function RegisterPage() {
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm bg-white focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+              className="input-touch bg-white"
             >
               {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -171,11 +173,11 @@ export default function RegisterPage() {
             </label>
             <input
               type="text"
+              autoComplete="organization"
               required
               value={form.institution}
               onChange={(e) => setForm({ ...form, institution: e.target.value })}
-              placeholder="CUSAT / NCPOR / NIO"
-              className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+              className="input-touch"
             />
           </div>
 
@@ -188,8 +190,7 @@ export default function RegisterPage() {
               required
               value={form.cityCountry}
               onChange={(e) => setForm({ ...form, cityCountry: e.target.value })}
-              placeholder="Kochi, India"
-              className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+              className="input-touch"
             />
           </div>
         </div>
@@ -202,17 +203,17 @@ export default function RegisterPage() {
             <div className="relative">
               <input
                 type={showPw ? "text" : "password"}
+                autoComplete="new-password"
                 required
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Strong password"
-                className="w-full rounded-xl border border-ice-border px-4 py-2.5 pr-10 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+                className="input-touch pr-12"
               />
               <button
                 type="button"
                 onClick={() => setShowPw((v) => !v)}
                 aria-label="Toggle password visibility"
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-navy"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-navy"
               >
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -225,11 +226,11 @@ export default function RegisterPage() {
             </label>
             <input
               type={showPw ? "text" : "password"}
+              autoComplete="new-password"
               required
               value={form.confirmPassword}
               onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-              placeholder="Re-enter password"
-              className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+              className="input-touch"
             />
           </div>
         </div>
@@ -293,6 +294,8 @@ export default function RegisterPage() {
             </>
           )}
         </button>
+
+        <SpamNotice />
 
         <p className="text-center text-sm text-slate-600">
           Already registered?{" "}

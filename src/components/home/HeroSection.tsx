@@ -113,18 +113,21 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         </div>
 
         {/* Jointly Organised By Frosted Glass Strip */}
-        <div className="rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-sm p-5 sm:p-6 max-w-4xl mx-auto lg:mx-0 text-center lg:text-left space-y-1.5">
+        <div className="rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-sm p-4 sm:p-6 max-w-5xl mx-auto lg:mx-0 text-center lg:text-left space-y-1.5">
           <p className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.24em] uppercase text-gold-light">
             Jointly Organised By
           </p>
           <p className="text-base sm:text-lg font-heading font-bold text-white">
-            Department of Marine Geology and Geophysics
+            {SITE_CONFIG.organisers[0]}
           </p>
           <p className="text-xs sm:text-sm text-slate-200">
-            School of Marine Sciences &nbsp;|&nbsp; CUSAT-NCPOR Centre for Polar Sciences
+            {SITE_CONFIG.organisers[1]}
           </p>
-          <p className="text-sm sm:text-base font-heading font-bold text-white">
-            Cochin University of Science and Technology (CUSAT) &amp; National Centre for Polar and Ocean Research
+          <p className="text-xs sm:text-sm font-heading font-bold text-white">
+            {SITE_CONFIG.organisers[2]}
+          </p>
+          <p className="text-xs sm:text-sm font-semibold text-gold-light">
+            {SITE_CONFIG.organisers[3]}
           </p>
           <p className="text-xs sm:text-sm text-slate-300">{SITE_CONFIG.location}</p>
         </div>

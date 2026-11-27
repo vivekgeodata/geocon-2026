@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Download, Loader2, LogOut } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { ShineLogo } from "@/components/ui/ShineLogo";
 import { StatusStepper } from "@/components/dashboard/StatusStepper";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { AbstractForm } from "@/components/dashboard/AbstractForm";
@@ -112,16 +113,19 @@ export default function DashboardPage() {
 
       <section className="bg-navy text-white py-7 sm:py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
-              Participant Dashboard
-            </p>
-            <h1 className="text-xl sm:text-3xl font-heading font-extrabold mt-1 break-words">
-              Welcome, {data.user.name}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
-              Abstract Deadline: {data.settings.importantDates.abstractDeadlineLabel}
-            </p>
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <ShineLogo size={64} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
+                Participant Dashboard
+              </p>
+              <h1 className="text-xl sm:text-3xl font-heading font-extrabold mt-1 break-words">
+                Welcome, {data.user.name}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                Abstract Deadline: {data.settings.importantDates.abstractDeadlineLabel}
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -187,6 +191,7 @@ export default function DashboardPage() {
         />
 
         <PaymentSection
+          registrationCode={data.user.registrationCode}
           category={data.user.category}
           expectedFee={data.expectedFee}
           qrImageUrl={data.settings.qrImageUrl}

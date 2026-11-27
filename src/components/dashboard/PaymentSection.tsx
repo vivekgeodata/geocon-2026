@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,8 +8,10 @@ import {
   Loader2,
   QrCode,
   Send,
+  X,
 } from "lucide-react";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
+import { SpamNotice } from "@/components/ui/SpamNotice";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface PaymentRecord {
@@ -26,7 +28,16 @@ function getTodayIstString(): string {
   return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+interface ReceiptModalState {
+  registrationCode: string;
+  transactionId: string;
+  amount: number;
+  submittedAt: string;
+  hasAbstract: boolean;
+}
+
 export function PaymentSection({
+  registrationCode,
   category,
   expectedFee,
   qrImageUrl,
@@ -35,6 +46,7 @@ export function PaymentSection({
   payment,
   onSubmitted,
 }: {
+  registrationCode?: string | null;
   category: string;
   expectedFee: number;
   qrImageUrl: string;
@@ -52,6 +64,52 @@ export function PaymentSection({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [receiptModal, setReceiptModal] = useState<ReceiptModalState | null>(null);
+
+  const submitBtnRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const primaryModalBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeModal = () => {
+    setReceiptModal(null);
+    requestAnimationFrame(() => submitBtnRef.current?.focus());
+  };
+
+  useEffect(() => {
+    if (!receiptModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    primaryModalBtnRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [receiptModal]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +150,13 @@ export function PaymentSection({
 
       showToast("Payment details submitted successfully.", "success");
       await onSubmitted();
+      setReceiptModal({
+        registrationCode: data.registrationCode || registrationCode || "Assigned upon review",
+        transactionId: data.payment?.transactionId || trimmedTx,
+        amount: data.payment?.amount ?? expectedFee,
+        submittedAt: data.submittedAt || new Date().toISOString(),
+        hasAbstract: typeof data.hasAbstract === "boolean" ? data.hasAbstract : hasAbstract,
+      });
     } catch {
       setError("Network error while saving payment details.");
     } finally {
@@ -269,6 +334,7 @@ export function PaymentSection({
               </div>
 
               <button
+                ref={submitBtnRef}
                 type="submit"
                 disabled={submitting}
                 className="btn-touch w-full sm:w-auto rounded-full bg-gold-gradient text-navy px-7 py-3 text-sm disabled:opacity-60"
@@ -295,6 +361,113 @@ export function PaymentSection({
           )}
         </div>
       </div>
+
+      {/* Accessible Payment Details Received Modal */}
+      {receiptModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy-dark/80 backdrop-blur-sm p-0 sm:p-4"
+          onClick={closeModal}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-popup-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-ice-border shadow-2xl pb-safe"
+          >
+            <div className="bg-navy text-white px-5 py-4 flex items-center justify-between gap-3 border-b-4 border-gold">
+              <div className="flex items-center gap-3">
+                <div className="step-pop w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                </div>
+                <h3 id="payment-popup-title" className="font-heading font-extrabold text-base sm:text-lg">
+                  Payment details received
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Close modal"
+                className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-4">
+              {receiptModal.hasAbstract ? (
+                <>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    Thank you! Your registration is now <strong>under review</strong> by the
+                    organising committee. Please wait for approval. Check your dashboard and your
+                    email (including the Spam/Junk folder) regularly for further instructions.
+                  </p>
+                  <SpamNotice />
+                </>
+              ) : (
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  Your payment details have been saved. Please{" "}
+                  <strong>submit your abstract above</strong> to complete your registration and
+                  begin committee review.
+                </p>
+              )}
+
+              <div className="rounded-2xl bg-ice-soft border border-ice-border p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Registration ID</span>
+                  <span className="font-heading font-bold text-teal">
+                    {receiptModal.registrationCode}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Transaction / UTR ID</span>
+                  <span className="font-mono font-bold text-navy wrap-anywhere">
+                    {receiptModal.transactionId}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Amount Paid</span>
+                  <span className="font-heading font-bold text-navy">
+                    INR {receiptModal.amount}/-
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Submitted Time (IST)</span>
+                  <span className="font-semibold text-navy">
+                    {new Intl.DateTimeFormat("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }).format(new Date(receiptModal.submittedAt))}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <button
+                  ref={primaryModalBtnRef}
+                  type="button"
+                  onClick={() => {
+                    closeModal();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="btn-touch rounded-full bg-navy text-white px-4 py-2.5 text-sm hover:bg-navy-light"
+                >
+                  Go to Dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="btn-touch rounded-full border border-navy/20 text-navy px-4 py-2.5 text-sm hover:bg-ice"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

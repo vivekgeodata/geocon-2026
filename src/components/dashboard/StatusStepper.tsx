@@ -7,6 +7,7 @@ import {
   getRegistrationProgress,
 } from "@/config/site";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SpamNotice } from "@/components/ui/SpamNotice";
 
 const CONFETTI_COLORS = ["#00E676", "#00B35A", "#C8962E", "#7CFF6B", "#0F7F8C", "#FFFFFF"];
 
@@ -220,6 +221,10 @@ export function StatusStepper({
         >
           {statusMessage}
         </p>
+
+        {(stage === "UNDER_REVIEW" || stage === "PAYMENT_SUBMITTED") && (
+          <SpamNotice />
+        )}
       </div>
 
       {isRejected && (

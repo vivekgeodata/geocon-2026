@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GOLDEN_JUBILEE_COPY } from "@/data/conference";
+import { ShineLogo } from "@/components/ui/ShineLogo";
 
 export const metadata: Metadata = {
   title: "Golden Jubilee",
@@ -14,17 +15,26 @@ export default function GoldenJubileePage() {
   return (
     <div className="bg-navy text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-14">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-10">
-          <div className="text-7xl sm:text-9xl font-heading font-extrabold text-gold-gradient leading-none">
-            50
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-10">
+            <div className="text-7xl sm:text-9xl font-heading font-extrabold text-gold-gradient leading-none">
+              50
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-xl sm:text-3xl font-heading font-extrabold tracking-wide uppercase text-white leading-tight max-w-md">
+                {GOLDEN_JUBILEE_COPY.yearsText}
+              </h1>
+              <p className="text-base sm:text-lg font-heading font-semibold text-slate-300 tracking-widest">
+                {GOLDEN_JUBILEE_COPY.span}
+              </p>
+            </div>
           </div>
-          <div className="space-y-2">
-            <h1 className="text-xl sm:text-3xl font-heading font-extrabold tracking-wide uppercase text-white leading-tight max-w-md">
-              {GOLDEN_JUBILEE_COPY.yearsText}
-            </h1>
-            <p className="text-base sm:text-lg font-heading font-semibold text-slate-300 tracking-widest">
-              {GOLDEN_JUBILEE_COPY.span}
-            </p>
+
+          <div className="flex items-center justify-start md:justify-end shrink-0">
+            <div className="rounded-full bg-white/5 p-2 border border-gold/35 shadow-2xl">
+              <ShineLogo size={96} src="/images/brand/logo-420.webp" subtleGlow className="sm:hidden" />
+              <ShineLogo size={132} src="/images/brand/logo-420.webp" subtleGlow className="hidden sm:inline-flex" />
+            </div>
           </div>
         </div>
 
@@ -63,18 +73,26 @@ export default function GoldenJubileePage() {
           <div className="h-px bg-ice-border" />
 
           <div className="space-y-5">
-            <p className="text-xs sm:text-sm font-heading font-extrabold tracking-[0.28em] uppercase text-teal">
-              Advisory Committee
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {GOLDEN_JUBILEE_COPY.advisoryCommittee.map((member) => (
-                <div key={member.name} className="flex items-start gap-4">
-                  <span className="mt-1.5 w-5 h-5 rounded-full bg-teal shrink-0" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs sm:text-sm font-heading font-extrabold tracking-[0.28em] uppercase text-teal">
+                Advisory Committee ({GOLDEN_JUBILEE_COPY.advisoryCommittee.length} Members)
+              </p>
+              <Link
+                href="/committees"
+                className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-teal hover:text-navy transition"
+              >
+                View Full Committee <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {GOLDEN_JUBILEE_COPY.advisoryCommittee.slice(0, 6).map((member) => (
+                <div key={member.name} className="flex items-start gap-3">
+                  <span className="mt-1.5 w-3.5 h-3.5 rounded-full bg-teal shrink-0" />
                   <div>
-                    <h3 className="text-lg sm:text-xl font-heading font-extrabold text-navy">
+                    <h3 className="text-sm sm:text-base font-heading font-extrabold text-navy">
                       {member.name}
                     </h3>
-                    <p className="text-sm sm:text-base text-slate-600 mt-0.5">
+                    <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                       {member.designation}
                     </p>
                   </div>

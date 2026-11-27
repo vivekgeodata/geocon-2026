@@ -72,6 +72,17 @@ Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: 
 
 ---
 
+## Email Deliverability (Important for Production)
+
+The website displays consistent spam-folder notices on the Registration, OTP, Password Reset, Dashboard, Payment Confirmation Modal, FAQ, and inside every email footer (`SITE_CONFIG.spamNotice`), sets `From: GEOCON-2026 Organising Committee` and `Reply-To: geocon.cusat@gmail.com`, and sends both HTML and plain-text parts.
+
+> **Important:** On-screen notices help participants recover messages, **but DNS sender authentication is the real fix** to keep emails out of Spam/Junk folders:
+> 1. Replace plain `smtp.gmail.com` app passwords with a dedicated transactional email provider (**Resend**, **Brevo**, or **Postmark**) using their SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`).
+> 2. Verify your sending domain (e.g., `geocon2026.cusat.ac.in` or your official conference domain) in the provider dashboard.
+> 3. Publish **SPF**, **DKIM**, and **DMARC** DNS records for that sending domain, and set `SMTP_FROM` to an address on that authenticated domain.
+
+---
+
 ## End-to-End Test Checklist
 
 1. **Signup & OTP:** Register at `/register` → verify OTP at `/verify-otp` → lands on `/dashboard` at **20% (`Not Submitted` / `Account Verified`)**.

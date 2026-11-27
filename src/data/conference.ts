@@ -1,6 +1,16 @@
 import { SITE_CONFIG, CATEGORY_LABELS } from "@/config/site";
+import { PATRONS, ADVISORY_MEMBERS } from "@/data/committees";
 
 export { CATEGORY_LABELS };
+
+export interface InstitutionalLogoItem {
+  id: string;
+  name: string;
+  shortLabel: string;
+  subtitle: string;
+  src: string;
+  group: "organiser" | "funder";
+}
 
 export interface ThemeItem {
   number: number;
@@ -21,13 +31,14 @@ export const CONFERENCE_INFO = {
   defaultDeadlineIso: SITE_CONFIG.defaultDeadlineIso,
 };
 
-export const INSTITUTIONAL_LOGOS = [
+export const INSTITUTIONAL_LOGOS: InstitutionalLogoItem[] = [
   {
     id: "cusat",
     name: "Cochin University of Science and Technology (CUSAT)",
     shortLabel: "CUSAT",
     subtitle: "Kochi",
     src: "/images/logos/cusat.png",
+    group: "organiser",
   },
   {
     id: "sms",
@@ -35,6 +46,15 @@ export const INSTITUTIONAL_LOGOS = [
     shortLabel: "Marine Sciences",
     subtitle: "CUSAT",
     src: "/images/logos/Marinesciences.jpg",
+    group: "organiser",
+  },
+  {
+    id: "dmgg",
+    name: "Department of Marine Geology and Geophysics, CUSAT",
+    shortLabel: "Marine Geology & Geophysics",
+    subtitle: "CUSAT",
+    src: "/images/logos/dmgg_cusat.png",
+    group: "organiser",
   },
   {
     id: "cusat-ncpor",
@@ -42,6 +62,7 @@ export const INSTITUTIONAL_LOGOS = [
     shortLabel: "CUSAT-NCPOR",
     subtitle: "Polar Sciences",
     src: "/images/logos/cusat_ncpor.jpg",
+    group: "organiser",
   },
   {
     id: "ncpor",
@@ -49,20 +70,7 @@ export const INSTITUTIONAL_LOGOS = [
     shortLabel: "NCPOR",
     subtitle: "Goa",
     src: "/images/logos/ncpor.jpg",
-  },
-  {
-    id: "moes",
-    name: "Ministry of Earth Sciences (MoES)",
-    shortLabel: "MoES",
-    subtitle: "Govt. of India",
-    src: "/images/logos/moes.jpg",
-  },
-  {
-    id: "ncess",
-    name: "National Centre for Earth Science Studies (NCESS)",
-    shortLabel: "NCESS",
-    subtitle: "Thiruvananthapuram",
-    src: "/images/logos/ncess.jpg",
+    group: "organiser",
   },
   {
     id: "incois",
@@ -70,20 +78,39 @@ export const INSTITUTIONAL_LOGOS = [
     shortLabel: "INCOIS",
     subtitle: "Hyderabad",
     src: "/images/logos/incois.jpg",
+    group: "organiser",
+  },
+  {
+    id: "ncess",
+    name: "National Centre for Earth Science Studies (NCESS)",
+    shortLabel: "NCESS",
+    subtitle: "Thiruvananthapuram",
+    src: "/images/logos/ncess.jpg",
+    group: "organiser",
+  },
+  {
+    id: "moes",
+    name: "Ministry of Earth Sciences (MoES), Government of India",
+    shortLabel: "MoES",
+    subtitle: "Funded By",
+    src: "/images/logos/moes.jpg",
+    group: "funder",
   },
   {
     id: "kscste",
     name: "Kerala State Council for Science, Technology and Environment (KSCSTE)",
     shortLabel: "KSCSTE",
-    subtitle: "Kerala",
+    subtitle: "Funded By",
     src: "/images/logos/kscste.jpg",
+    group: "funder",
   },
   {
     id: "anrf",
     name: "Anusandhan National Research Foundation (ANRF)",
     shortLabel: "ANRF",
-    subtitle: "India",
+    subtitle: "Funded By",
     src: "/images/logos/anrf.png",
+    group: "funder",
   },
 ];
 
@@ -202,11 +229,12 @@ export const ABOUT_COPY = {
     title: "Department of Marine Geology and Geophysics",
     paragraphs: [
       "The Department of Marine Geology and Geophysics is a prominent centre for higher education and research in marine earth sciences. With a focus on understanding the geological and geophysical processes governing the oceans, continental margins and coastal environments, the Department offers postgraduate programmes in Marine Geology and Marine Geophysics, alongside opportunities for doctoral and post-doctoral research.",
-      "The Department traces its academic journey to 1976, with the commencement of the Master Programme in Marine Geology, followed by the introduction of the Master Programme in Marine Geophysics in 1992. Over the past five decades, it has evolved into a dynamic centre of interdisciplinary teaching, advanced research and scientific innovation. Its major research interests encompass marine geosciences, coastal and ocean processes, marine mineral resources, geodynamics, geohazards, climate change and ocean–earth interactions. Supported by modern laboratories, advanced analytical and geophysical facilities, externally funded research projects and strong institutional collaborations, the Department continues to contribute to the advancement of marine science and technology.",
+      "The Department traces its academic journey to 1976 as a division under School of Marine Sciences, with the commencement of the Master Programme in Marine Geology, followed by the introduction of the Master Programme in Marine Geophysics in 1992 and attained its departmental status in 1996. Over the past five decades, it has evolved into a dynamic centre of interdisciplinary teaching, advanced research and scientific innovation. Its major research interests encompass marine geosciences, coastal and ocean processes, marine mineral resources, geodynamics, geohazards, climate change and ocean–earth interactions. Supported by modern laboratories, advanced analytical and geophysical facilities, externally funded research projects and strong institutional collaborations, the Department continues to contribute to the advancement of marine science and technology.",
     ],
     milestones: [
       { year: "1976", label: "M.Sc. Marine Geology begins", featured: false },
       { year: "1992", label: "M.Sc. Marine Geophysics introduced", featured: false },
+      { year: "1996", label: "Attained departmental status", featured: false },
       { year: "2026", label: "Golden Jubilee of M.Sc. Marine Geology", featured: true },
     ],
   },
@@ -217,8 +245,8 @@ export const GOLDEN_JUBILEE_COPY = {
   yearsText: "YEARS OF MARINE GEOLOGY AT CUSAT",
   span: SITE_CONFIG.jubileeYearsSpan,
   story: `The year 2026 marks a significant milestone in the history of the Department, celebrating the Golden Jubilee of its M.Sc. Programme in Marine Geology, which completes fifty years of academic excellence, research accomplishments and contributions to society. Commemorating this landmark occasion, the Department is organizing this Conference ${SITE_CONFIG.shortName}, bringing together eminent scientists, academicians, researchers, industry professionals and young scholars from India and abroad. The conference aims to provide a vibrant platform for sharing scientific knowledge, discussing emerging research frontiers, fostering interdisciplinary perspectives and strengthening national and international collaborations across the broad spectrum of Earth, Ocean and Environmental Sciences.`,
-  patrons: SITE_CONFIG.patrons,
-  advisoryCommittee: SITE_CONFIG.advisoryCommittee,
+  patrons: PATRONS,
+  advisoryCommittee: ADVISORY_MEMBERS,
 };
 
 export const ABSTRACT_GUIDELINES = {

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, LayoutDashboard, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { ShineLogo } from "@/components/ui/ShineLogo";
 
 export function AdminNav({ adminEmail }: { adminEmail: string }) {
   const pathname = usePathname();
@@ -19,8 +20,9 @@ export function AdminNav({ adminEmail }: { adminEmail: string }) {
     <header className="bg-navy text-white border-b border-white/10 shadow-md sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-          <Link href="/admin" className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="w-5 h-5 text-gold shrink-0" />
+          <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+            <ShineLogo size={36} src="/images/brand/logo-96.png" subtleGlow className="shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-gold shrink-0 hidden sm:inline" />
             <span className="font-heading font-extrabold text-base sm:text-xl whitespace-nowrap">
               GEOCON<span className="text-gold">-2026</span>
               <span className="ml-1.5 sm:ml-2 text-[10px] sm:text-[11px] uppercase tracking-widest bg-white/10 px-2 py-0.5 rounded-full text-gold">

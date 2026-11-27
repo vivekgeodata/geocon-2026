@@ -41,6 +41,10 @@ export default async function FaqPage() {
       q: "How do I get my registration confirmation certificate?",
       a: "Once the committee approves your payment, your dashboard progress reaches 100% (Approved) along with your unique Registration ID and a button to download your official PDF confirmation.",
     },
+    {
+      q: "Why haven't I received my OTP or confirmation email?",
+      a: SITE_CONFIG.spamNotice,
+    },
   ];
 
   return (

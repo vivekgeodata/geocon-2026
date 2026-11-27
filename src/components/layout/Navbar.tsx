@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { ShineLogo } from "@/components/ui/ShineLogo";
 
 interface NavUser {
   id: string;
@@ -16,6 +17,7 @@ const PRIMARY_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/golden-jubilee", label: "Golden Jubilee" },
+  { href: "/committees", label: "Committees" },
   { href: "/themes", label: "Themes" },
   { href: "/call-for-abstracts", label: "Call for Abstracts" },
   { href: "/registration", label: "Fees" },
@@ -23,7 +25,6 @@ const PRIMARY_LINKS = [
 ];
 
 const MORE_LINKS = [
-  { href: "/committees", label: "Committees" },
   { href: "/programme", label: "Programme" },
   { href: "/faq", label: "FAQ" },
 ];
@@ -79,21 +80,23 @@ export function Navbar() {
     <header className="sticky top-0 z-40 bg-navy/95 backdrop-blur-md border-b border-white/10 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 lg:h-[72px]">
-          <Link href="/" className="flex items-center gap-2 shrink-0 min-h-[44px]">
-            <span className="font-heading font-extrabold text-lg sm:text-2xl tracking-tight text-white">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 min-h-[44px]">
+            <ShineLogo size={40} src="/images/brand/logo-128.png" subtleGlow className="sm:hidden" />
+            <ShineLogo size={48} src="/images/brand/logo-128.png" subtleGlow className="hidden sm:inline-flex" />
+            <span className="font-heading font-extrabold text-lg sm:text-2xl tracking-tight text-white whitespace-nowrap">
               GEOCON<span className="text-gold-gradient">-2026</span>
             </span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden xl:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-0.5">
             {PRIMARY_LINKS.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  className={`px-2.5 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition ${
                     active
                       ? "bg-white/10 text-gold font-semibold"
                       : "text-slate-200 hover:text-white hover:bg-white/5"
