@@ -64,7 +64,7 @@ export const SITE_CONFIG = {
     abstractDeadlineLabel: "5 December 2026",
     acceptanceNotification: "12 December 2026",
     registrationDeadline: "17 December 2026",
-    conferenceDates: "To be announced (January 2027)",
+    conferenceDates: "17, 18, 19 December 2026",
     venueName: "School of Marine Sciences, Lakeside Campus, CUSAT",
     venueAddress:
       "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
