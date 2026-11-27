@@ -67,7 +67,8 @@ export function CountdownTimer({
               : `Deadline: ${deadlineLabel}`}
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
-            Submit your ~300-word abstract via the participant portal before the closing date.
+            Submit your ~300-word abstract strictly through the website portal before the closing
+            date. Other formats are not accepted.
           </p>
         </div>
 

@@ -19,19 +19,19 @@ export default async function ImportantDatesPage() {
   const dateItems = [
     {
       icon: Calendar,
-      title: "Abstract Submission Deadline",
+      title: "Last Date for Abstract Submission",
       value: importantDates.abstractDeadlineLabel,
       highlight: true,
     },
     {
       icon: BellRing,
-      title: "Notification of Acceptance",
+      title: "Acceptance of Abstract",
       value: importantDates.acceptanceNotification,
       highlight: false,
     },
     {
       icon: CheckSquare,
-      title: "Registration & Fee Payment Deadline",
+      title: "Last Date for Registration",
       value: importantDates.registrationDeadline,
       highlight: false,
     },

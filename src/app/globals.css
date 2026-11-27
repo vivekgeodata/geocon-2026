@@ -189,6 +189,20 @@ h6 {
   animation: twinkle 2.8s ease-in-out infinite;
 }
 
+@keyframes logoFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-logo-float {
+  animation: logoFloat 4.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-float-slow,
@@ -196,6 +210,7 @@ h6 {
   .animate-spin-reverse-slow,
   .jubilee-sheen,
   .animate-twinkle,
+  .animate-logo-float,
   .progress-shine,
   .step-pop,
   .step-pulse-green,

@@ -311,7 +311,8 @@ export function RegistrationsClient() {
             className="rounded-xl border border-ice-border px-3 py-2 text-sm bg-white focus:border-teal focus:outline-none"
           >
             <option value="ALL">All Statuses</option>
-            <option value="PENDING">Under Review</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="PAYMENT_SUBMITTED">Payment Details Submitted</option>
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
             <option value="PAYMENT_PENDING">Abstract Submitted / Payment Pending</option>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SITE_CONFIG, getRegistrationProgress } from "@/config/site";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { generateAllAbstractsPdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
@@ -32,9 +33,10 @@ export async function GET(request: NextRequest) {
 
   if (format === "txt") {
     const blocks = abstracts.map((a, idx) => {
+      const progress = getRegistrationProgress(true, a.user.payment?.status);
       return [
         `========================================================================`,
-        `ABSTRACT #${idx + 1} | MODE: ${a.mode} | WORDS: ${a.wordCount} | PAYMENT: ${a.user.payment?.status || "NOT PAID"}`,
+        `ABSTRACT #${idx + 1} | MODE: ${a.mode} | WORDS: ${a.wordCount} | STATUS: ${progress.label}`,
         `Title: ${a.title}`,
         `Authors: ${a.authors}`,
         `Presenting Author Email: ${a.presentingEmail}`,
@@ -48,14 +50,14 @@ export async function GET(request: NextRequest) {
 
     const content =
       blocks.length > 0
-        ? `GEOCON-2026 — SUBMITTED ABSTRACTS (${abstracts.length})\n\n` + blocks.join("\n")
+        ? `${SITE_CONFIG.shortName} — SUBMITTED ABSTRACTS (${abstracts.length})\n\n` + blocks.join("\n")
         : "No abstracts have been submitted yet.";
 
     return new NextResponse(content, {
       status: 200,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        "Content-Disposition": `attachment; filename="GEOCON-2026-Abstracts.txt"`,
+        "Content-Disposition": `attachment; filename="${SITE_CONFIG.shortName}-Abstracts.txt"`,
       },
     });
   }
@@ -67,7 +69,7 @@ export async function GET(request: NextRequest) {
       userEmail: a.user.email,
       institution: a.user.institution,
       category: a.user.category,
-      paymentStatus: a.user.payment?.status || "PAYMENT_PENDING",
+      paymentStatus: getRegistrationProgress(true, a.user.payment?.status).label,
       title: a.title,
       authors: a.authors,
       presentingEmail: a.presentingEmail,

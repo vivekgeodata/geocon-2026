@@ -1,0 +1,216 @@
+export type ParticipantCategory =
+  | "FACULTY_SCIENTIST"
+  | "POST_DOC"
+  | "RESEARCH_SCHOLAR"
+  | "STUDENT";
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  FACULTY_SCIENTIST: "Faculty / Scientists",
+  POST_DOC: "Post-Docs",
+  RESEARCH_SCHOLAR: "Ph.D. Scholars",
+  STUDENT: "Students",
+};
+
+export interface FeesConfig {
+  FACULTY_SCIENTIST: number;
+  POST_DOC: number;
+  RESEARCH_SCHOLAR: number;
+  STUDENT: number;
+}
+
+export interface ImportantDatesConfig {
+  abstractDeadlineLabel: string;
+  acceptanceNotification: string;
+  registrationDeadline: string;
+  conferenceDates: string;
+  venueName: string;
+  venueAddress: string;
+  paymentInstructions: string;
+}
+
+export const SITE_CONFIG = {
+  shortName: "GEOCON-2026",
+  brandLeft: "GEOCON",
+  brandRight: "-2026",
+  fullName: "Golden Jubilee Conference on Geosciences",
+  tagline: "50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences",
+  heroHeadline: "50 Years of Marine Geology at CUSAT",
+  heroSubheadline: "Advancing Earth, Ocean and Climate Sciences",
+  jubileeYearsSpan: "1976 – 2026",
+  contactEmail: "geocon.cusat@gmail.com",
+  smtpFromDefault: "GEOCON-2026 Secretariat <geocon.cusat@gmail.com>",
+  adminEmailDefault: "admin@geocon2026.cusat.ac.in",
+  adminNameDefault: "GEOCON-2026 Secretariat",
+  dashboardPath: "/dashboard",
+  qrImagePath: "/payment-qr.png",
+  location: "Kochi, Keralam – 682016",
+  address:
+    "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
+  organisers: [
+    "Department of Marine Geology and Geophysics",
+    "School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences",
+    "Cochin University of Science and Technology (CUSAT)",
+    "& National Centre for Polar and Ocean Research",
+  ],
+  defaultDeadlineIso: "2026-12-05T23:59:59+05:30",
+  defaultDeadlineLabel: "5 December 2026",
+  defaultFees: {
+    FACULTY_SCIENTIST: 2000,
+    POST_DOC: 1250,
+    RESEARCH_SCHOLAR: 1000,
+    STUDENT: 500,
+  } satisfies FeesConfig,
+  defaultImportantDates: {
+    abstractDeadlineLabel: "5 December 2026",
+    acceptanceNotification: "12 December 2026",
+    registrationDeadline: "17 December 2026",
+    conferenceDates: "To be announced (January 2027)",
+    venueName: "School of Marine Sciences, Lakeside Campus, CUSAT",
+    venueAddress:
+      "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
+    paymentInstructions:
+      "Pay using the QR code, then enter your transaction details below. Your registration will be verified by the organising committee.",
+  } satisfies ImportantDatesConfig,
+  abstractSubmissionNote:
+    "Abstracts must be submitted strictly through the official GEOCON-2026 website portal. Submissions via email or any other format are not accepted.",
+  abstractWordGuidelines: {
+    target: 300,
+    warnAbove: 350,
+    hardLimit: 500,
+  },
+  patrons: [
+    {
+      name: "Prof. (Dr.) M. Junaid Bushiri",
+      designation: "Vice Chancellor, CUSAT",
+    },
+    {
+      name: "Secretary, Ministry of Earth Sciences (MoES)",
+      designation: "Government of India",
+    },
+  ],
+  advisoryCommittee: [
+    {
+      name: "Dr. K. K. Ramachandran",
+      designation: "Executive Vice President, KSCSTE",
+    },
+  ],
+} as const;
+
+export type RegistrationStage =
+  | "NOT_SUBMITTED"
+  | "ABSTRACT_SUBMITTED"
+  | "PAYMENT_PENDING"
+  | "PAYMENT_SUBMITTED"
+  | "UNDER_REVIEW"
+  | "APPROVED"
+  | "REJECTED";
+
+export const STATUS_FLOW_META: Record<
+  RegistrationStage,
+  {
+    label: string;
+    percent: number;
+    badgeClassName: string;
+    dotClassName: string;
+  }
+> = {
+  NOT_SUBMITTED: {
+    label: "Not Submitted",
+    percent: 20,
+    badgeClassName: "bg-slate-100 text-slate-700 border-slate-300",
+    dotClassName: "bg-slate-400",
+  },
+  ABSTRACT_SUBMITTED: {
+    label: "Abstract Submitted",
+    percent: 40,
+    badgeClassName: "bg-sky-50 text-teal-dark border-teal/30",
+    dotClassName: "bg-teal",
+  },
+  PAYMENT_PENDING: {
+    label: "Payment Pending",
+    percent: 40,
+    badgeClassName: "bg-amber-50 text-amber-800 border-amber-300",
+    dotClassName: "bg-amber-500",
+  },
+  PAYMENT_SUBMITTED: {
+    label: "Payment Details Submitted",
+    percent: 60,
+    badgeClassName: "bg-sky-50 text-teal-dark border-teal/40",
+    dotClassName: "bg-teal",
+  },
+  UNDER_REVIEW: {
+    label: "Under Review",
+    percent: 80,
+    badgeClassName: "bg-yellow-50 text-amber-900 border-gold",
+    dotClassName: "bg-gold",
+  },
+  APPROVED: {
+    label: "Approved",
+    percent: 100,
+    badgeClassName: "bg-emerald-50 text-emerald-800 border-emerald-400",
+    dotClassName: "bg-emerald-600",
+  },
+  REJECTED: {
+    label: "Rejected",
+    percent: 80,
+    badgeClassName: "bg-red-50 text-red-800 border-red-400",
+    dotClassName: "bg-red-600",
+  },
+};
+
+export const PROGRESS_STEP_DEFINITIONS = [
+  { number: 1, label: "Account Verified", percent: 20 },
+  { number: 2, label: "Abstract Submitted", percent: 40 },
+  { number: 3, label: "Payment Details Submitted", percent: 60 },
+  { number: 4, label: "Under Review", percent: 80 },
+  { number: 5, label: "Approved", percent: 100 },
+] as const;
+
+export function deriveRegistrationStage(
+  hasAbstract: boolean,
+  paymentStatus?: string | null
+): RegistrationStage {
+  if (paymentStatus === "APPROVED") return "APPROVED";
+  if (paymentStatus === "REJECTED") return "REJECTED";
+  if (paymentStatus === "PENDING") {
+    return hasAbstract ? "UNDER_REVIEW" : "PAYMENT_SUBMITTED";
+  }
+  if (hasAbstract) return "PAYMENT_PENDING";
+  return "NOT_SUBMITTED";
+}
+
+export function getRegistrationProgress(
+  hasAbstract: boolean,
+  paymentStatus?: string | null
+) {
+  const stage = deriveRegistrationStage(hasAbstract, paymentStatus);
+  const meta = STATUS_FLOW_META[stage];
+
+  let statusMessage =
+    "Account verified. Please submit your abstract and payment details to complete registration.";
+  if (stage === "APPROVED") {
+    statusMessage =
+      "Your registration is approved! Download your official confirmation PDF below.";
+  } else if (stage === "REJECTED") {
+    statusMessage =
+      "Your payment verification was rejected. Please review the committee remark and resubmit your transaction details.";
+  } else if (stage === "UNDER_REVIEW") {
+    statusMessage =
+      "Your submission is under review. We'll email you once a decision is made.";
+  } else if (stage === "PAYMENT_SUBMITTED") {
+    statusMessage =
+      "Payment details received. Please submit your abstract to move your registration into review.";
+  } else if (stage === "PAYMENT_PENDING") {
+    statusMessage =
+      "Abstract submitted! Complete your fee payment and enter your transaction details below.";
+  }
+
+  return {
+    stage,
+    label: meta.label,
+    percent: meta.percent,
+    statusMessage,
+    isApproved: stage === "APPROVED",
+    isRejected: stage === "REJECTED",
+  };
+}

@@ -1,7 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Mail } from "lucide-react";
+import { SITE_CONFIG } from "@/config/site";
 import { ABSTRACT_GUIDELINES, CONFERENCE_INFO } from "@/data/conference";
 import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -10,8 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Call for Abstracts",
-  description:
-    "GEOCON-2026 Call for Abstracts format, 5 December 2026 submission deadline, and Technical Committee guidelines.",
+  description: `${SITE_CONFIG.shortName} Call for Abstracts format, ${SITE_CONFIG.defaultDeadlineLabel} submission deadline, and online-only submission instructions.`,
 };
 
 export default async function CallForAbstractsPage() {
@@ -26,22 +26,23 @@ export default async function CallForAbstractsPage() {
       <PageHeader
         kicker="Scientific Submissions"
         title="Call for Abstracts"
-        subtitle="Researchers, faculty members, post-docs, scholars, and students are invited to submit abstracts for Oral or Poster presentations."
+        subtitle="Researchers, faculty members, post-docs, Ph.D. scholars, and students are invited to submit abstracts strictly through the website portal."
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Format Steps matching Brochure Page 7 */}
           <div className="lg:col-span-8 space-y-6">
+            <div className="rounded-2xl bg-amber-50 border border-gold p-4 sm:p-5 flex items-start gap-3 text-amber-950">
+              <AlertCircle className="w-5 h-5 text-gold-dark shrink-0 mt-0.5" />
+              <div className="text-sm leading-relaxed">
+                <strong className="font-heading font-bold">Website-Only Submission:</strong>{" "}
+                {ABSTRACT_GUIDELINES.onlineOnlyNote}
+              </div>
+            </div>
+
             <p className="text-base sm:text-lg text-slate-700">
-              Abstracts may be submitted online through your participant dashboard or emailed to{" "}
-              <a
-                href={`mailto:${CONFERENCE_INFO.email}`}
-                className="font-bold text-teal hover:underline"
-              >
-                {CONFERENCE_INFO.email}
-              </a>{" "}
-              in the following format:
+              Prepare your submission for the online dashboard form with the following required
+              details:
             </p>
 
             <div className="space-y-4">
@@ -66,11 +67,10 @@ export default async function CallForAbstractsPage() {
             </div>
           </div>
 
-          {/* Navy Deadline Card matching Brochure Page 7 */}
           <div className="lg:col-span-4 space-y-5">
             <div className="bg-navy text-white rounded-3xl p-8 text-center shadow-card space-y-3">
               <p className="text-xs font-heading font-bold tracking-[0.25em] uppercase text-slate-300">
-                Abstract Deadline
+                Last Date for Abstract Submission
               </p>
               <div className="text-6xl font-heading font-extrabold text-gold-gradient leading-none pt-2">
                 {dayToken}
@@ -83,15 +83,16 @@ export default async function CallForAbstractsPage() {
 
             <div className="bg-white rounded-3xl p-6 border border-ice-border shadow-soft space-y-3">
               <h3 className="font-heading font-bold text-navy text-base">
-                Submit via Participant Portal
+                Submit via Website Portal Only
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Register an account, verify your email OTP, and submit or edit your abstract
-                directly from your dashboard before the deadline.
+                strictly through your dashboard before the deadline. Other formats are not
+                accepted.
               </p>
               <Link
                 href="/register"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold text-navy px-5 py-3 font-heading font-bold text-sm hover:bg-gold-light transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient text-navy px-5 py-3 font-heading font-bold text-sm transition"
               >
                 Register &amp; Submit <ArrowRight className="w-4 h-4" />
               </Link>
@@ -100,7 +101,7 @@ export default async function CallForAbstractsPage() {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-navy/20 text-navy px-5 py-2.5 font-heading font-semibold text-xs hover:bg-ice transition"
               >
                 <Mail className="w-3.5 h-3.5 text-teal" />
-                {CONFERENCE_INFO.email}
+                Inquiries: {CONFERENCE_INFO.email}
               </a>
             </div>
           </div>

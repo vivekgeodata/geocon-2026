@@ -189,9 +189,10 @@ export default function DashboardPage() {
           category={data.user.category}
           expectedFee={data.expectedFee}
           qrImageUrl={data.settings.qrImageUrl}
+          paymentInstructions={data.settings.importantDates.paymentInstructions}
           hasAbstract={Boolean(data.abstract)}
           payment={data.payment}
-          onUploaded={loadDashboard}
+          onSubmitted={loadDashboard}
         />
       </main>
 

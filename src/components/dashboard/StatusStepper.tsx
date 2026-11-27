@@ -2,17 +2,13 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, Check, Clock, XCircle } from "lucide-react";
-import { StatusBadge, deriveRegistrationStage } from "@/components/ui/StatusBadge";
+import {
+  PROGRESS_STEP_DEFINITIONS,
+  getRegistrationProgress,
+} from "@/config/site";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 const CONFETTI_COLORS = ["#00E676", "#00B35A", "#C8962E", "#7CFF6B", "#0F7F8C", "#FFFFFF"];
-
-interface StepDef {
-  number: number;
-  label: string;
-  done: boolean;
-  current: boolean;
-  rejected: boolean;
-}
 
 export function StatusStepper({
   hasAbstract,
@@ -23,79 +19,51 @@ export function StatusStepper({
   paymentStatus?: string | null;
   adminRemark?: string | null;
 }) {
-  const stage = deriveRegistrationStage(hasAbstract, paymentStatus);
-  const isApproved = paymentStatus === "APPROVED";
-  const isRejected = paymentStatus === "REJECTED";
+  const progress = getRegistrationProgress(hasAbstract, paymentStatus);
+  const { stage, percent: targetPercent, statusMessage, isApproved, isRejected } = progress;
   const hasPayment = Boolean(paymentStatus);
 
-  // Target percentage: Verified 20%, Abstract 40%, Payment 60%, Under Review 80%, Approved 100%
-  let targetPercent = 20;
-  if (isApproved) {
-    targetPercent = 100;
-  } else if (hasAbstract && hasPayment) {
-    targetPercent = 80;
-  } else if (hasPayment) {
-    targetPercent = 60;
-  } else if (hasAbstract) {
-    targetPercent = 40;
-  }
-
-  let statusMessage =
-    "Account verified. Please submit your abstract and payment details to complete registration.";
-  if (isApproved) {
-    statusMessage =
-      "Your registration is approved! Download your official confirmation PDF below.";
-  } else if (isRejected) {
-    statusMessage =
-      "Your payment verification was rejected. Please review the committee remark and resubmit your transaction details.";
-  } else if (hasAbstract && paymentStatus === "PENDING") {
-    statusMessage =
-      "Your submission is under review. We'll email you once a decision is made.";
-  } else if (!hasAbstract && paymentStatus === "PENDING") {
-    statusMessage =
-      "Payment details received. Please submit your abstract to move your registration into review.";
-  } else if (hasAbstract && !hasPayment) {
-    statusMessage =
-      "Abstract submitted! Complete your fee payment and enter your transaction ID below.";
-  }
-
-  const steps: StepDef[] = [
-    {
-      number: 1,
-      label: "Account Verified",
-      done: true,
-      current: !hasAbstract && !hasPayment,
-      rejected: false,
-    },
-    {
-      number: 2,
-      label: "Abstract Submitted",
-      done: hasAbstract,
-      current: hasAbstract && !hasPayment,
-      rejected: false,
-    },
-    {
-      number: 3,
-      label: "Payment Details Submitted",
-      done: hasPayment && !isRejected,
-      current: !hasAbstract && paymentStatus === "PENDING",
-      rejected: isRejected && !hasAbstract,
-    },
-    {
-      number: 4,
-      label: "Under Review",
-      done: isApproved,
-      current: hasAbstract && paymentStatus === "PENDING",
-      rejected: isRejected && hasAbstract,
-    },
-    {
-      number: 5,
-      label: isRejected ? "Needs Correction" : "Approved",
+  const steps = PROGRESS_STEP_DEFINITIONS.map((def) => {
+    if (def.number === 1) {
+      return {
+        ...def,
+        done: true,
+        current: !hasAbstract && !hasPayment,
+        rejected: false,
+      };
+    }
+    if (def.number === 2) {
+      return {
+        ...def,
+        done: hasAbstract,
+        current: hasAbstract && !hasPayment,
+        rejected: false,
+      };
+    }
+    if (def.number === 3) {
+      return {
+        ...def,
+        done: hasPayment && !isRejected,
+        current: !hasAbstract && paymentStatus === "PENDING",
+        rejected: isRejected && !hasAbstract,
+      };
+    }
+    if (def.number === 4) {
+      return {
+        ...def,
+        done: isApproved,
+        current: hasAbstract && paymentStatus === "PENDING",
+        rejected: isRejected && hasAbstract,
+      };
+    }
+    return {
+      ...def,
+      label: isRejected ? "Rejected" : def.label,
       done: isApproved,
       current: isApproved || isRejected,
       rejected: isRejected,
-    },
-  ];
+    };
+  });
 
   const [barPercent, setBarPercent] = useState(0);
   const [displayPercent, setDisplayPercent] = useState(0);
@@ -163,7 +131,6 @@ export function StatusStepper({
 
   return (
     <div className="relative overflow-hidden bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-card space-y-6">
-      {/* One-time Confetti Burst when Approved */}
       {showConfetti && (
         <div
           aria-hidden="true"
@@ -185,7 +152,6 @@ export function StatusStepper({
         </div>
       )}
 
-      {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-heading font-bold uppercase tracking-[0.22em] text-teal">
@@ -219,7 +185,6 @@ export function StatusStepper({
         </div>
       </div>
 
-      {/* Wide Animated Progress Bar */}
       <div className="space-y-3">
         <div
           role="progressbar"
@@ -257,7 +222,6 @@ export function StatusStepper({
         </p>
       </div>
 
-      {/* Rejected Alert + Edit and Resubmit Button */}
       {isRejected && (
         <div className="rounded-2xl bg-red-50 border border-red-400 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3 text-red-900">
@@ -280,7 +244,6 @@ export function StatusStepper({
         </div>
       )}
 
-      {/* 5 Steps: Vertical on mobile, Horizontal 5-column row on md+ */}
       <div className="flex flex-col md:grid md:grid-cols-5 gap-3 sm:gap-4 pt-1">
         {steps.map((step, idx) => {
           const isStepCompleted = step.done && !step.rejected;
@@ -321,7 +284,9 @@ export function StatusStepper({
                   step.number
                 )}
               </div>
-              <div className={`text-xs sm:text-[13px] font-heading font-bold leading-snug ${textClass}`}>
+              <div
+                className={`text-xs sm:text-[13px] font-heading font-bold leading-snug ${textClass}`}
+              >
                 {step.label}
               </div>
             </div>

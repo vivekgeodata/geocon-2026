@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { NextRequest, NextResponse } from "next/server";
-import { CATEGORY_LABELS } from "@/data/conference";
+import { CATEGORY_LABELS, getRegistrationProgress, type ParticipantCategory } from "@/config/site";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getFeeForCategory, getSiteSettings } from "@/lib/settings";
@@ -37,24 +37,17 @@ export async function GET(request: NextRequest) {
 
   const rows = users.map((u) => {
     const feeDue = getFeeForCategory(u.category, settings.fees);
-    let statusLabel = "Not Submitted";
-    if (u.payment) {
-      statusLabel =
-        u.payment.status === "PENDING"
-          ? u.abstract
-            ? "Under Review"
-            : "Payment Submitted"
-          : u.payment.status;
-    } else if (u.abstract) {
-      statusLabel = "Payment Pending";
-    }
+    const { label: statusLabel } = getRegistrationProgress(
+      Boolean(u.abstract),
+      u.payment?.status
+    );
     return {
       registrationId: u.registrationCode || "-",
       name: u.name,
       email: u.email,
       phone: u.phone,
       institution: u.institution,
-      category: CATEGORY_LABELS[u.category] || u.category,
+      category: CATEGORY_LABELS[u.category as ParticipantCategory] || u.category,
       cityCountry: u.cityCountry || "-",
       verified: u.isVerified ? "Yes" : "No",
       overallStatus: statusLabel,

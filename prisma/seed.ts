@@ -1,31 +1,15 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { SITE_CONFIG } from "../src/config/site";
 
 const prisma = new PrismaClient();
 
-const DEFAULT_FEES = {
-  FACULTY_SCIENTIST: 2000,
-  POST_DOC: 1500,
-  RESEARCH_SCHOLAR: 1000,
-  STUDENT: 500,
-};
-
-const DEFAULT_IMPORTANT_DATES = {
-  abstractDeadlineLabel: "5 December 2026",
-  acceptanceNotification: "15 December 2026 (Tentative)",
-  registrationDeadline: "22 December 2026 (Tentative)",
-  conferenceDates: "To be announced (January 2027)",
-  venueName: "School of Marine Sciences, Lakeside Campus, CUSAT",
-  venueAddress:
-    "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
-  paymentInstructions:
-    "Pay using the QR code, then enter your transaction details below. Your registration will be verified by the organising committee.",
-};
-
 async function main() {
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@geocon2026.cusat.ac.in").toLowerCase().trim();
+  const adminEmail = (process.env.ADMIN_EMAIL || SITE_CONFIG.adminEmailDefault)
+    .toLowerCase()
+    .trim();
   const adminPassword = process.env.ADMIN_PASSWORD || "AdminGeoCon#2026";
-  const adminName = process.env.ADMIN_NAME || "GEOCON-2026 Secretariat";
+  const adminName = process.env.ADMIN_NAME || SITE_CONFIG.adminNameDefault;
 
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
@@ -51,22 +35,22 @@ async function main() {
     },
   });
 
-  const defaultDeadline = new Date("2026-12-05T23:59:59+05:30");
+  const defaultDeadline = new Date(SITE_CONFIG.defaultDeadlineIso);
 
   const settings = await prisma.siteSettings.upsert({
     where: { id: "default" },
     update: {},
     create: {
       id: "default",
-      qrImageUrl: "/payment-qr.png",
-      fees: JSON.stringify(DEFAULT_FEES),
+      qrImageUrl: SITE_CONFIG.qrImagePath,
+      fees: JSON.stringify(SITE_CONFIG.defaultFees),
       deadline: defaultDeadline,
-      importantDates: JSON.stringify(DEFAULT_IMPORTANT_DATES),
+      importantDates: JSON.stringify(SITE_CONFIG.defaultImportantDates),
     },
   });
 
-  console.log("Seeded GEOCON-2026 admin:", admin.email);
-  console.log("Seeded GEOCON-2026 settings deadline:", settings.deadline.toISOString());
+  console.info("Seeded admin:", admin.email);
+  console.info("Seeded settings deadline:", settings.deadline.toISOString());
 }
 
 main()

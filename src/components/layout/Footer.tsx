@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
-import { CONFERENCE_INFO } from "@/data/conference";
+import { SITE_CONFIG } from "@/config/site";
 import { InstitutionalLogos } from "./InstitutionalLogos";
 
 export function Footer() {
@@ -23,11 +23,12 @@ export function Footer() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="space-y-3">
               <div className="font-heading font-extrabold text-3xl tracking-tight">
-                GEOCON<span className="text-gold-gradient">-2026</span>
+                {SITE_CONFIG.brandLeft}
+                <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
               </div>
-              <p className="text-slate-300 text-sm">{CONFERENCE_INFO.fullName}</p>
+              <p className="text-slate-300 text-sm">{SITE_CONFIG.fullName}</p>
               <p className="text-xs text-slate-400 leading-relaxed">
-                {CONFERENCE_INFO.tagline}
+                {SITE_CONFIG.tagline}
               </p>
             </div>
 
@@ -36,15 +37,15 @@ export function Footer() {
                 Contact
               </p>
               <a
-                href={`mailto:${CONFERENCE_INFO.email}`}
+                href={`mailto:${SITE_CONFIG.contactEmail}`}
                 className="inline-flex items-center gap-2 text-base font-heading font-bold text-white hover:text-gold transition"
               >
                 <Mail className="w-4 h-4 text-gold" />
-                {CONFERENCE_INFO.email}
+                {SITE_CONFIG.contactEmail}
               </a>
               <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
                 <MapPin className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />
-                <span>{CONFERENCE_INFO.address}</span>
+                <span>{SITE_CONFIG.address}</span>
               </p>
             </div>
 
@@ -85,10 +86,12 @@ export function Footer() {
 
           <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
             <p>
-              © {new Date().getFullYear()} GEOCON-2026 · Department of Marine Geology and
-              Geophysics, CUSAT &amp; NCPOR
+              © {new Date().getFullYear()} {SITE_CONFIG.shortName} &middot;{" "}
+              {SITE_CONFIG.organisers[0]}, CUSAT &amp; NCPOR
             </p>
-            <p>50 Years of Marine Geology at CUSAT (1976 – 2026)</p>
+            <p>
+              {SITE_CONFIG.heroHeadline} ({SITE_CONFIG.jubileeYearsSpan})
+            </p>
           </div>
         </div>
       </div>

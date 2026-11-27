@@ -1,3 +1,7 @@
+import { SITE_CONFIG, CATEGORY_LABELS } from "@/config/site";
+
+export { CATEGORY_LABELS };
+
 export interface ThemeItem {
   number: number;
   title: string;
@@ -6,22 +10,15 @@ export interface ThemeItem {
 }
 
 export const CONFERENCE_INFO = {
-  shortName: "GEOCON-2026",
-  fullName: "Golden Jubilee Conference on Geosciences",
-  tagline: "50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences",
-  heroHeadline: "50 Years of Marine Geology at CUSAT",
-  heroSubheadline: "Advancing Earth, Ocean and Climate Sciences",
-  callPill: "Call for Abstracts · Deadline 5 December 2026",
-  organisers: [
-    "Department of Marine Geology and Geophysics",
-    "School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences",
-    "Cochin University of Science and Technology (CUSAT)",
-    "& National Centre for Polar and Ocean Research",
-  ],
-  address:
-    "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
-  email: "geocon.cusat@gmail.com",
-  defaultDeadlineIso: "2026-12-05T23:59:59+05:30",
+  shortName: SITE_CONFIG.shortName,
+  fullName: SITE_CONFIG.fullName,
+  tagline: SITE_CONFIG.tagline,
+  heroHeadline: SITE_CONFIG.heroHeadline,
+  heroSubheadline: SITE_CONFIG.heroSubheadline,
+  organisers: SITE_CONFIG.organisers,
+  address: SITE_CONFIG.address,
+  email: SITE_CONFIG.contactEmail,
+  defaultDeadlineIso: SITE_CONFIG.defaultDeadlineIso,
 };
 
 export const INSTITUTIONAL_LOGOS = [
@@ -29,25 +26,64 @@ export const INSTITUTIONAL_LOGOS = [
     id: "cusat",
     name: "Cochin University of Science and Technology (CUSAT)",
     shortLabel: "CUSAT",
+    subtitle: "Kochi",
     src: "/images/logos/cusat.png",
   },
   {
     id: "sms",
     name: "School of Marine Sciences, CUSAT",
-    shortLabel: "School of Marine Sciences",
+    shortLabel: "Marine Sciences",
+    subtitle: "CUSAT",
     src: "/images/logos/Marinesciences.jpg",
   },
   {
     id: "cusat-ncpor",
     name: "CUSAT-NCPOR Centre for Polar Sciences",
     shortLabel: "CUSAT-NCPOR",
+    subtitle: "Polar Sciences",
     src: "/images/logos/cusat_ncpor.jpg",
   },
   {
     id: "ncpor",
     name: "National Centre for Polar and Ocean Research (NCPOR)",
     shortLabel: "NCPOR",
+    subtitle: "Goa",
     src: "/images/logos/ncpor.jpg",
+  },
+  {
+    id: "moes",
+    name: "Ministry of Earth Sciences (MoES)",
+    shortLabel: "MoES",
+    subtitle: "Govt. of India",
+    src: "/images/logos/moes.jpg",
+  },
+  {
+    id: "ncess",
+    name: "National Centre for Earth Science Studies (NCESS)",
+    shortLabel: "NCESS",
+    subtitle: "Thiruvananthapuram",
+    src: "/images/logos/ncess.jpg",
+  },
+  {
+    id: "incois",
+    name: "Indian National Centre for Ocean Information Services (INCOIS)",
+    shortLabel: "INCOIS",
+    subtitle: "Hyderabad",
+    src: "/images/logos/incois.jpg",
+  },
+  {
+    id: "kscste",
+    name: "Kerala State Council for Science, Technology and Environment (KSCSTE)",
+    shortLabel: "KSCSTE",
+    subtitle: "Kerala",
+    src: "/images/logos/kscste.jpg",
+  },
+  {
+    id: "anrf",
+    name: "Anusandhan National Research Foundation (ANRF)",
+    shortLabel: "ANRF",
+    subtitle: "India",
+    src: "/images/logos/anrf.png",
   },
 ];
 
@@ -177,38 +213,27 @@ export const ABOUT_COPY = {
 };
 
 export const GOLDEN_JUBILEE_COPY = {
-  heading: "Golden Jubilee Celebrations and GEOCON-2026",
+  heading: "Golden Jubilee Celebrations: GEOCON 2026",
   yearsText: "YEARS OF MARINE GEOLOGY AT CUSAT",
-  span: "1976 – 2026",
-  story:
-    "The year 2026 marks a significant milestone in the history of the Department, celebrating the Golden Jubilee of its M.Sc. Programme in Marine Geology, which completes fifty years of academic excellence, research accomplishments and contributions to society. Commemorating this landmark occasion, the Department is organizing this Conference GEOCON-2026, bringing together eminent scientists, academicians, researchers, industry professionals and young scholars from India and abroad. The conference aims to provide a vibrant platform for sharing scientific knowledge, discussing emerging research frontiers, fostering interdisciplinary perspectives and strengthening national and international collaborations across the broad spectrum of Earth, Ocean and Environmental Sciences.",
-  advisoryCommittee: [
-    {
-      name: "Prof. (Dr.) M. Junaid Bushiri",
-      designation: "Vice Chancellor, CUSAT",
-    },
-    {
-      name: "Dr. K. K. Ramachandran",
-      designation: "Executive Vice President, KSCSTE",
-    },
-  ],
+  span: SITE_CONFIG.jubileeYearsSpan,
+  story: `The year 2026 marks a significant milestone in the history of the Department, celebrating the Golden Jubilee of its M.Sc. Programme in Marine Geology, which completes fifty years of academic excellence, research accomplishments and contributions to society. Commemorating this landmark occasion, the Department is organizing this Conference ${SITE_CONFIG.shortName}, bringing together eminent scientists, academicians, researchers, industry professionals and young scholars from India and abroad. The conference aims to provide a vibrant platform for sharing scientific knowledge, discussing emerging research frontiers, fostering interdisciplinary perspectives and strengthening national and international collaborations across the broad spectrum of Earth, Ocean and Environmental Sciences.`,
+  patrons: SITE_CONFIG.patrons,
+  advisoryCommittee: SITE_CONFIG.advisoryCommittee,
 };
 
 export const ABSTRACT_GUIDELINES = {
+  onlineOnlyNote: SITE_CONFIG.abstractSubmissionNote,
   steps: [
     { step: 1, label: "1st line", detail: "Title" },
     { step: 2, label: "2nd line", detail: "Author / Authors' affiliation" },
     { step: 3, label: "3rd line", detail: "Presenting author's e-mail ID" },
     { step: 4, label: "4th line", detail: "Preferred mode of presentation (Oral or Poster)" },
-    { step: 5, label: "5th line onwards", detail: "Abstract of about 300 words" },
+    {
+      step: 5,
+      label: "5th line onwards",
+      detail: `Abstract of about ${SITE_CONFIG.abstractWordGuidelines.target} words`,
+    },
   ],
   technicalNote:
     "The Technical Committee shall decide the final scientific programme, as abstracts will be accepted based on merit and content.",
-};
-
-export const CATEGORY_LABELS: Record<string, string> = {
-  FACULTY_SCIENTIST: "Faculty Members / Scientists",
-  POST_DOC: "Post-Docs",
-  RESEARCH_SCHOLAR: "Research Scholars / Project Associates",
-  STUDENT: "Students",
 };

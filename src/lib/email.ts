@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { CATEGORY_LABELS } from "@/data/conference";
+import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 
 function escapeHtml(text: string): string {
   return text
@@ -46,13 +46,13 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
             <tr>
               <td style="background-color:#0B2A4A;padding:26px 28px;text-align:left;border-bottom:4px solid #C8962E;">
                 <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C8962E;font-weight:700;">
-                  Golden Jubilee Conference on Geosciences
+                  ${escapeHtml(SITE_CONFIG.fullName)}
                 </div>
                 <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:28px;font-weight:800;color:#FFFFFF;margin-top:6px;line-height:1.2;">
-                  GEOCON<span style="color:#C8962E;">-2026</span>
+                  ${escapeHtml(SITE_CONFIG.brandLeft)}<span style="color:#C8962E;">${escapeHtml(SITE_CONFIG.brandRight)}</span>
                 </div>
                 <div style="font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:13px;color:#CBD5E1;margin-top:4px;">
-                  50 Years of Marine Geology at CUSAT (1976&ndash;2026)
+                  ${escapeHtml(SITE_CONFIG.heroHeadline)} (${escapeHtml(SITE_CONFIG.jubileeYearsSpan)})
                 </div>
               </td>
             </tr>
@@ -64,10 +64,10 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
             </tr>
             <tr>
               <td style="background-color:#F3F8FA;padding:20px 28px;border-top:1px solid #D3E4EB;font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:12px;color:#475569;line-height:1.6;">
-                <strong style="color:#0B2A4A;">Department of Marine Geology and Geophysics</strong><br/>
-                School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences<br/>
-                Cochin University of Science and Technology (CUSAT), Kochi, Keralam &ndash; 682016<br/>
-                Email: <a href="mailto:geocon.cusat@gmail.com" style="color:#0F7F8C;text-decoration:none;">geocon.cusat@gmail.com</a>
+                <strong style="color:#0B2A4A;">${escapeHtml(SITE_CONFIG.organisers[0])}</strong><br/>
+                ${escapeHtml(SITE_CONFIG.organisers[1])}<br/>
+                ${escapeHtml(SITE_CONFIG.address)}<br/>
+                Email: <a href="mailto:${escapeHtml(SITE_CONFIG.contactEmail)}" style="color:#0F7F8C;text-decoration:none;">${escapeHtml(SITE_CONFIG.contactEmail)}</a>
                 ${
                   customFooterNote
                     ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid #D3E4EB;font-size:11px;color:#64748B;">${escapeHtml(customFooterNote)}</div>`
@@ -83,16 +83,15 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
 </html>`;
 }
 
-export async function sendMail(options: {
+async function sendMail(options: {
   to: string;
   subject: string;
   title: string;
   bodyHtml: string;
   textFallback: string;
-  replyTo?: string;
   customFooterNote?: string;
 }): Promise<void> {
-  const from = process.env.SMTP_FROM || "GEOCON-2026 Secretariat <geocon.cusat@gmail.com>";
+  const from = process.env.SMTP_FROM || SITE_CONFIG.smtpFromDefault;
   const html = wrapEmailTemplate(options.title, options.bodyHtml, options.customFooterNote);
 
   if (!hasSmtpCredentials()) {
@@ -103,7 +102,7 @@ export async function sendMail(options: {
       throw new Error("SMTP credentials are not configured in production environment.");
     }
     console.info(
-      `\n[GEOCON-2026 DEV EMAIL LOG]\nTo: ${options.to}\nSubject: ${options.subject}\n${options.textFallback}\n`
+      `\n[${SITE_CONFIG.shortName} DEV EMAIL LOG]\nTo: ${options.to}\nSubject: ${options.subject}\n${options.textFallback}\n`
     );
     return;
   }
@@ -112,7 +111,6 @@ export async function sendMail(options: {
   await transporter.sendMail({
     from,
     to: options.to,
-    replyTo: options.replyTo,
     subject: options.subject,
     text: options.textFallback,
     html,
@@ -127,17 +125,19 @@ export async function sendOtpEmail(
 ): Promise<void> {
   const isReset = purpose === "RESET_PASSWORD";
   const subject = isReset
-    ? "GEOCON-2026 — Password Reset OTP"
-    : "GEOCON-2026 — Verify Your Email Address";
-  const title = isReset ? "Password Reset Verification" : "Verify Your GEOCON-2026 Account";
+    ? `${SITE_CONFIG.shortName} — Password Reset OTP`
+    : `${SITE_CONFIG.shortName} — Verify Your Email Address`;
+  const title = isReset
+    ? "Password Reset Verification"
+    : `Verify Your ${SITE_CONFIG.shortName} Account`;
 
   const bodyHtml = `
     <p style="margin:0 0 14px;line-height:1.6;">Dear ${escapeHtml(name)},</p>
     <p style="margin:0 0 18px;line-height:1.6;">
       ${
         isReset
-          ? "Use the one-time password (OTP) below to reset your GEOCON-2026 portal password."
-          : "Thank you for registering for GEOCON-2026. Please enter the 6-digit OTP below to verify your email address and activate your account."
+          ? `Use the one-time password (OTP) below to reset your ${escapeHtml(SITE_CONFIG.shortName)} portal password.`
+          : `Thank you for registering for ${escapeHtml(SITE_CONFIG.shortName)}. Please enter the 6-digit OTP below to verify your email address and activate your account.`
       }
     </p>
     <div style="margin:24px 0;padding:18px;background:#EAF3F6;border:1px solid #0F7F8C;border-radius:12px;text-align:center;">
@@ -158,7 +158,7 @@ export async function sendOtpEmail(
     subject,
     title,
     bodyHtml,
-    textFallback: `Dear ${name},\n\nYour GEOCON-2026 OTP is: ${otp}\nValid for 10 minutes.\n`,
+    textFallback: `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} OTP is: ${otp}\nValid for 10 minutes.\n`,
   });
 }
 
@@ -178,8 +178,9 @@ export async function sendSubmissionReceivedEmail(
   payload: SubmissionReceivedEmailPayload
 ): Promise<void> {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  const dashboardUrl = `${appUrl}/dashboard`;
-  const categoryLabel = CATEGORY_LABELS[payload.category] || payload.category;
+  const dashboardUrl = `${appUrl}${SITE_CONFIG.dashboardPath}`;
+  const categoryLabel =
+    CATEGORY_LABELS[payload.category as ParticipantCategory] || payload.category;
   const modeLabel = payload.mode === "POSTER" ? "Poster" : "Oral";
 
   const istFormatted = `${new Intl.DateTimeFormat("en-IN", {
@@ -188,14 +189,14 @@ export async function sendSubmissionReceivedEmail(
     timeStyle: "short",
   }).format(payload.submittedAt)} IST`;
 
-  const subject = `GEOCON-2026: Submission Received – Registration ID ${payload.regId}`;
+  const subject = `${SITE_CONFIG.shortName}: Submission Received – Registration ID ${payload.regId}`;
 
   const bodyHtml = `
     <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
       Dear ${escapeHtml(payload.name)},
     </p>
     <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
-      Thank you for registering for <strong>GEOCON-2026</strong>, the Golden Jubilee Conference on Geosciences, organised by the Department of Marine Geology and Geophysics, CUSAT.
+      Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, organised by the ${escapeHtml(SITE_CONFIG.organisers[0])}, CUSAT.
     </p>
     <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
       We have received your abstract and payment details. Your submission is now <strong>under review</strong> by the organising committee.
@@ -243,21 +244,20 @@ export async function sendSubmissionReceivedEmail(
     </table>
 
     <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#475569;">
-      For any queries, contact <a href="mailto:geocon.cusat@gmail.com" style="color:#0F7F8C;font-weight:600;text-decoration:none;">geocon.cusat@gmail.com</a>.
+      For any queries, contact <a href="mailto:${escapeHtml(SITE_CONFIG.contactEmail)}" style="color:#0F7F8C;font-weight:600;text-decoration:none;">${escapeHtml(SITE_CONFIG.contactEmail)}</a>.
     </p>
 
     <p style="margin:0;font-size:13px;line-height:1.65;color:#1E293B;">
       Warm regards,<br/>
-      <strong>Organising Committee, GEOCON-2026</strong><br/>
-      Department of Marine Geology and Geophysics, School of Marine Sciences<br/>
-      Cochin University of Science and Technology, Kochi, Keralam &ndash; 682016
+      <strong>Organising Committee, ${escapeHtml(SITE_CONFIG.shortName)}</strong><br/>
+      ${escapeHtml(SITE_CONFIG.address)}
     </p>
   `;
 
   const textFallback = [
     `Dear ${payload.name},`,
     "",
-    "Thank you for registering for GEOCON-2026, the Golden Jubilee Conference on Geosciences, organised by the Department of Marine Geology and Geophysics, CUSAT.",
+    `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, organised by the ${SITE_CONFIG.organisers[0]}, CUSAT.`,
     "",
     "We have received your abstract and payment details. Your submission is now under review by the organising committee.",
     "",
@@ -271,12 +271,11 @@ export async function sendSubmissionReceivedEmail(
     "Next steps: Your payment will be verified and your abstract reviewed by the Technical Committee. You will receive another email once a decision is made.",
     `Track your status: ${dashboardUrl}`,
     "",
-    "For any queries, contact geocon.cusat@gmail.com.",
+    `For any queries, contact ${SITE_CONFIG.contactEmail}.`,
     "",
     "Warm regards,",
-    "Organising Committee, GEOCON-2026",
-    "Department of Marine Geology and Geophysics, School of Marine Sciences",
-    "Cochin University of Science and Technology, Kochi, Keralam - 682016",
+    `Organising Committee, ${SITE_CONFIG.shortName}`,
+    SITE_CONFIG.address,
     "",
     "This is an automated message. Please do not reply directly to this email.",
   ].join("\n");
@@ -300,14 +299,14 @@ export async function sendPaymentReviewEmail(
 ): Promise<void> {
   const isApproved = status === "APPROVED";
   const subject = isApproved
-    ? "GEOCON-2026 — Registration Approved"
-    : "GEOCON-2026 — Action Required: Payment Verification Issue";
+    ? `${SITE_CONFIG.shortName} — Registration Approved`
+    : `${SITE_CONFIG.shortName} — Action Required: Payment Verification Issue`;
 
   const bodyHtml = isApproved
     ? `
       <p style="margin:0 0 14px;line-height:1.6;">Dear ${escapeHtml(name)},</p>
       <p style="margin:0 0 16px;line-height:1.6;">
-        Congratulations! Your registration and payment for <strong>GEOCON-2026</strong> have been <strong style="color:#15803D;">APPROVED</strong>.
+        Congratulations! Your registration and payment for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong> have been <strong style="color:#15803D;">APPROVED</strong>.
       </p>
       <div style="margin:18px 0;padding:16px 20px;background:#ECFDF5;border:1px solid #16A34A;border-radius:12px;">
         <div style="font-size:12px;text-transform:uppercase;color:#15803D;font-weight:700;">Confirmed Registration ID</div>
@@ -319,17 +318,17 @@ export async function sendPaymentReviewEmail(
           : ""
       }
       <p style="margin:0;line-height:1.6;font-size:14px;">
-        Please sign in to your GEOCON-2026 dashboard to download your official Registration Confirmation PDF.
+        Please sign in to your ${escapeHtml(SITE_CONFIG.shortName)} dashboard to download your official Registration Confirmation PDF.
       </p>
     `
     : `
       <p style="margin:0 0 14px;line-height:1.6;">Dear ${escapeHtml(name)},</p>
       <p style="margin:0 0 16px;line-height:1.6;">
-        Your recent payment submission for <strong>GEOCON-2026</strong> could not be verified and has been marked as <strong style="color:#B91C1C;">REJECTED</strong>.
+        Your recent payment submission for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong> could not be verified and has been marked as <strong style="color:#B91C1C;">REJECTED</strong>.
       </p>
       <div style="margin:18px 0;padding:16px 20px;background:#FEF2F2;border:1px solid #EF4444;border-radius:12px;">
         <div style="font-size:12px;text-transform:uppercase;color:#B91C1C;font-weight:700;">Committee Remark</div>
-        <div style="font-size:14px;color:#7F1D1D;margin-top:6px;">${escapeHtml(remark || "Please verify transaction details and update your payment submission.")}</div>
+        <div style="font-size:14px;color:#7F1D1D;margin-top:6px;">${escapeHtml(remark || "Please verify your transaction details and resubmit.")}</div>
       </div>
       <p style="margin:0;line-height:1.6;font-size:14px;">
         You can log in to your dashboard immediately to edit and resubmit your payment details.
@@ -342,7 +341,7 @@ export async function sendPaymentReviewEmail(
     title: isApproved ? "Registration Approved" : "Payment Verification Update",
     bodyHtml,
     textFallback: isApproved
-      ? `Dear ${name},\n\nYour GEOCON-2026 registration is APPROVED. Registration ID: ${registrationCode}.`
+      ? `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} registration is APPROVED. Registration ID: ${registrationCode}.`
       : `Dear ${name},\n\nYour payment submission was REJECTED. Remark: ${remark || "Please edit and resubmit."}`,
   });
 }

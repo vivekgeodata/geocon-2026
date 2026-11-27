@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, Open_Sans } from "next/font/google";
 import "./globals.css";
+import { SITE_CONFIG } from "@/config/site";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const montserrat = Montserrat({
@@ -19,13 +20,12 @@ const openSans = Open_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "GEOCON-2026 | Golden Jubilee Conference on Geosciences — CUSAT & NCPOR",
-    template: "%s | GEOCON-2026",
+    default: `${SITE_CONFIG.shortName} | ${SITE_CONFIG.fullName} — CUSAT & NCPOR`,
+    template: `%s | ${SITE_CONFIG.shortName}`,
   },
-  description:
-    "50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences. Jointly organised by Department of Marine Geology and Geophysics (CUSAT) & NCPOR, Kochi, Keralam.",
+  description: `${SITE_CONFIG.tagline}. Jointly organised by ${SITE_CONFIG.organisers[0]} (CUSAT) & NCPOR, Kochi, Keralam.`,
   keywords: [
-    "GEOCON-2026",
+    SITE_CONFIG.shortName,
     "CUSAT",
     "Marine Geology",
     "Geophysics",
@@ -37,9 +37,8 @@ export const metadata: Metadata = {
     "Polar Sciences",
   ],
   openGraph: {
-    title: "GEOCON-2026 | Golden Jubilee Conference on Geosciences",
-    description:
-      "50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences. Call for Abstracts Deadline: 5 December 2026.",
+    title: `${SITE_CONFIG.shortName} | ${SITE_CONFIG.fullName}`,
+    description: `${SITE_CONFIG.tagline}. Call for Abstracts Deadline: ${SITE_CONFIG.defaultDeadlineLabel}.`,
     type: "website",
     locale: "en_IN",
   },

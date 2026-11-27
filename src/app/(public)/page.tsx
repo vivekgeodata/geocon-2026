@@ -5,7 +5,6 @@ import { ABOUT_COPY, CATEGORY_LABELS, FOCAL_THEMES, GOLDEN_JUBILEE_COPY } from "
 import { getSiteSettings } from "@/lib/settings";
 import { HeroSection } from "@/components/home/HeroSection";
 import { CountdownTimer } from "@/components/home/CountdownTimer";
-import { InstitutionalLogos } from "@/components/layout/InstitutionalLogos";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +40,7 @@ export default async function HomePage() {
                 href="/golden-jubilee"
                 className="inline-flex items-center gap-2 rounded-full bg-navy text-white px-5 py-2.5 text-sm font-heading font-bold hover:bg-navy-light transition"
               >
-                Golden Jubilee Story <ArrowRight className="w-4 h-4 text-gold" />
+                Marine Geology and our Golden Jubilee journey <ArrowRight className="w-4 h-4 text-gold" />
               </Link>
               <Link
                 href="/about"
@@ -167,19 +166,19 @@ export default async function HomePage() {
 
             <div className="space-y-3 text-sm">
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
-                <span className="text-slate-300">Abstract Submission Deadline</span>
+                <span className="text-slate-300">Last Date for Abstract Submission</span>
                 <span className="font-heading font-bold text-gold">
                   {importantDates.abstractDeadlineLabel}
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
-                <span className="text-slate-300">Notification of Acceptance</span>
+                <span className="text-slate-300">Acceptance of Abstract</span>
                 <span className="font-semibold text-white">
                   {importantDates.acceptanceNotification}
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
-                <span className="text-slate-300">Registration Deadline</span>
+                <span className="text-slate-300">Last Date for Registration</span>
                 <span className="font-semibold text-white">
                   {importantDates.registrationDeadline}
                 </span>
@@ -267,18 +266,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Organiser Logos */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="text-center mb-6">
-          <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
-            Organising Institutions
-          </p>
-          <h2 className="text-2xl font-heading font-extrabold text-navy mt-1">
-            CUSAT &amp; NCPOR Collaboration
-          </h2>
-        </div>
-        <InstitutionalLogos />
-      </section>
     </div>
   );
 }

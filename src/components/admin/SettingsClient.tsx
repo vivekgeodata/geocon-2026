@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Loader2, QrCode, Save, UploadCloud } from "lucide-react";
-import { CATEGORY_LABELS } from "@/data/conference";
+import { Info, Loader2, QrCode, Save } from "lucide-react";
+import { CATEGORY_LABELS, SITE_CONFIG } from "@/config/site";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface SettingsData {
@@ -25,66 +25,31 @@ interface SettingsData {
   };
 }
 
-function toDatetimeLocalValue(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "2026-12-05T23:59";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours()
-  )}:${pad(date.getMinutes())}`;
+function toIstDatetimeLocalValue(iso: string): string {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) {
+    const fallbackMs = Date.parse(SITE_CONFIG.defaultDeadlineIso);
+    return new Date(fallbackMs + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 16);
+  }
+  const ist = new Date(ms + 5.5 * 60 * 60 * 1000);
+  return ist.toISOString().slice(0, 16);
 }
 
 export function SettingsClient({ initial }: { initial: SettingsData }) {
   const { showToast } = useToast();
 
-  const [qrImageUrl, setQrImageUrl] = useState(initial.qrImageUrl);
-  const [qrFile, setQrFile] = useState<File | null>(null);
-  const [uploadingQr, setUploadingQr] = useState(false);
-
   const [fees, setFees] = useState(initial.fees);
   const [deadlineLocal, setDeadlineLocal] = useState(
-    toDatetimeLocalValue(initial.deadline)
+    toIstDatetimeLocalValue(initial.deadline)
   );
   const [importantDates, setImportantDates] = useState(initial.importantDates);
   const [saving, setSaving] = useState(false);
-
-  const handleQrUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!qrFile) {
-      showToast("Please select a PNG or JPG QR image.", "error");
-      return;
-    }
-
-    setUploadingQr(true);
-    try {
-      const fd = new FormData();
-      fd.append("qrImage", qrFile);
-
-      const res = await fetch("/api/admin/settings", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || "QR upload failed", "error");
-        return;
-      }
-
-      setQrImageUrl(data.qrImageUrl);
-      setQrFile(null);
-      showToast("Payment QR image updated.", "success");
-    } catch {
-      showToast("Network error uploading QR image.", "error");
-    } finally {
-      setUploadingQr(false);
-    }
-  };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const deadlineIso = new Date(deadlineLocal).toISOString();
+      const deadlineIso = new Date(`${deadlineLocal}:00+05:30`).toISOString();
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -109,11 +74,8 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Payment QR Replacement */}
-      <form
-        onSubmit={handleQrUpload}
-        className="lg:col-span-4 bg-white rounded-3xl p-6 border border-ice-border shadow-soft space-y-5"
-      >
+      {/* Static Payment QR Preview & Instructions */}
+      <div className="lg:col-span-4 bg-white rounded-3xl p-6 border border-ice-border shadow-soft space-y-5">
         <div className="flex items-center gap-2.5">
           <QrCode className="w-5 h-5 text-teal" />
           <h2 className="text-lg font-heading font-extrabold text-navy">
@@ -123,40 +85,21 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
 
         <div className="bg-ice-soft rounded-2xl p-4 border border-ice-border text-center">
           <img
-            src={qrImageUrl || "/payment-qr.png"}
+            src={SITE_CONFIG.qrImagePath}
             alt="Current Payment QR Code"
             className="max-h-64 mx-auto object-contain rounded-xl bg-white p-2"
           />
         </div>
 
-        <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-teal/40 bg-ice-soft/70 hover:bg-ice px-4 py-5 cursor-pointer text-center transition">
-          <UploadCloud className="w-6 h-6 text-teal mb-1.5" />
-          <span className="text-xs font-bold text-navy">
-            {qrFile ? qrFile.name : "Choose new PNG / JPG QR code"}
-          </span>
-          <span className="text-[11px] text-slate-500 mt-0.5">Max 5 MB</span>
-          <input
-            type="file"
-            accept="image/png,image/jpeg"
-            onChange={(e) => setQrFile(e.target.files?.[0] || null)}
-            className="hidden"
-          />
-        </label>
-
-        <button
-          type="submit"
-          disabled={uploadingQr || !qrFile}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-5 py-3 font-heading font-bold text-xs uppercase tracking-wider hover:bg-navy-light disabled:opacity-50 transition"
-        >
-          {uploadingQr ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" /> Uploading QR...
-            </>
-          ) : (
-            "Upload & Replace QR"
-          )}
-        </button>
-      </form>
+        <div className="rounded-2xl bg-ice-soft border border-ice-border p-4 flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
+          <Info className="w-4 h-4 text-teal shrink-0 mt-0.5" />
+          <p>
+            The payment QR image is served statically from{" "}
+            <code className="font-mono text-navy font-semibold">/public/payment-qr.png</code>.
+            To change it, replace that file in the repository and redeploy.
+          </p>
+        </div>
+      </div>
 
       {/* Fees, Deadline & Important Dates Editor */}
       <form
@@ -206,14 +149,14 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
             Deadlines, Important Dates &amp; Venue
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Controls the live countdown timer, abstract lock enforcement, and Important Dates page.
+            Controls the live countdown timer, abstract lock enforcement (IST), and Important Dates page.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy mb-1.5">
-              Abstract Deadline Timestamp
+              Abstract Deadline Timestamp (IST)
             </label>
             <input
               type="datetime-local"
@@ -356,7 +299,7 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-gold text-navy px-7 py-3.5 font-heading font-bold text-sm hover:bg-gold-light disabled:opacity-60 transition"
+          className="inline-flex items-center gap-2 rounded-full bg-gold-gradient text-navy px-7 py-3.5 font-heading font-bold text-sm disabled:opacity-60 transition"
         >
           {saving ? (
             <>

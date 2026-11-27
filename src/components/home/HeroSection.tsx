@@ -1,8 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, LogIn, Sparkles, UserPlus } from "lucide-react";
+import { SITE_CONFIG } from "@/config/site";
 import { CONFERENCE_INFO } from "@/data/conference";
-import { InstitutionalLogos } from "@/components/layout/InstitutionalLogos";
 import { GoldenJubileeBadge } from "@/components/home/GoldenJubileeBadge";
 
 const JUBILEE_SPARKLES = [
@@ -51,11 +51,6 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
       </div>
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-10 sm:pb-24 space-y-8 sm:space-y-12">
-        {/* Top White Institutional Partners Bar */}
-        <div className="max-w-5xl mx-auto animate-fade-up">
-          <InstitutionalLogos />
-        </div>
-
         {/* Main Hero Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left animate-fade-up">
@@ -67,7 +62,8 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] xl:text-[5rem] font-heading font-extrabold tracking-tight leading-[1.06]">
-              GEOCON<span className="text-gold-gradient">-2026</span>
+              {SITE_CONFIG.brandLeft}
+              <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
             </h1>
 
             <div className="space-y-2 max-w-2xl mx-auto lg:mx-0">
@@ -129,7 +125,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
           <p className="text-sm sm:text-base font-heading font-bold text-white">
             Cochin University of Science and Technology (CUSAT) &amp; National Centre for Polar and Ocean Research
           </p>
-          <p className="text-xs sm:text-sm text-slate-300">Kochi, Keralam &ndash; 682016</p>
+          <p className="text-xs sm:text-sm text-slate-300">{SITE_CONFIG.location}</p>
         </div>
       </div>
     </section>

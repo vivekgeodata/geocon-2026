@@ -1,7 +1,4 @@
-// Prisma Schema for GEOCON-2026
-// Local development uses SQLite (DATABASE_URL="file:./dev.db").
-// For PostgreSQL in production, change provider = "sqlite" to provider = "postgresql"
-// and set DATABASE_URL to your PostgreSQL connection string.
+// Prisma Schema for GEOCON-2026 (PostgreSQL on Neon)
 
 generator client {
   provider = "prisma-client-js"

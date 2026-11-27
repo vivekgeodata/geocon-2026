@@ -65,7 +65,7 @@ function LoginFormInner() {
         </p>
         <h1 className="text-2xl font-heading font-extrabold mt-1">Sign In</h1>
         <p className="text-xs text-slate-300 mt-1">
-          Access your abstract submission, payment upload, and registration status.
+          Access your abstract submission, payment details, and registration status.
         </p>
       </div>
 

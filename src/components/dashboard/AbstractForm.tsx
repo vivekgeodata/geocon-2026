@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileText, Loader2, Lock } from "lucide-react";
+import { SITE_CONFIG } from "@/config/site";
 import { countWords } from "@/lib/validators";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -43,9 +44,12 @@ export function AbstractForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const { target: wordTarget, warnAbove: wordWarnAbove, hardLimit: wordHardLimit } =
+    SITE_CONFIG.abstractWordGuidelines;
+
   const wordCount = useMemo(() => countWords(form.body), [form.body]);
-  const overSoftLimit = wordCount > 350;
-  const overHardLimit = wordCount > 500;
+  const overSoftLimit = wordCount > wordWarnAbove;
+  const overHardLimit = wordCount > wordHardLimit;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +57,7 @@ export function AbstractForm({
     setError(null);
 
     if (overHardLimit) {
-      setError("Abstract exceeds the hard limit of 500 words (target ~300 words).");
+      setError(`Abstract exceeds the hard limit of ${wordHardLimit} words (target ~${wordTarget} words).`);
       return;
     }
 
@@ -92,7 +96,8 @@ export function AbstractForm({
               Abstract Submission
             </h2>
             <p className="text-xs text-slate-500">
-              Target ~300 words. Editable until deadline or registration approval.
+              Accepted exclusively via this website portal (other formats are not accepted).
+              Target ~{wordTarget} words; editable until deadline or approval.
             </p>
           </div>
         </div>
@@ -195,7 +200,7 @@ export function AbstractForm({
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy">
-              5. Abstract Text (~300 words) *
+              5. Abstract Text (~{wordTarget} words) *
             </label>
             <span
               className={`text-xs font-heading font-bold px-2.5 py-0.5 rounded-full ${
@@ -206,7 +211,7 @@ export function AbstractForm({
                   : "bg-ice text-teal"
               }`}
             >
-              {wordCount} words {overSoftLimit ? "(Recommended ~300)" : ""}
+              {wordCount} words {overSoftLimit ? `(Recommended ~${wordTarget})` : ""}
             </span>
           </div>
           <textarea
@@ -215,7 +220,7 @@ export function AbstractForm({
             disabled={locked}
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
-            placeholder="Enter your abstract text (~300 words)..."
+            placeholder={`Enter your abstract text (~${wordTarget} words)...`}
             className="w-full rounded-xl border border-ice-border px-4 py-3 text-sm leading-relaxed disabled:bg-slate-50 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
           />
 
@@ -223,8 +228,8 @@ export function AbstractForm({
             <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               {overHardLimit
-                ? "Your abstract exceeds 500 words. Please trim it closer to 300 words to save."
-                : "Warning: Your abstract exceeds 350 words (brochure guideline is ~300 words)."}
+                ? `Your abstract exceeds ${wordHardLimit} words. Please trim it closer to ${wordTarget} words to save.`
+                : `Warning: Your abstract exceeds ${wordWarnAbove} words (brochure guideline is ~${wordTarget} words).`}
             </p>
           )}
         </div>

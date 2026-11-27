@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <rect x="4" y="4" width="112" height="112" rx="16" fill="#F8FAFC" stroke="#0B2A4A" stroke-width="2" stroke-dasharray="5 4"/>
-  <circle cx="60" cy="48" r="24" fill="#EAF3F6" stroke="#0B2A4A" stroke-width="2"/>
-  <polygon points="60,30 66,44 80,48 66,52 60,66 54,52 40,48 54,44" fill="#0F7F8C" opacity="0.25"/>
-  <circle cx="60" cy="48" r="10" fill="none" stroke="#0B2A4A" stroke-width="2"/>
-  <text x="60" y="88" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0B2A4A" text-anchor="middle">CUSAT-NCPOR</text>
-  <text x="60" y="101" font-family="Arial, sans-serif" font-size="7.5" font-weight="600" fill="#64748B" text-anchor="middle">POLAR SCIENCES</text>
-</svg>

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <rect x="4" y="4" width="112" height="112" rx="16" fill="#F8FAFC" stroke="#0B2A4A" stroke-width="2" stroke-dasharray="5 4"/>
-  <circle cx="60" cy="48" r="24" fill="#EAF3F6" stroke="#0B2A4A" stroke-width="2"/>
-  <path d="M46 56 L60 32 L74 56 Z" fill="none" stroke="#C8962E" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="60" cy="48" r="4" fill="#0B2A4A"/>
-  <text x="60" y="88" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0B2A4A" text-anchor="middle">CUSAT</text>
-  <text x="60" y="102" font-family="Arial, sans-serif" font-size="7.5" font-weight="600" fill="#64748B" text-anchor="middle">LOGO SLOT</text>
-</svg>

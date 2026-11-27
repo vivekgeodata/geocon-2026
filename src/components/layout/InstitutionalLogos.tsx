@@ -1,51 +1,94 @@
 import React from "react";
 import { INSTITUTIONAL_LOGOS } from "@/data/conference";
 
-const LOGO_SUBTITLES: Record<string, string> = {
-  cusat: "Cochin University of Science & Technology",
-  sms: "CUSAT · Kochi",
-  "cusat-ncpor": "Centre for Polar Sciences",
-  ncpor: "National Centre for Polar & Ocean Research",
-};
-
 export function InstitutionalLogos({
   compact = false,
+  variant = "dark",
   className = "",
 }: {
   compact?: boolean;
+  variant?: "dark" | "light";
   className?: string;
 }) {
+  const isDark = variant === "dark";
+
   return (
     <div
-      className={`bg-white/95 backdrop-blur-md rounded-2xl shadow-card border border-ice-border ${
-        compact ? "p-3 sm:p-4" : "p-3.5 sm:p-5"
-      } ${className}`}
+      className={`rounded-3xl backdrop-blur-md transition-all ${
+        isDark
+          ? "bg-navy-dark/55 border border-gold/30 shadow-[0_12px_40px_rgba(7,30,54,0.45)]"
+          : "bg-ice-soft/90 border border-ice-border shadow-card"
+      } ${compact ? "p-3.5 sm:p-5" : "p-4 sm:p-6"} ${className}`}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {INSTITUTIONAL_LOGOS.map((logo) => (
+      {!compact && (
+        <div className="flex items-center justify-center gap-3 mb-3.5 sm:mb-4">
+          <span className="h-px w-8 bg-gold/60" />
+          <p
+            className={`text-[10px] sm:text-xs font-heading font-bold uppercase tracking-[0.24em] text-center ${
+              isDark ? "text-gold-light" : "text-teal"
+            }`}
+          >
+            Organising &amp; Supporting Institutions
+          </p>
+          <span className="h-px w-8 bg-gold/60" />
+        </div>
+      )}
+
+      <div
+        className={`flex flex-wrap items-stretch justify-center ${
+          compact ? "gap-2.5 sm:gap-3" : "gap-2.5 sm:gap-3.5"
+        }`}
+      >
+        {INSTITUTIONAL_LOGOS.map((logo, idx) => (
           <div
             key={logo.id}
             title={logo.name}
-            className="group flex items-center gap-3 rounded-xl bg-ice-soft/70 hover:bg-ice border border-ice-border/80 px-3 py-2.5 transition"
+            style={{ animationDelay: `${idx * 160}ms` }}
+            className={`group animate-logo-float flex flex-col items-center justify-center text-center rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${
+              isDark
+                ? "bg-white/[0.07] hover:bg-white/[0.15] border-white/15 hover:border-gold/60 hover:shadow-[0_8px_24px_rgba(200,150,46,0.22)]"
+                : "bg-white hover:bg-ice border-ice-border hover:border-teal/50 shadow-soft hover:shadow-card"
+            } ${
+              compact
+                ? "w-[calc(33.333%-0.5rem)] sm:w-[118px] px-2.5 py-2.5"
+                : "w-[calc(33.333%-0.5rem)] sm:w-[124px] px-2.5 py-3"
+            }`}
           >
             <div
-              className={`shrink-0 rounded-lg bg-white border border-ice-border/70 p-1 flex items-center justify-center shadow-sm ${
-                compact ? "w-11 h-11" : "w-12 h-12 sm:w-14 sm:h-14"
+              className={`rounded-full bg-white p-1 flex items-center justify-center shadow-sm ring-2 transition-all duration-300 ${
+                isDark
+                  ? "ring-gold/35 group-hover:ring-gold"
+                  : "ring-ice-border group-hover:ring-teal"
+              } ${
+                compact
+                  ? "w-11 h-11 sm:w-12 sm:h-12"
+                  : "w-12 h-12 sm:w-14 sm:h-14"
               }`}
             >
               <img
                 src={logo.src}
                 alt={logo.name}
-                className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                className="w-full h-full object-contain rounded-full transition-transform duration-300 group-hover:scale-110"
               />
             </div>
-            <div className="min-w-0 text-left">
-              <div className="font-heading font-extrabold text-navy text-xs sm:text-[13px] leading-tight">
+
+            <div className="mt-2 min-w-0 w-full">
+              <div
+                className={`font-heading font-extrabold leading-snug break-words ${
+                  compact ? "text-[10px]" : "text-[11px] sm:text-xs"
+                } ${isDark ? "text-white" : "text-navy"}`}
+              >
                 {logo.shortLabel}
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-600 leading-snug mt-0.5 line-clamp-2">
-                {LOGO_SUBTITLES[logo.id] || logo.name}
-              </div>
+              {!compact && (
+                <div
+                  className={`text-[9px] sm:text-[10px] leading-tight mt-0.5 truncate ${
+                    isDark ? "text-slate-300" : "text-slate-500"
+                  }`}
+                >
+                  {logo.subtitle}
+                </div>
+              )}
             </div>
           </div>
         ))}

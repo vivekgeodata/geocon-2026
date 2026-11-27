@@ -1,41 +1,48 @@
 import React from "react";
 import type { Metadata } from "next";
 import { HelpCircle } from "lucide-react";
+import { SITE_CONFIG } from "@/config/site";
+import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Frequently asked questions regarding GEOCON-2026 abstract submission and registration.",
+  description: `Frequently asked questions regarding ${SITE_CONFIG.shortName} abstract submission and registration.`,
 };
 
-const FAQS = [
-  {
-    q: "What is the abstract submission deadline?",
-    a: "The abstract submission deadline is 5 December 2026 (unless updated by the Organising Committee on the Important Dates page).",
-  },
-  {
-    q: "What format and length are required for abstracts?",
-    a: "Include Title, Author(s) and affiliations, Presenting author's email ID, Preferred mode of presentation (Oral or Poster), and abstract text of about 300 words.",
-  },
-  {
-    q: "Can I edit my abstract after submitting it?",
-    a: "Yes. You can update your abstract from your dashboard at any time before the submission deadline, provided your registration has not yet been marked Approved.",
-  },
-  {
-    q: "How do I pay the registration fee?",
-    a: "After logging in to your dashboard, view the exact fee for your category, scan the displayed payment QR code (or follow the payment instructions), and upload your Transaction/UTR ID, date, amount, and receipt screenshot/PDF (max 5 MB).",
-  },
-  {
-    q: "What happens if my payment upload is rejected?",
-    a: "If a payment verification issue occurs, the admin remark will appear directly on your dashboard and via email, and you can immediately re-upload a corrected receipt.",
-  },
-  {
-    q: "How do I get my registration confirmation certificate?",
-    a: "Once the committee approves your payment, your dashboard will display 'Status: Approved' along with your unique Registration ID and a button to download your official PDF confirmation.",
-  },
-];
+export default async function FaqPage() {
+  const settings = await getSiteSettings();
+  const deadlineLabel = settings.importantDates.abstractDeadlineLabel;
 
-export default function FaqPage() {
+  const faqs = [
+    {
+      q: "What is the abstract submission deadline?",
+      a: `The abstract submission deadline is ${deadlineLabel} (unless updated by the Organising Committee on the Important Dates page).`,
+    },
+    {
+      q: "How and in what format must abstracts be submitted?",
+      a: `All abstracts must be submitted strictly through the official website portal (about ${SITE_CONFIG.abstractWordGuidelines.target} words with Title, Author(s) & affiliations, Presenting author's email ID, and Oral/Poster mode). Submissions via email or any other format are not accepted.`,
+    },
+    {
+      q: "Can I edit my abstract after submitting it?",
+      a: "Yes. You can update your abstract from your dashboard at any time before the submission deadline, provided your registration has not yet been marked Approved.",
+    },
+    {
+      q: "How do I pay the registration fee?",
+      a: "After logging in to your dashboard, view the exact fee for your category, scan the displayed payment QR code, and enter your Transaction/UTR ID (8–30 alphanumeric characters) along with the payment date.",
+    },
+    {
+      q: "What happens if my payment verification is rejected?",
+      a: "If a payment verification issue occurs, the admin remark will appear directly on your dashboard and via email, and you can immediately edit and resubmit your transaction details.",
+    },
+    {
+      q: "How do I get my registration confirmation certificate?",
+      a: "Once the committee approves your payment, your dashboard progress reaches 100% (Approved) along with your unique Registration ID and a button to download your official PDF confirmation.",
+    },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -45,7 +52,7 @@ export default function FaqPage() {
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-4">
-        {FAQS.map((item) => (
+        {faqs.map((item) => (
           <div
             key={item.q}
             className="bg-ice-soft rounded-2xl p-6 border border-ice-border space-y-2"

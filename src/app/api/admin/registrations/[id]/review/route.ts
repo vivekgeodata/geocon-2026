@@ -42,7 +42,7 @@ export async function POST(
 
     if (!user.payment) {
       return NextResponse.json(
-        { error: "This participant has not uploaded a payment proof yet." },
+        { error: "This participant has not submitted payment details yet." },
         { status: 400 }
       );
     }

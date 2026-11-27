@@ -1,22 +1,11 @@
 import { prisma } from "./prisma";
-import { CONFERENCE_INFO } from "@/data/conference";
+import {
+  SITE_CONFIG,
+  type FeesConfig,
+  type ImportantDatesConfig,
+} from "@/config/site";
 
-export interface FeesConfig {
-  FACULTY_SCIENTIST: number;
-  POST_DOC: number;
-  RESEARCH_SCHOLAR: number;
-  STUDENT: number;
-}
-
-export interface ImportantDatesConfig {
-  abstractDeadlineLabel: string;
-  acceptanceNotification: string;
-  registrationDeadline: string;
-  conferenceDates: string;
-  venueName: string;
-  venueAddress: string;
-  paymentInstructions: string;
-}
+export type { FeesConfig, ImportantDatesConfig };
 
 export interface ParsedSiteSettings {
   qrImageUrl: string;
@@ -25,32 +14,18 @@ export interface ParsedSiteSettings {
   importantDates: ImportantDatesConfig;
 }
 
-export const DEFAULT_FEES: FeesConfig = {
-  FACULTY_SCIENTIST: 2000,
-  POST_DOC: 1500,
-  RESEARCH_SCHOLAR: 1000,
-  STUDENT: 500,
-};
-
-export const DEFAULT_IMPORTANT_DATES: ImportantDatesConfig = {
-  abstractDeadlineLabel: "5 December 2026",
-  acceptanceNotification: "15 December 2026 (Tentative)",
-  registrationDeadline: "22 December 2026 (Tentative)",
-  conferenceDates: "To be announced (January 2027)",
-  venueName: "School of Marine Sciences, Lakeside Campus, CUSAT",
-  venueAddress: CONFERENCE_INFO.address,
-  paymentInstructions:
-    "Pay using the QR code, then enter your transaction details below. Your registration will be verified by the organising committee.",
-};
+export const DEFAULT_FEES: FeesConfig = SITE_CONFIG.defaultFees;
+export const DEFAULT_IMPORTANT_DATES: ImportantDatesConfig =
+  SITE_CONFIG.defaultImportantDates;
 
 export async function getSiteSettings(): Promise<ParsedSiteSettings> {
   try {
     const row = await prisma.siteSettings.findUnique({ where: { id: "default" } });
     if (!row) {
       return {
-        qrImageUrl: "/payment-qr.png",
+        qrImageUrl: SITE_CONFIG.qrImagePath,
         fees: DEFAULT_FEES,
-        deadline: CONFERENCE_INFO.defaultDeadlineIso,
+        deadline: SITE_CONFIG.defaultDeadlineIso,
         importantDates: DEFAULT_IMPORTANT_DATES,
       };
     }
@@ -70,16 +45,16 @@ export async function getSiteSettings(): Promise<ParsedSiteSettings> {
     }
 
     return {
-      qrImageUrl: row.qrImageUrl || "/payment-qr.png",
+      qrImageUrl: SITE_CONFIG.qrImagePath,
       fees,
       deadline: row.deadline.toISOString(),
       importantDates,
     };
   } catch {
     return {
-      qrImageUrl: "/payment-qr.png",
+      qrImageUrl: SITE_CONFIG.qrImagePath,
       fees: DEFAULT_FEES,
-      deadline: CONFERENCE_INFO.defaultDeadlineIso,
+      deadline: SITE_CONFIG.defaultDeadlineIso,
       importantDates: DEFAULT_IMPORTANT_DATES,
     };
   }

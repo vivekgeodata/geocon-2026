@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SITE_CONFIG } from "@/config/site";
 
 export const CATEGORIES = [
   "FACULTY_SCIENTIST",
@@ -103,6 +104,9 @@ export function countWords(text: string): number {
   return trimmed.split(/\s+/).filter(Boolean).length;
 }
 
+const { target: WORD_TARGET, hardLimit: WORD_HARD_LIMIT } =
+  SITE_CONFIG.abstractWordGuidelines;
+
 export const abstractSchema = z.object({
   title: z.string().trim().min(5, "Abstract title is too short").max(300, "Title max 300 characters"),
   authors: z.string().trim().min(3, "Authors and affiliations are required").max(1000),
@@ -113,15 +117,14 @@ export const abstractSchema = z.object({
   body: z
     .string()
     .trim()
-    .min(50, "Abstract text is too short (please write ~300 words)")
+    .min(50, `Abstract text is too short (please write ~${WORD_TARGET} words)`)
     .max(6000, "Abstract text is too long")
-    .refine((val) => countWords(val) <= 500, {
-      message: "Abstract exceeds hard limit of 500 words (target ~300 words)",
+    .refine((val) => countWords(val) <= WORD_HARD_LIMIT, {
+      message: `Abstract exceeds hard limit of ${WORD_HARD_LIMIT} words (target ~${WORD_TARGET} words)`,
     }),
 });
 
 export function getTodayIstDateString(): string {
-  // IST is UTC+05:30
   return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
@@ -132,7 +135,8 @@ export const paymentSchema = z.object({
     .regex(
       /^[A-Za-z0-9]{8,30}$/,
       "Transaction ID must be 8 to 30 alphanumeric characters (no spaces or symbols)"
-    ),
+    )
+    .transform((v) => v.toUpperCase()),
   paidDate: z
     .string()
     .trim()

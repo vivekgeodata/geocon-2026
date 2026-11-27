@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, PDFFont, PDFPage } from "pdf-lib";
-import { CATEGORY_LABELS } from "@/data/conference";
+import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 
 const NAVY = rgb(11 / 255, 42 / 255, 74 / 255);
 const GOLD = rgb(200 / 255, 150 / 255, 46 / 255);
@@ -82,21 +82,21 @@ export async function generateConfirmationPdf(data: {
   page.drawRectangle({ x: 0, y: height - 125, width, height: 125, color: NAVY });
   page.drawRectangle({ x: 0, y: height - 130, width, height: 5, color: GOLD });
 
-  page.drawText("GOLDEN JUBILEE CONFERENCE ON GEOSCIENCES", {
+  page.drawText(SITE_CONFIG.fullName.toUpperCase(), {
     x: 42,
     y: height - 38,
     size: 9.5,
     font: fontBold,
     color: GOLD,
   });
-  page.drawText("GEOCON-2026", {
+  page.drawText(SITE_CONFIG.shortName, {
     x: 42,
     y: height - 68,
     size: 26,
     font: fontBold,
     color: rgb(1, 1, 1),
   });
-  page.drawText("50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences", {
+  page.drawText(SITE_CONFIG.tagline, {
     x: 42,
     y: height - 90,
     size: 10,
@@ -171,7 +171,7 @@ export async function generateConfirmationPdf(data: {
   drawRow("Email Address", data.email);
   drawRow("Mobile Number", data.phone);
   drawRow("Institution", data.institution);
-  drawRow("Category", CATEGORY_LABELS[data.category] || data.category);
+  drawRow("Category", CATEGORY_LABELS[data.category as ParticipantCategory] || data.category);
   drawRow("City / Country", data.cityCountry || "India");
 
   y -= 10;
@@ -198,7 +198,7 @@ export async function generateConfirmationPdf(data: {
   // Note & Footer
   y -= 14;
   const noteLines = wrapText(
-    "Note: This computer-generated confirmation certifies that your registration fee payment has been verified by the GEOCON-2026 Organizing Committee. Final scientific programme scheduling (Oral/Poster) is determined by the Technical Committee.",
+    `Note: This computer-generated confirmation certifies that your registration fee payment has been verified by the ${SITE_CONFIG.shortName} Organizing Committee. Final scientific programme scheduling (Oral/Poster) is determined by the Technical Committee.`,
     fontRegular,
     9,
     width - 84
@@ -210,11 +210,11 @@ export async function generateConfirmationPdf(data: {
 
   page.drawRectangle({ x: 0, y: 0, width, height: 68, color: NAVY });
   page.drawText(
-    "Department of Marine Geology and Geophysics | School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences",
+    `${SITE_CONFIG.organisers[0]} | ${SITE_CONFIG.organisers[1]}`,
     { x: 42, y: 40, size: 8.5, font: fontBold, color: GOLD }
   );
   page.drawText(
-    "Cochin University of Science and Technology (CUSAT), Kochi, Keralam - 682016 | Email: geocon.cusat@gmail.com",
+    sanitizePdfText(`${SITE_CONFIG.address} | Email: ${SITE_CONFIG.contactEmail}`),
     { x: 42, y: 22, size: 8.5, font: fontRegular, color: rgb(0.85, 0.9, 0.96) }
   );
 
@@ -253,7 +253,7 @@ export async function generateAllAbstractsPdf(
   // Title banner
   page.drawRectangle({ x: 0, y: pageHeight - 100, width: pageWidth, height: 100, color: NAVY });
   page.drawRectangle({ x: 0, y: pageHeight - 104, width: pageWidth, height: 4, color: GOLD });
-  page.drawText("GEOCON-2026 | BOOK OF SUBMITTED ABSTRACTS", {
+  page.drawText(`${SITE_CONFIG.shortName} | BOOK OF SUBMITTED ABSTRACTS`, {
     x: margin,
     y: pageHeight - 44,
     size: 16,

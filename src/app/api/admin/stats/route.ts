@@ -22,7 +22,12 @@ export async function GET() {
     prisma.user.count({ where: { role: "USER" } }),
     prisma.user.count({ where: { role: "USER", isVerified: true } }),
     prisma.abstract.count({ where: { user: { role: "USER" } } }),
-    prisma.payment.count({ where: { status: "PENDING", user: { role: "USER" } } }),
+    prisma.payment.count({
+      where: {
+        status: "PENDING",
+        user: { role: "USER", abstract: { isNot: null } },
+      },
+    }),
     prisma.payment.count({ where: { status: "APPROVED", user: { role: "USER" } } }),
     prisma.payment.count({ where: { status: "REJECTED", user: { role: "USER" } } }),
     prisma.user.groupBy({

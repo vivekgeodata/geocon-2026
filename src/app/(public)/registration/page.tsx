@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, QrCode, FileCheck2 } from "lucide-react";
-import { CATEGORY_LABELS } from "@/data/conference";
+import { CATEGORY_LABELS, SITE_CONFIG } from "@/config/site";
 import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
 
@@ -10,8 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Registration & Fees",
-  description:
-    "GEOCON-2026 registration fee structure across Faculty/Scientists, Post-Docs, Research Scholars, and Students.",
+  description: `${SITE_CONFIG.shortName} registration fee structure across Faculty / Scientists, Post-Docs, Ph.D. Scholars, and Students.`,
 };
 
 export default async function RegistrationPage() {
@@ -19,10 +18,10 @@ export default async function RegistrationPage() {
   const { fees } = settings;
 
   const feeRows = [
-    { key: "FACULTY_SCIENTIST", amount: fees.FACULTY_SCIENTIST },
-    { key: "POST_DOC", amount: fees.POST_DOC },
-    { key: "RESEARCH_SCHOLAR", amount: fees.RESEARCH_SCHOLAR },
-    { key: "STUDENT", amount: fees.STUDENT },
+    { key: "FACULTY_SCIENTIST" as const, amount: fees.FACULTY_SCIENTIST },
+    { key: "POST_DOC" as const, amount: fees.POST_DOC },
+    { key: "RESEARCH_SCHOLAR" as const, amount: fees.RESEARCH_SCHOLAR },
+    { key: "STUDENT" as const, amount: fees.STUDENT },
   ];
 
   return (
@@ -30,11 +29,10 @@ export default async function RegistrationPage() {
       <PageHeader
         kicker="Participation & Fee Structure"
         title="Registration & Fees"
-        subtitle="Complete your registration online by submitting your abstract and uploading payment verification proof through your participant dashboard."
+        subtitle="Complete your registration online by submitting your abstract and entering your payment transaction details through your participant dashboard."
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
-        {/* Brochure-style Fee Rows */}
         <section className="space-y-5">
           <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
             Registration Fee
@@ -56,7 +54,6 @@ export default async function RegistrationPage() {
           </div>
         </section>
 
-        {/* How Registration Works */}
         <section className="bg-white rounded-3xl p-8 border border-ice-border shadow-card space-y-6">
           <h3 className="text-xl font-heading font-extrabold text-navy">
             Online Registration Workflow
@@ -77,16 +74,19 @@ export default async function RegistrationPage() {
                 2. Submit Your Abstract
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Enter title, authors, presenting author email, Oral/Poster mode, and ~300-word text.
+                Submit strictly through the website portal (title, authors, presenting author
+                email, Oral/Poster mode, ~{SITE_CONFIG.abstractWordGuidelines.target}-word text).
+                Other formats are not accepted.
               </p>
             </div>
             <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
               <QrCode className="w-6 h-6 text-teal" />
               <h4 className="font-heading font-bold text-navy text-sm">
-                3. Pay via QR &amp; Upload Receipt
+                3. Pay via QR &amp; Enter Transaction ID
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Pay your category fee using the dashboard QR code, enter Transaction/UTR ID, and upload proof.
+                Pay your category fee using the dashboard QR code, then enter your Transaction/UTR
+                ID and payment date for verification.
               </p>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default async function RegistrationPage() {
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 rounded-full bg-gold text-navy px-6 py-3 font-heading font-bold text-sm hover:bg-gold-light transition"
+              className="inline-flex items-center gap-2 rounded-full bg-gold-gradient text-navy px-6 py-3 font-heading font-bold text-sm transition"
             >
               Create Participant Account <ArrowRight className="w-4 h-4" />
             </Link>

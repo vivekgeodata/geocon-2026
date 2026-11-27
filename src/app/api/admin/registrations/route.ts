@@ -38,7 +38,13 @@ export async function GET(request: NextRequest) {
   } else if (status === "PAYMENT_PENDING") {
     where.abstract = mode === "ORAL" || mode === "POSTER" ? { is: { mode } } : { isNot: null };
     where.payment = { is: null };
-  } else if (status === "PENDING" || status === "APPROVED" || status === "REJECTED") {
+  } else if (status === "PAYMENT_SUBMITTED") {
+    where.abstract = { is: null };
+    where.payment = { is: { status: "PENDING" } };
+  } else if (status === "PENDING" || status === "UNDER_REVIEW") {
+    where.abstract = mode === "ORAL" || mode === "POSTER" ? { is: { mode } } : { isNot: null };
+    where.payment = { is: { status: "PENDING" } };
+  } else if (status === "APPROVED" || status === "REJECTED") {
     where.payment = { is: { status } };
   }
 

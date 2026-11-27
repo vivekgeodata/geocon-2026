@@ -7,26 +7,23 @@ Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router) + TypeScript + Tailwind CSS
-- **Database**: Prisma ORM (SQLite configured for local dev; PostgreSQL ready for production)
+- **Database**: PostgreSQL (Neon) with Prisma 6 ORM
+- **Hosting**: Vercel
 - **Authentication**: Custom Email + Password (`bcryptjs`), 6-digit hashed OTP verification, Forgot Password OTP, secure HTTP-only JWT cookie (`jose`), Edge middleware RBAC
 - **Email**: Nodemailer with Gmail SMTP App Password (falls back to server console logging on `localhost` when `SMTP_USER` / `SMTP_PASS` are unset)
-- **Payment Verification**: QR code display (admin-replaceable in `/admin/settings`) + unique Transaction/UTR ID, payment date, and category-derived fee verification (no screenshot upload)
+- **Payment Verification**: Static QR image at `/public/payment-qr.png` + unique case-insensitive Transaction/UTR ID (8–30 alphanumeric characters), non-future payment date, and category-derived fee verification
 - **Exports & Documents**: Server-side Confirmation PDF & Book of Abstracts PDF (`pdf-lib`), Excel `.xlsx` (`exceljs`), and UTF-8 CSV
 
 ---
 
-## Replacing Institutional Logo Placeholders & Payment QR
+## Static Assets
 
-- **Institutional Logos**: Clean placeholder slots are located in `public/images/logos/`:
-  - `cusat-slot.svg`
-  - `sms-slot.svg`
-  - `.svg`
-  - `ncpor-slot.svg`
-- **Payment QR**: Default placeholder lives at `public/payment-qr.png`. Organisers can upload and replace the QR code live anytime from `/admin/settings` (saved to `public/qr/`).
+- **Institutional Logos**: Stored in `public/images/logos/` (`cusat.png`, `Marinesciences.jpg`, `cusat_ncpor.jpg`, `ncpor.jpg`).
+- **Payment QR Image**: Served statically from `public/payment-qr.png`. To update the QR code, replace `public/payment-qr.png` in the repository and redeploy.
 
 ---
 
-## Local Setup & Run Instructions
+## Setup & Run Instructions
 
 1. **Install dependencies**:
    ```bash
@@ -37,13 +34,13 @@ Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: 
    ```bash
    cp .env.example .env
    ```
-   Update `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and Gmail SMTP credentials (`SMTP_USER`, `SMTP_PASS`).
+   Set your Neon PostgreSQL `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `NEXT_PUBLIC_APP_URL`, and Gmail SMTP credentials (`SMTP_USER`, `SMTP_PASS`).
 
-3. **Generate Prisma client, run migrations, and seed Admin + Settings**:
+3. **Generate Prisma client, run PostgreSQL migrations, and seed Admin + Settings**:
    ```bash
-   npm run db:generate
+   npx prisma generate
    npx prisma migrate deploy
-   npm run db:seed
+   npx prisma db seed
    ```
 
 4. **Start the development server**:
@@ -52,31 +49,35 @@ Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: 
    ```
    Visit `http://localhost:3000`.
 
-5. **Production build check**:
+5. **Verification & production build**:
    ```bash
+   npm run lint
+   npm run typecheck
    npm run build
    npm run start
    ```
 
 ---
 
-## Deploying to Production (PostgreSQL + VPS or Vercel)
+## Deploying to Vercel + Neon PostgreSQL
 
-1. Open `prisma/schema.prisma` and change `provider = "sqlite"` to `provider = "postgresql"`.
-2. Set `DATABASE_URL` in your production environment to your PostgreSQL connection string.
-3. Run:
+1. Provision a Neon PostgreSQL database and copy the pooled/direct connection string into `DATABASE_URL`.
+2. Add all variables from `.env.example` in the Vercel project settings (`NEXT_PUBLIC_APP_URL` set to your `https://...` domain).
+3. Run migrations and seed against your Neon database:
    ```bash
    npx prisma migrate deploy
-   npm run db:seed
+   npx prisma db seed
    ```
-4. Deploy with `pm2` + Nginx on a VPS or connect your repository to Vercel.
+4. Deploy to Vercel (`git push` or `vercel --prod`).
 
 ---
 
 ## End-to-End Test Checklist
 
-1. **Submit abstract only (no email):** Register & verify OTP, submit an abstract on `/dashboard` -> progress moves to **40% (`Payment Pending`)**, **no** `"Submission Received"` email is sent yet.
-2. **Submit payment (one email arrives):** Enter a valid 8–30 alphanumeric Transaction ID and non-future Payment Date (Amount is pre-filled read-only) -> progress animates to **80% (`Under Review`)** and **one** `"GEOCON-2026: Submission Received – Registration ID ..."` email arrives.
-3. **Edit abstract (no duplicate email):** Update the abstract text -> `receivedEmailSentAt` prevents a second email from being sent.
-4. **Duplicate Transaction ID (blocked):** Submit the same Transaction ID from a second user account -> rejected with `"This transaction ID has already been used. Please check and re-enter."`.
-5. **Admin approves:** Log in at `/admin/login`, inspect the registration, click **Copy Transaction ID**, verify Fee Due vs Amount Paid, and click **Approve Registration** -> decision email is sent, and the participant dashboard animates to **100%**, triggers the confetti burst, shows the **`APPROVED`** badge, and enables Confirmation PDF download.
+1. **Signup & OTP:** Register at `/register` → verify OTP at `/verify-otp` → lands on `/dashboard` at **20% (`Not Submitted` / `Account Verified`)**.
+2. **Submit abstract only (no email):** Submit an abstract on `/dashboard` → progress moves to **40% (`Payment Pending`)**; **no** `"Submission Received"` email is sent yet.
+3. **Submit payment (one email arrives):** Enter a valid 8–30 alphanumeric Transaction ID and non-future Payment Date (Amount is pre-filled read-only) → progress animates to **80% (`Under Review`)** and **one** `"GEOCON-2026: Submission Received – Registration ID ..."` email arrives.
+4. **Edit abstract (no duplicate email):** Update the abstract text → `receivedEmailSentAt` prevents a second email from being sent.
+5. **Duplicate Transaction ID (blocked):** Submit the same Transaction ID (or different casing) from a second account → blocked with `"This transaction ID has already been used. Please check and re-enter."`.
+6. **Deadline passed:** Attempting to submit/edit an abstract after the deadline returns `403` from the server.
+7. **Admin approves:** Sign in at `/admin/login`, inspect the registration, click **Copy Transaction ID**, check Fee Due vs Amount Paid, and click **Approve Registration** → decision email is sent, and the participant dashboard animates to **100%**, triggers the confetti burst, shows **`APPROVED`**, and enables Confirmation PDF download.

@@ -9,7 +9,7 @@ import {
   QrCode,
   Send,
 } from "lucide-react";
-import { CATEGORY_LABELS } from "@/data/conference";
+import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface PaymentRecord {
@@ -30,16 +30,18 @@ export function PaymentSection({
   category,
   expectedFee,
   qrImageUrl,
+  paymentInstructions,
   hasAbstract,
   payment,
-  onUploaded,
+  onSubmitted,
 }: {
   category: string;
   expectedFee: number;
   qrImageUrl: string;
+  paymentInstructions?: string;
   hasAbstract: boolean;
   payment: PaymentRecord | null;
-  onUploaded: () => Promise<void>;
+  onSubmitted: () => Promise<void>;
 }) {
   const { showToast } = useToast();
 
@@ -89,7 +91,7 @@ export function PaymentSection({
       }
 
       showToast("Payment details submitted successfully.", "success");
-      await onUploaded();
+      await onSubmitted();
     } catch {
       setError("Network error while saving payment details.");
     } finally {
@@ -116,7 +118,7 @@ export function PaymentSection({
               Registration Fee &amp; Payment Details
             </h2>
             <p className="text-xs text-slate-500">
-              Category: {CATEGORY_LABELS[category] || category}
+              Category: {CATEGORY_LABELS[category as ParticipantCategory] || category}
             </p>
           </div>
         </div>
@@ -188,14 +190,13 @@ export function PaymentSection({
           </div>
           <div className="mx-auto max-w-[240px] bg-white rounded-2xl p-3 border border-ice-border shadow-sm">
             <img
-              src={qrImageUrl || "/payment-qr.png"}
-              alt="GEOCON-2026 Payment QR Code"
+              src={qrImageUrl || SITE_CONFIG.qrImagePath}
+              alt={`${SITE_CONFIG.shortName} Payment QR Code`}
               className="w-full h-auto object-contain rounded-lg"
             />
           </div>
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed text-left">
-            Pay using the QR code, then enter your transaction details below. Your registration
-            will be verified by the organising committee.
+            {paymentInstructions || SITE_CONFIG.defaultImportantDates.paymentInstructions}
           </p>
         </div>
 

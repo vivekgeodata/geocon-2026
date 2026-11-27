@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
 
     const duplicate = await prisma.payment.findFirst({
       where: {
-        transactionId: parsed.data.transactionId,
+        transactionId: { equals: parsed.data.transactionId, mode: "insensitive" },
         userId: { not: sessionUser.id },
       },
       select: { id: true },
@@ -78,8 +78,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Sends ONE "Submission Received" email only if abstract also exists
-    // and receivedEmailSentAt is still empty.
     await trySendSubmissionReceivedEmail(sessionUser.id);
 
     return NextResponse.json(
