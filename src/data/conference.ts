@@ -251,16 +251,27 @@ export const GOLDEN_JUBILEE_COPY = {
 
 export const ABSTRACT_GUIDELINES = {
   onlineOnlyNote: SITE_CONFIG.abstractSubmissionNote,
+  lockPolicyNote: SITE_CONFIG.submissionLockedMessage,
   steps: [
-    { step: 1, label: "1st line", detail: "Title" },
-    { step: 2, label: "2nd line", detail: "Author / Authors' affiliation" },
-    { step: 3, label: "3rd line", detail: "Presenting author's e-mail ID" },
-    { step: 4, label: "4th line", detail: "Preferred mode of presentation (Oral or Poster)" },
+    { step: 1, label: "Title", detail: "Concise scientific title (10–250 characters)" },
     {
-      step: 5,
-      label: "5th line onwards",
-      detail: `Abstract of about ${SITE_CONFIG.abstractWordGuidelines.target} words`,
+      step: 2,
+      label: "Affiliations",
+      detail: "Separate Institution & City (with optional Department & Country), numbered 1–6",
     },
+    {
+      step: 3,
+      label: "Authors",
+      detail: "Up to 10 authors linked by affiliation number, with one presenting author selected",
+    },
+    { step: 4, label: "Presenting Email", detail: "Presenting author's official e-mail ID" },
+    { step: 5, label: "Presentation Mode", detail: "Oral or Poster" },
+    {
+      step: 6,
+      label: "Abstract Text",
+      detail: `Plain text of about ${SITE_CONFIG.abstractWordGuidelines.target} words (max ${SITE_CONFIG.abstractWordGuidelines.hardLimit} words)`,
+    },
+    { step: 7, label: "Keywords", detail: "3 to 6 comma-separated keywords" },
   ],
   technicalNote:
     "The Technical Committee shall decide the final scientific programme, as abstracts will be accepted based on merit and content.",

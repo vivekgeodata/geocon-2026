@@ -48,8 +48,16 @@ async function handleSaveAbstract(request: NextRequest) {
     const body = await request.json();
     const parsed = abstractSchema.safeParse(body);
     if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path.join(".") || "form";
+        if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+      }
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message || "Invalid abstract fields" },
+        {
+          error: parsed.error.issues[0]?.message || "Invalid abstract fields",
+          fieldErrors,
+        },
         { status: 400 }
       );
     }

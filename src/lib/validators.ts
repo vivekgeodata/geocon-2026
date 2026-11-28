@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { SITE_CONFIG } from "@/config/site";
+import { ABSTRACT_LIMITS } from "@/config/abstract";
+import { countWords, sanitizePlainText } from "@/lib/abstract-format";
+
+export { countWords };
 
 export const CATEGORIES = [
   "FACULTY_SCIENTIST",
@@ -15,6 +18,9 @@ export type PresentationMode = (typeof PRESENTATION_MODES)[number];
 
 export const PAYMENT_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const OTP_PURPOSES = ["SIGNUP_VERIFY", "PASSWORD_RESET"] as const;
+export type OtpPurposeValue = (typeof OTP_PURPOSES)[number];
 
 export const passwordSchema = z
   .string()
@@ -58,7 +64,13 @@ export const verifyOtpSchema = z.object({
 
 export const resendOtpSchema = z.object({
   email: z.string().trim().toLowerCase().email("Valid email is required"),
-  purpose: z.enum(["VERIFY_EMAIL", "RESET_PASSWORD"]).default("VERIFY_EMAIL"),
+  purpose: z
+    .enum(["SIGNUP_VERIFY", "PASSWORD_RESET", "VERIFY_EMAIL", "RESET_PASSWORD"])
+    .default("SIGNUP_VERIFY")
+    .transform((v): OtpPurposeValue => {
+      if (v === "RESET_PASSWORD" || v === "PASSWORD_RESET") return "PASSWORD_RESET";
+      return "SIGNUP_VERIFY";
+    }),
 });
 
 export const loginSchema = z.object({
@@ -70,13 +82,16 @@ export const forgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email("Valid email is required"),
 });
 
-export const resetPasswordSchema = z
+export const forgotPasswordVerifyOtpSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Valid email is required"),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Verification code must be 6 digits"),
+});
+
+export const resetPasswordConfirmSchema = z
   .object({
-    email: z.string().trim().toLowerCase().email("Valid email is required"),
-    otp: z
-      .string()
-      .trim()
-      .regex(/^\d{6}$/, "OTP must be a 6-digit number"),
     password: passwordSchema,
     confirmPassword: z.string(),
   })
@@ -98,67 +113,170 @@ export const profileUpdateSchema = z.object({
   cityCountry: z.string().trim().min(2, "City / Country is required").max(120),
 });
 
-export function countWords(text: string): number {
-  const trimmed = text.trim();
-  if (!trimmed) return 0;
-  return trimmed.split(/\s+/).filter(Boolean).length;
-}
-
-const { target: WORD_TARGET, hardLimit: WORD_HARD_LIMIT } =
-  SITE_CONFIG.abstractWordGuidelines;
+export const affiliationItemSchema = z.object({
+  id: z.coerce.number().int().positive("Affiliation number must be positive"),
+  department: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .max(
+          ABSTRACT_LIMITS.affiliationDeptMax,
+          `Department / Division max ${ABSTRACT_LIMITS.affiliationDeptMax} characters`
+        )
+    )
+    .optional(),
+  institution: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .min(
+          ABSTRACT_LIMITS.affiliationInstMin,
+          "Institution name is required"
+        )
+        .max(
+          ABSTRACT_LIMITS.affiliationInstMax,
+          `Institution max ${ABSTRACT_LIMITS.affiliationInstMax} characters`
+        )
+    ),
+  city: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .min(ABSTRACT_LIMITS.affiliationCityMin, "City is required")
+        .max(
+          ABSTRACT_LIMITS.affiliationCityMax,
+          `City max ${ABSTRACT_LIMITS.affiliationCityMax} characters`
+        )
+    ),
+  country: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .max(
+          ABSTRACT_LIMITS.affiliationCountryMax,
+          `Country max ${ABSTRACT_LIMITS.affiliationCountryMax} characters`
+        )
+    )
+    .optional(),
+});
 
 export const authorItemSchema = z.object({
-  name: z.string().trim().min(2, "Author name is required").max(120, "Author name too long"),
+  id: z
+    .string()
+    .trim()
+    .min(1, "Author identifier is required")
+    .max(64),
+  name: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .min(ABSTRACT_LIMITS.authorNameMin, "Author name is required")
+        .max(
+          ABSTRACT_LIMITS.authorNameMax,
+          `Author name max ${ABSTRACT_LIMITS.authorNameMax} characters`
+        )
+    ),
   affiliationIds: z
     .array(z.coerce.number().int().positive())
-    .min(1, "Each author must link to at least one affiliation"),
+    .min(1, "Select at least one affiliation for each author"),
   isPresenting: z.boolean(),
 });
 
-export const affiliationItemSchema = z.object({
-  id: z.coerce.number().int().positive(),
-  text: z
-    .string()
-    .trim()
-    .min(4, "Affiliation description is too short")
-    .max(300, "Affiliation max 300 characters"),
-});
+const keywordArrayBaseSchema = z
+  .array(
+    z
+      .string()
+      .transform((v) => sanitizePlainText(v))
+      .pipe(
+        z
+          .string()
+          .min(
+            ABSTRACT_LIMITS.keywordMinLength,
+            `Each keyword must be at least ${ABSTRACT_LIMITS.keywordMinLength} characters`
+          )
+          .max(
+            ABSTRACT_LIMITS.keywordMaxLength,
+            `Each keyword must be at most ${ABSTRACT_LIMITS.keywordMaxLength} characters`
+          )
+      )
+  )
+  .max(
+    ABSTRACT_LIMITS.maxKeywords,
+    `Provide at most ${ABSTRACT_LIMITS.maxKeywords} keywords`
+  );
+
+const keywordsSchema = ABSTRACT_LIMITS.keywordsRequired
+  ? keywordArrayBaseSchema.min(
+      ABSTRACT_LIMITS.minKeywords,
+      `Provide between ${ABSTRACT_LIMITS.minKeywords} and ${ABSTRACT_LIMITS.maxKeywords} keywords`
+    )
+  : keywordArrayBaseSchema;
 
 export const abstractSchema = z
   .object({
     title: z
       .string()
-      .trim()
-      .min(5, "Abstract title is too short")
-      .max(300, "Title max 300 characters"),
+      .transform((v) => sanitizePlainText(v))
+      .pipe(
+        z
+          .string()
+          .min(
+            ABSTRACT_LIMITS.titleMin,
+            `Abstract title must be at least ${ABSTRACT_LIMITS.titleMin} characters`
+          )
+          .max(
+            ABSTRACT_LIMITS.titleMax,
+            `Abstract title max ${ABSTRACT_LIMITS.titleMax} characters`
+          )
+      ),
     affiliations: z
       .array(affiliationItemSchema)
       .min(1, "At least one affiliation is required")
-      .max(15, "Maximum 15 affiliations allowed"),
+      .max(
+        ABSTRACT_LIMITS.maxAffiliations,
+        `Maximum ${ABSTRACT_LIMITS.maxAffiliations} affiliations allowed`
+      ),
     authors: z
       .array(authorItemSchema)
       .min(1, "At least one author is required")
-      .max(25, "Maximum 25 authors allowed"),
-    keywords: z
-      .array(z.string().trim().min(2, "Keyword too short").max(60, "Keyword too long"))
-      .min(3, "Provide between 3 and 6 keywords")
-      .max(6, "Provide between 3 and 6 keywords"),
+      .max(
+        ABSTRACT_LIMITS.maxAuthors,
+        `Maximum ${ABSTRACT_LIMITS.maxAuthors} authors allowed`
+      ),
+    keywords: keywordsSchema,
     presentingEmail: z
       .string()
       .trim()
       .toLowerCase()
       .email("Valid presenting author email is required"),
     mode: z.enum(PRESENTATION_MODES, {
-      errorMap: () => ({ message: "Select Oral or Poster" }),
+      errorMap: () => ({ message: "Select Oral or Poster presentation mode" }),
     }),
     body: z
       .string()
-      .trim()
-      .min(50, `Abstract text is too short (please write ~${WORD_TARGET} words)`)
-      .max(6000, "Abstract text is too long")
-      .refine((val) => countWords(val) <= WORD_HARD_LIMIT, {
-        message: `Abstract exceeds hard limit of ${WORD_HARD_LIMIT} words (target ~${WORD_TARGET} words)`,
-      }),
+      .transform((v) => sanitizePlainText(v))
+      .pipe(
+        z
+          .string()
+          .min(
+            ABSTRACT_LIMITS.bodyMinChars,
+            `Abstract text is too short (target ~${ABSTRACT_LIMITS.softWordTarget} words)`
+          )
+          .max(ABSTRACT_LIMITS.bodyMaxChars, "Abstract text is too long")
+          .refine((val) => countWords(val) <= ABSTRACT_LIMITS.hardWordCap, {
+            message: `Abstract exceeds hard limit of ${ABSTRACT_LIMITS.hardWordCap} words (target ~${ABSTRACT_LIMITS.softWordTarget} words)`,
+          })
+      ),
   })
   .superRefine((val, ctx) => {
     const presentingCount = val.authors.filter((a) => a.isPresenting).length;
@@ -169,17 +287,30 @@ export const abstractSchema = z
         path: ["authors"],
       });
     }
+
     const validIds = new Set(val.affiliations.map((a) => a.id));
-    for (const author of val.authors) {
+    const usedIds = new Set<number>();
+
+    val.authors.forEach((author, idx) => {
       if (author.affiliationIds.some((id) => !validIds.has(id))) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Author references an invalid affiliation number",
-          path: ["authors"],
+          message: "Author references a non-existent affiliation number",
+          path: ["authors", idx, "affiliationIds"],
         });
-        break;
       }
-    }
+      author.affiliationIds.forEach((id) => usedIds.add(id));
+    });
+
+    val.affiliations.forEach((aff, idx) => {
+      if (!usedIds.has(aff.id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Affiliation #${aff.id} is not linked to any author. Link it to an author or remove it.`,
+          path: ["affiliations", idx],
+        });
+      }
+    });
   });
 
 export function getTodayIstDateString(): string {
@@ -218,7 +349,9 @@ export const adminReviewSchema = z
     adminRemark: z.string().trim().max(1000).optional(),
   })
   .refine(
-    (data) => data.action === "APPROVED" || (data.adminRemark && data.adminRemark.trim().length >= 3),
+    (data) =>
+      data.action === "APPROVED" ||
+      (data.adminRemark && data.adminRemark.trim().length >= 3),
     {
       message: "Please provide a clear remark when rejecting a payment",
       path: ["adminRemark"],

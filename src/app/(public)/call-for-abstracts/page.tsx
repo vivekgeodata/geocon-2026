@@ -90,8 +90,9 @@ export default async function CallForAbstractsPage() {
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Register an account, verify your email OTP, and submit your abstract and payment
-                details strictly through your dashboard before the deadline. Once both are
-                submitted, your registration is final and locked for review. Other formats are not
+                details strictly through your dashboard before the deadline. You can edit your
+                abstract until you submit your payment details. Once both are submitted, your
+                registration is locked and our team will reach you shortly. Other formats are not
                 accepted.
               </p>
               <Link

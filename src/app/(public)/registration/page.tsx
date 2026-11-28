@@ -74,9 +74,10 @@ export default async function RegistrationPage() {
                 2. Submit Your Abstract
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Submit strictly through the website portal (title, authors, presenting author
-                email, Oral/Poster mode, ~{SITE_CONFIG.abstractWordGuidelines.target}-word text).
-                Other formats are not accepted.
+                Submit strictly through the website portal (title, structured affiliations &amp;
+                authors, presenting author email, Oral/Poster mode, ~{SITE_CONFIG.abstractWordGuidelines.target}-word text, and 3–6 keywords).
+                You can edit your abstract until you submit your payment details. Once both are
+                submitted, your registration is locked and our team will reach you shortly.
               </p>
             </div>
             <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">

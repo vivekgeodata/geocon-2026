@@ -23,11 +23,11 @@ export default async function FaqPage() {
     },
     {
       q: "How and in what format must abstracts be submitted?",
-      a: `All abstracts must be submitted strictly through the official website portal (about ${SITE_CONFIG.abstractWordGuidelines.target} words with Title, Author(s) & affiliations, Presenting author's email ID, and Oral/Poster mode). Submissions via email or any other format are not accepted.`,
+      a: `All abstracts must be submitted strictly through the official website portal (Title, separate structured Affiliations and Authors linked by number, Presenting author's email ID, Oral/Poster mode, ~${SITE_CONFIG.abstractWordGuidelines.target}-word abstract text, and 3 to 6 keywords). Submissions via email or any other format are not accepted.`,
     },
     {
       q: "Can I make changes after submitting my abstract and payment details?",
-      a: "You may update your abstract before submitting payment details (or vice versa). Once both your abstract and payment details are submitted, your registration is locked for committee review and no further changes are permitted unless a payment issue is flagged for resubmission.",
+      a: "You can edit your abstract until you submit your payment details. Once both are submitted, your registration is locked and our team will reach you shortly unless a payment issue is flagged for resubmission.",
     },
     {
       q: "How do I pay the registration fee?",

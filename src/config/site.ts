@@ -1,3 +1,7 @@
+import { ABSTRACT_LIMITS, ABSTRACT_MESSAGES, GEOSCIENCE_SYMBOLS } from "@/config/abstract";
+
+export { ABSTRACT_LIMITS, ABSTRACT_MESSAGES, GEOSCIENCE_SYMBOLS };
+
 export type ParticipantCategory =
   | "FACULTY_SCIENTIST"
   | "POST_DOC"
@@ -82,9 +86,9 @@ export const SITE_CONFIG = {
   submissionLockedMessage:
     "Your abstract and payment details have been submitted successfully. Our team will reach you shortly. Please keep checking your dashboard and your email, including the Spam/Junk folder.",
   abstractWordGuidelines: {
-    target: 300,
-    warnAbove: 350,
-    hardLimit: 500,
+    target: ABSTRACT_LIMITS.softWordTarget,
+    warnAbove: ABSTRACT_LIMITS.redWordAbove,
+    hardLimit: ABSTRACT_LIMITS.hardWordCap,
   },
   abstractVolume: {
     headerTitle: "Golden Jubilee Conference on Geosciences (GEOCON-2026)",
