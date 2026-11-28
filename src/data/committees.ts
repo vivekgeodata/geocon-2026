@@ -1,6 +1,11 @@
 export interface CommitteeMember {
   name: string;
-  designation: string;
+  designation?: string;
+}
+
+export interface LocalOrganisingSubGroup {
+  role: string;
+  members: CommitteeMember[];
 }
 
 export interface CommitteeGroup {
@@ -16,7 +21,7 @@ export const PATRONS: CommitteeMember[] = [
     designation: "Secretary, MoES, New Delhi",
   },
   {
-    name: "Prof. (Dr.) M. Junaid Bushiri",
+    name: "Sr. Prof. (Dr.) M. Junaid Bushiri",
     designation: "Vice Chancellor, CUSAT, Kochi",
   },
 ];
@@ -79,6 +84,35 @@ export const ADVISORY_MEMBERS: CommitteeMember[] = [
   },
 ];
 
+export const LOCAL_ORGANISING_COMMITTEE: LocalOrganisingSubGroup[] = [
+  {
+    role: "Convenor",
+    members: [{ name: "Prof. (Dr.) Sunil P.S.", designation: "Convenor" }],
+  },
+  {
+    role: "Secretary",
+    members: [{ name: "Dr. Naveen P.U.", designation: "Secretary" }],
+  },
+  {
+    role: "Co-Conveners",
+    members: [
+      { name: "Dr. Joji V.S.", designation: "Co-Convener" },
+      { name: "Dr. Ajayakumar P.", designation: "Co-Convener" },
+      { name: "Dr. N.R. Nisha", designation: "Co-Convener" },
+    ],
+  },
+  {
+    role: "Members",
+    members: [
+      { name: "Dr. Ratheesh Kumar R.T.", designation: "Member" },
+      { name: "Dr. Amaldev T.", designation: "Member" },
+      { name: "Dr. Honey H. Das", designation: "Member" },
+      { name: "Dr. Selvia Kuriakose", designation: "Member" },
+      { name: "Dr. Mohammed Noohu Nazeer", designation: "Member" },
+    ],
+  },
+];
+
 export const COMMITTEE_GROUPS: CommitteeGroup[] = [
   {
     id: "patrons",
@@ -96,10 +130,10 @@ export const COMMITTEE_GROUPS: CommitteeGroup[] = [
 
 export function getMemberInitials(name: string): string {
   const cleaned = name
-    .replace(/\b(Prof\.?|Dr\.?|\(Dr\.?\))\s*/gi, "")
+    .replace(/(\(Dr\.?\)|\b(?:Sr|Prof|Dr)\.?)\s*/gi, "")
     .trim();
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "GC";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  const tokens = cleaned.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return "GC";
+  if (tokens.length === 1) return tokens[0].slice(0, 2).toUpperCase();
+  return `${tokens[0][0]}${tokens[tokens.length - 1][0]}`.toUpperCase();
 }

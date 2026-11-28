@@ -19,11 +19,11 @@ export default async function FaqPage() {
   const faqs = [
     {
       q: "What is the abstract submission deadline?",
-      a: `The abstract submission deadline is ${deadlineLabel} (unless updated by the Organising Committee on the Important Dates page).`,
+      a: `The abstract submission deadline is ${deadlineLabel} (unless updated by the Local Organising Committee on the Important Dates page).`,
     },
     {
       q: "How and in what format must abstracts be submitted?",
-      a: `All abstracts must be submitted strictly through the official website portal (Title, separate structured Affiliations and Authors linked by number, Presenting author's email ID, Oral/Poster mode, ~${SITE_CONFIG.abstractWordGuidelines.target}-word abstract text, and 3 to 6 keywords). Submissions via email or any other format are not accepted.`,
+      a: `All abstracts must be submitted strictly through the official website portal (Title, separate structured Affiliations and Authors linked by number, Corresponding author's email ID, Oral/Poster mode, ~${SITE_CONFIG.abstractWordGuidelines.target}-word abstract text, and 3 to 6 keywords). Submissions via email or any other format are not accepted.`,
     },
     {
       q: "Can I make changes after submitting my abstract and payment details?",

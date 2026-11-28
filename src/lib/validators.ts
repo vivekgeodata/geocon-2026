@@ -165,7 +165,7 @@ export const authorItemSchema = z.object({
   affiliationIds: z
     .array(z.coerce.number().int().positive())
     .min(1, "Select at least one affiliation for each author"),
-  isPresenting: z.boolean(),
+  isCorresponding: z.boolean(),
 });
 
 const keywordArrayBaseSchema = z
@@ -230,11 +230,11 @@ export const abstractSchema = z
         `Maximum ${ABSTRACT_LIMITS.maxAuthors} authors allowed`
       ),
     keywords: keywordsSchema,
-    presentingEmail: z
+    correspondingEmail: z
       .string()
       .trim()
       .toLowerCase()
-      .email("Valid presenting author email is required"),
+      .email("Valid corresponding author email is required"),
     mode: z.enum(PRESENTATION_MODES, {
       errorMap: () => ({ message: "Select Oral or Poster presentation mode" }),
     }),
@@ -255,11 +255,11 @@ export const abstractSchema = z
       ),
   })
   .superRefine((val, ctx) => {
-    const presentingCount = val.authors.filter((a) => a.isPresenting).length;
-    if (presentingCount !== 1) {
+    const correspondingCount = val.authors.filter((a) => a.isCorresponding).length;
+    if (correspondingCount !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Exactly one presenting author must be selected",
+        message: "Exactly one corresponding author must be selected",
         path: ["authors"],
       });
     }

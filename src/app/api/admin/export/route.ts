@@ -4,7 +4,7 @@ import { CATEGORY_LABELS, getRegistrationProgress, type ParticipantCategory } fr
 import {
   formatAffiliationsLines,
   formatAuthorsWithSuperscripts,
-  getPresentingAuthorName,
+  getCorrespondingAuthorName,
 } from "@/lib/abstract-format";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -63,10 +63,10 @@ export async function GET(request: NextRequest) {
       affiliations: u.abstract
         ? formatAffiliationsLines(u.abstract.affiliations).join(" | ") || "-"
         : "-",
-      presentingAuthor: u.abstract
-        ? getPresentingAuthorName(u.abstract.authors, u.name)
+      correspondingAuthor: u.abstract
+        ? getCorrespondingAuthorName(u.abstract.authors, u.name)
         : "-",
-      presentingEmail: u.abstract?.presentingEmail || "-",
+      correspondingEmail: u.abstract?.correspondingEmail || "-",
       presentationMode: u.abstract?.mode || "-",
       keywords: u.abstract?.keywords?.length ? u.abstract.keywords.join(", ") : "-",
       abstractBody: u.abstract?.body || "-",
@@ -97,8 +97,8 @@ export async function GET(request: NextRequest) {
       { header: "Abstract Title", key: "abstractTitle", width: 38 },
       { header: "Authors", key: "authorsWithAffiliations", width: 34 },
       { header: "Affiliations", key: "affiliations", width: 42 },
-      { header: "Presenting Author", key: "presentingAuthor", width: 24 },
-      { header: "Presenting Email", key: "presentingEmail", width: 26 },
+      { header: "Corresponding Author", key: "correspondingAuthor", width: 24 },
+      { header: "Corresponding Author Email", key: "correspondingEmail", width: 28 },
       { header: "Mode", key: "presentationMode", width: 12 },
       { header: "Keywords", key: "keywords", width: 28 },
       { header: "Abstract", key: "abstractBody", width: 55 },
@@ -147,8 +147,8 @@ export async function GET(request: NextRequest) {
     "Abstract Title",
     "Authors",
     "Affiliations",
-    "Presenting Author",
-    "Presenting Email",
+    "Corresponding Author",
+    "Corresponding Author Email",
     "Mode",
     "Keywords",
     "Abstract",
@@ -177,8 +177,8 @@ export async function GET(request: NextRequest) {
         r.abstractTitle,
         r.authorsWithAffiliations,
         r.affiliations,
-        r.presentingAuthor,
-        r.presentingEmail,
+        r.correspondingAuthor,
+        r.correspondingEmail,
         r.presentationMode,
         r.keywords,
         r.abstractBody,

@@ -34,8 +34,8 @@ const GOLDEN_ENTRY: AbstractVolumeEntry = {
   registrationCode: "MARICON-001",
   title: "Climate Change Impact on Northeast Monsoon Rainfall Over South Peninsular India: A Prediction Point of View",
   authors: [
-    { name: "Sreekala P.P", affiliationIds: [1], isPresenting: true },
-    { name: "C.A.Babu", affiliationIds: [1], isPresenting: false },
+    { name: "Sreekala P.P", affiliationIds: [1], isCorresponding: true },
+    { name: "C.A.Babu", affiliationIds: [1], isCorresponding: false },
   ],
   affiliations: [
     {
@@ -44,7 +44,7 @@ const GOLDEN_ENTRY: AbstractVolumeEntry = {
     },
   ],
   keywords: ["NEMR", "trend", "SST", "MSLP"],
-  presentingEmail: "sreekalacusat@gmail.com",
+  correspondingEmail: "sreekalacusat@gmail.com",
   mode: "ORAL",
   body: GOLDEN_BODY,
 };
@@ -73,12 +73,12 @@ const EDGE_CASES: AbstractVolumeEntry[] = [
     title:
       "Multi-Decadal Geophysical, Bathymetric, and Paleoceanographic Investigation of Submarine Canyon Turbidite Systems Across the Southwestern Continental Margin of Peninsular India During Late Quaternary Sea-Level Fluctuations",
     authors: [
-      { name: "Ananya S. Nair", affiliationIds: [1, 2], isPresenting: false },
-      { name: "Ramesh K. Menon", affiliationIds: [1], isPresenting: false },
-      { name: "Priya V. Krishnan", affiliationIds: [2, 3], isPresenting: true },
-      { name: "Arjun M. Warrier", affiliationIds: [3], isPresenting: false },
-      { name: "Deepak N. Pillai", affiliationIds: [4], isPresenting: false },
-      { name: "Kavitha P. Kurup", affiliationIds: [1, 4], isPresenting: false },
+      { name: "Ananya S. Nair", affiliationIds: [1, 2], isCorresponding: false },
+      { name: "Ramesh K. Menon", affiliationIds: [1], isCorresponding: false },
+      { name: "Priya V. Krishnan", affiliationIds: [2, 3], isCorresponding: true },
+      { name: "Arjun M. Warrier", affiliationIds: [3], isCorresponding: false },
+      { name: "Deepak N. Pillai", affiliationIds: [4], isCorresponding: false },
+      { name: "Kavitha P. Kurup", affiliationIds: [1, 4], isCorresponding: false },
     ],
     affiliations: [
       { id: 1, text: "Department of Marine Geology and Geophysics, CUSAT, Kochi-16" },
@@ -87,7 +87,7 @@ const EDGE_CASES: AbstractVolumeEntry[] = [
       { id: 4, text: "National Centre for Earth Science Studies (NCESS), Thiruvananthapuram" },
     ],
     keywords: ["Submarine canyons", "Turbidites", "Holocene", "Arabian Sea", "Bathymetry"],
-    presentingEmail: "priya.krishnan@incois.gov.in",
+    correspondingEmail: "priya.krishnan@incois.gov.in",
     mode: "ORAL",
     body: makeLongAbstractBody(365),
   },
@@ -99,7 +99,7 @@ const EDGE_CASES: AbstractVolumeEntry[] = [
     legacyAuthorsText: "Dr. R. Subramanian*, Dr. K. Vijayan (School of Marine Sciences, CUSAT)",
     affiliations: [],
     keywords: ["Stable isotopes", "Degree \u00B0C", "Error \u00B1", "Greek \u03B4\u03BC\u03A9"],
-    presentingEmail: "subramanian@cusat.ac.in",
+    correspondingEmail: "subramanian@cusat.ac.in",
     mode: "POSTER",
     body: "Trace-element measurements report concentrations between 12.5 \u00B1 0.4 \u03BCg/L at temperatures of 18.2\u00B0C \u2013 24.6\u00B0C (\u201Csample suite A\u201D \u2014 normalized to \u03A9\u2080). Values satisfy \u03B1 \u2264 0.05 and \u03B2 \u2265 0.92 across \u2018calibrated\u2019 sediment fractions.\n\nSecond paragraph verifies clean +6 pt vertical spacing and justified line wrap with fallback glyphs (\u2248, \u2211, \u2206).",
   },

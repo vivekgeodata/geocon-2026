@@ -5,12 +5,13 @@ import Image from "next/image";
 import { BRAND_ASSETS, type BrandAssetSize } from "@/config/brand";
 import { InstitutionalLogos } from "@/components/layout/InstitutionalLogos";
 
-export type BrandLogoVariant = "geocon" | "dept" | "institutions";
+export type BrandLogoVariant = "geocon" | "geocon-white" | "dept" | "institutions";
 
 export function BrandLogo({
   variant = "geocon",
   size = "sm",
   surface = "dark",
+  onDark,
   shine = false,
   shineDelay = "0s",
   priority = false,
@@ -24,6 +25,7 @@ export function BrandLogo({
   variant?: BrandLogoVariant;
   size?: BrandAssetSize;
   surface?: "dark" | "light";
+  onDark?: boolean;
   shine?: boolean;
   shineDelay?: string;
   priority?: boolean;
@@ -61,15 +63,17 @@ export function BrandLogo({
     );
   }
 
-  const assetGroup = BRAND_ASSETS[variant];
+  const isDarkSurface = onDark ?? surface === "dark";
+  const assetKey = variant === "geocon-white" ? "geocon" : variant;
+  const assetGroup = BRAND_ASSETS[assetKey];
   const spec =
-    variant === "geocon" && surface === "light"
+    assetKey === "geocon" && !(variant === "geocon-white" || isDarkSurface)
       ? BRAND_ASSETS.geocon.lightSizes[size]
       : assetGroup.sizes[size];
   const resolvedAlt = alt ?? assetGroup.alt;
   const w = displayWidth ?? spec.displayWidth;
   const h = displayHeight;
-  const isDept = variant === "dept";
+  const isDept = assetKey === "dept";
 
   return (
     <div

@@ -25,7 +25,7 @@ export interface AbstractVolumeEntry {
   affiliations: unknown;
   keywords: string[];
   legacyAuthorsText?: string | null;
-  presentingEmail: string;
+  correspondingEmail: string;
   mode: string;
   body: string;
   wordCount?: number;
@@ -497,12 +497,12 @@ export function createAbstractVolumePdfDocument(
       );
     });
 
-    // 2. Authors (Bold Centered with Superscript Affiliations & Presenting *)
+    // 2. Authors (Bold Centered with Superscript Affiliations & Corresponding *)
     const authors = normalizeAuthors(abs.authors);
     if (authors.length > 0) {
       y += PDF_TYPOGRAPHY.title.gapAfterToAuthors;
       const authorAtoms = authors.map((author, idx) => {
-        const supText = `${author.affiliationIds.join(",")}${author.isPresenting ? "*" : ""}`;
+        const supText = `${author.affiliationIds.join(",")}${author.isCorresponding ? "*" : ""}`;
         const runs: TextRun[] = [
           {
             text: author.name,
@@ -623,13 +623,13 @@ export function createAbstractVolumePdfDocument(
     }
 
     // 4. Email (* in black + Email: addr in blue underlined, centered)
-    if (abs.presentingEmail?.trim()) {
+    if (abs.correspondingEmail?.trim()) {
       y +=
         affiliations.length > 0
           ? PDF_TYPOGRAPHY.affiliations.gapAfterToEmail
           : PDF_TYPOGRAPHY.authors.gapAfterToAffil;
       ensureSpace();
-      const emailLinkText = `Email: ${abs.presentingEmail.trim()}`;
+      const emailLinkText = `Email: ${abs.correspondingEmail.trim()}`;
       const emailColor =
         logoMode === "geocon"
           ? SITE_CONFIG.abstractVolume.linkColor || PDF_COLORS.linkBlue
@@ -647,7 +647,7 @@ export function createAbstractVolumePdfDocument(
           size: PDF_TYPOGRAPHY.email.fontSize,
           color: emailColor,
           underline: true,
-          link: `mailto:${abs.presentingEmail.trim()}`,
+          link: `mailto:${abs.correspondingEmail.trim()}`,
         },
       ];
       const ew = measureRunsWidth(doc, emailRuns);

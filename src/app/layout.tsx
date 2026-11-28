@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: `${SITE_CONFIG.shortName} | ${SITE_CONFIG.fullName} — CUSAT, NCPOR, INCOIS & NCESS`,
       template: `%s | ${SITE_CONFIG.shortName}`,
     },
-    description: `${SITE_CONFIG.tagline}. Jointly organised by ${SITE_CONFIG.organisers[0]}, CUSAT, NCPOR, INCOIS & NCESS, Kochi, Keralam.`,
+    description: `${SITE_CONFIG.tagline}. ${SITE_CONFIG.organiserLines.label}: ${SITE_CONFIG.organiserLines.department}, ${SITE_CONFIG.organiserLines.subUnits.join(" | ")}, ${SITE_CONFIG.organiserLines.university}, NCPOR, INCOIS & NCESS.`,
     keywords: [
       SITE_CONFIG.shortName,
       "CUSAT",

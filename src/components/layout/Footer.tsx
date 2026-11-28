@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Mail, MapPin } from "lucide-react";
+import { Globe, Mail, MapPin } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { InstitutionalLogos } from "./InstitutionalLogos";
@@ -25,7 +25,7 @@ export function Footer({ venueAddress }: { venueAddress?: string } = {}) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-8 items-start">
             <div className="space-y-3">
               <div>
-                <BrandLogo variant="geocon" size="md" surface="dark" className="max-w-full" />
+                <BrandLogo variant="geocon-white" size="md" onDark className="max-w-full" />
               </div>
               <p className="text-slate-200 text-sm font-semibold">{SITE_CONFIG.fullName}</p>
               <p className="text-xs text-slate-400 leading-relaxed">
@@ -43,6 +43,15 @@ export function Footer({ venueAddress }: { venueAddress?: string } = {}) {
               >
                 <Mail className="w-4 h-4 text-gold shrink-0" />
                 {SITE_CONFIG.contactEmail}
+              </a>
+              <a
+                href={SITE_CONFIG.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 min-h-[36px] text-xs sm:text-sm font-heading font-semibold text-slate-200 hover:text-gold transition wrap-anywhere"
+              >
+                <Globe className="w-4 h-4 text-gold shrink-0" />
+                <span>{SITE_CONFIG.websiteDisplay}</span>
               </a>
               <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
                 <MapPin className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />

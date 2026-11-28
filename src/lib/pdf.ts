@@ -240,7 +240,7 @@ export async function generateConfirmationPdf(data: {
   // Note & Footer
   y -= 14;
   const noteLines = wrapText(
-    `Note: This computer-generated confirmation certifies that your registration fee payment has been verified by the ${SITE_CONFIG.shortName} Organizing Committee. Final scientific programme scheduling (Oral/Poster) is determined by the Technical Committee.`,
+    `Note: This computer-generated confirmation certifies that your registration fee payment has been verified by the ${SITE_CONFIG.shortName} Local Organising Committee. Final scientific programme scheduling (Oral/Poster) is determined by the Technical Committee.`,
     fontRegular,
     9,
     width - 84

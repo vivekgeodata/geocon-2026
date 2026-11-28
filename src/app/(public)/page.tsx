@@ -57,7 +57,7 @@ export default async function HomePage() {
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">
               <img
-                src="/images/marine-sciences-campus.jpg"
+                src="/images/marine-sciences-campus.jpeg"
                 alt="School of Marine Sciences lakeside campus at CUSAT, Kochi"
                 className="w-full h-48 sm:h-56 object-cover"
               />

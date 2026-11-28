@@ -1,9 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, LogIn, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, Calendar, LogIn, MapPin, Sparkles, UserPlus } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { CONFERENCE_INFO } from "@/data/conference";
 import { GoldenJubileeBadge } from "@/components/home/GoldenJubileeBadge";
+import { HeroEventsShowcase } from "@/components/home/HeroEventsShowcase";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const JUBILEE_SPARKLES = [
   { top: "14%", left: "10%", delay: "0s", size: "w-1.5 h-1.5" },
@@ -61,9 +63,37 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] xl:text-[5rem] font-heading font-extrabold tracking-tight leading-[1.06]">
-              {SITE_CONFIG.brandLeft}
-              <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
+            <h1 className="flex justify-center lg:justify-start">
+              <span className="sr-only">
+                {SITE_CONFIG.brandLeft}{SITE_CONFIG.brandRight}
+              </span>
+              <BrandLogo
+                variant="geocon-white"
+                size="lg"
+                onDark
+                priority
+                displayWidth={290}
+                displayHeight={54}
+                className="sm:hidden"
+              />
+              <BrandLogo
+                variant="geocon-white"
+                size="lg"
+                onDark
+                priority
+                displayWidth={440}
+                displayHeight={81}
+                className="hidden sm:inline-flex lg:hidden"
+              />
+              <BrandLogo
+                variant="geocon-white"
+                size="lg"
+                onDark
+                priority
+                displayWidth={520}
+                displayHeight={96}
+                className="hidden lg:inline-flex"
+              />
             </h1>
 
             <div className="space-y-2 max-w-2xl mx-auto lg:mx-0">
@@ -73,6 +103,22 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
               <p className="text-base sm:text-xl font-normal text-slate-200/95 leading-relaxed">
                 {CONFERENCE_INFO.heroSubheadline}
               </p>
+            </div>
+
+            {/* Conference Dates & Venue Meta Bar */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-4 pt-0.5">
+              <div className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3.5 py-2 backdrop-blur-sm shadow-sm">
+                <Calendar className="w-4 h-4 text-gold-light shrink-0" />
+                <span className="text-xs sm:text-sm font-semibold text-white">
+                  {SITE_CONFIG.defaultImportantDates.conferenceDates}
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3.5 py-2 backdrop-blur-sm shadow-sm">
+                <MapPin className="w-4 h-4 text-teal-light shrink-0" />
+                <span className="text-xs sm:text-sm font-semibold text-slate-200">
+                  CUSAT, Kochi, Kerala
+                </span>
+              </div>
             </div>
 
             {/* Gold Gradient Call for Abstracts Pill */}
@@ -115,22 +161,40 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         {/* Jointly Organised By Frosted Glass Strip */}
         <div className="rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-sm p-4 sm:p-6 max-w-5xl mx-auto lg:mx-0 text-center lg:text-left space-y-1.5">
           <p className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.24em] uppercase text-gold-light">
-            Jointly Organised By
+            {SITE_CONFIG.organiserLines.label}
           </p>
-          <p className="text-base sm:text-lg font-heading font-bold text-white">
-            {SITE_CONFIG.organisers[0]}
+          <p className="text-xs sm:text-sm font-heading font-bold text-white leading-snug">
+            {SITE_CONFIG.organiserLines.department}
           </p>
-          <p className="text-xs sm:text-sm text-slate-200">
-            {SITE_CONFIG.organisers[1]}
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-0.5">
+            {SITE_CONFIG.organiserLines.subUnits.map((unit, idx) => (
+              <React.Fragment key={unit}>
+                {idx > 0 && (
+                  <span aria-hidden="true" className="text-gold/70 font-bold">
+                    |
+                  </span>
+                )}
+                <span>{unit}</span>
+              </React.Fragment>
+            ))}
           </p>
-          <p className="text-xs sm:text-sm font-heading font-bold text-white">
-            {SITE_CONFIG.organisers[2]}
+          <p className="text-xs sm:text-sm font-heading font-bold text-white leading-snug pt-0.5">
+            {SITE_CONFIG.organiserLines.university} &amp;
           </p>
-          <p className="text-xs sm:text-sm font-semibold text-gold-light">
-            {SITE_CONFIG.organisers[3]}
-          </p>
-          <p className="text-xs sm:text-sm text-slate-300">{SITE_CONFIG.location}</p>
+          <div className="space-y-0.5 pt-0.5">
+            {SITE_CONFIG.organiserLines.nationalCentres.map((centre) => (
+              <p
+                key={centre}
+                className="text-xs sm:text-sm font-semibold text-gold-light leading-snug"
+              >
+                {centre}
+              </p>
+            ))}
+          </div>
         </div>
+
+        {/* Display-Only Conference Event Highlights */}
+        <HeroEventsShowcase />
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GOLDEN_JUBILEE_COPY } from "@/data/conference";
@@ -37,6 +38,19 @@ export default function GoldenJubileePage() {
             </div>
           </div>
         </div>
+
+        {/* Golden Jubilee Curtain Raiser Photo */}
+        <figure className="rounded-3xl overflow-hidden border border-gold/40 shadow-card bg-navy-dark/60">
+          <Image
+            src={GOLDEN_JUBILEE_COPY.bannerSrc}
+            alt={GOLDEN_JUBILEE_COPY.bannerAlt}
+            width={1280}
+            height={720}
+            quality={82}
+            sizes="(max-width: 768px) 100vw, 1152px"
+            className="w-full h-auto max-h-[540px] object-cover object-center"
+          />
+        </figure>
 
         <div className="space-y-5 max-w-4xl">
           <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-white">

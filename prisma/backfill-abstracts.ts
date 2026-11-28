@@ -60,19 +60,19 @@ export function tryParseLegacyCombinedText(rawText: string): {
       id: `author-${i + 1}`,
       name: match[1].replace(/\*$/, "").trim(),
       affiliationIds: ids,
-      isPresenting: match[3] === "*",
+      isCorresponding: match[3] === "*",
     });
   }
 
-  let foundPresenting = false;
+  let foundCorresponding = false;
   for (const a of authors) {
-    if (a.isPresenting && !foundPresenting) {
-      foundPresenting = true;
+    if (a.isCorresponding && !foundCorresponding) {
+      foundCorresponding = true;
     } else {
-      a.isPresenting = false;
+      a.isCorresponding = false;
     }
   }
-  if (!foundPresenting && authors[0]) authors[0].isPresenting = true;
+  if (!foundCorresponding && authors[0]) authors[0].isCorresponding = true;
 
   return { authors, affiliations };
 }

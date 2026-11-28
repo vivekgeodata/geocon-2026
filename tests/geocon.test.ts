@@ -34,10 +34,10 @@ function buildValidAbstractPayload(): {
     id: string;
     name: string;
     affiliationIds: number[];
-    isPresenting: boolean;
+    isCorresponding: boolean;
   }>;
   keywords: string[];
-  presentingEmail: string;
+  correspondingEmail: string;
   mode: "ORAL" | "POSTER";
   body: string;
 } {
@@ -60,17 +60,17 @@ function buildValidAbstractPayload(): {
         id: "author-1",
         name: "Dr. Ananya Sharma",
         affiliationIds: [1, 2],
-        isPresenting: true,
+        isCorresponding: true,
       },
       {
         id: "author-2",
         name: "Dr. Rajesh Menon",
         affiliationIds: [2],
-        isPresenting: false,
+        isCorresponding: false,
       },
     ],
     keywords: ["Tectonics", "Arabian Sea", "Bathymetry"],
-    presentingEmail: "ananya@cusat.ac.in",
+    correspondingEmail: "ananya@cusat.ac.in",
     mode: "ORAL" as const,
     body: words60,
   };
@@ -107,7 +107,7 @@ test("normalizeAuthors & legacy guards reject raw [] strings", () => {
   assert.equal(needsLegacyReEntry([], "Dr. X (CUSAT), Dr. Y (NCPOR)"), true);
   assert.equal(
     formatAuthorsWithSuperscripts([
-      { id: "a1", name: "Alice", affiliationIds: [1], isPresenting: true },
+      { id: "a1", name: "Alice", affiliationIds: [1], isCorresponding: true },
     ]),
     "Alice¹*"
   );
@@ -128,10 +128,10 @@ test("abstractSchema validates strict bounds and catches invalid inputs", () => 
   const unusedRes = abstractSchema.safeParse(unusedAff);
   assert.equal(unusedRes.success, false);
 
-  // Multiple presenting authors fails
-  const twoPresenting = buildValidAbstractPayload();
-  twoPresenting.authors[1].isPresenting = true;
-  assert.equal(abstractSchema.safeParse(twoPresenting).success, false);
+  // Multiple corresponding authors fails
+  const twoCorresponding = buildValidAbstractPayload();
+  twoCorresponding.authors[1].isCorresponding = true;
+  assert.equal(abstractSchema.safeParse(twoCorresponding).success, false);
 
   // Over 500 words fails
   const tooLong = buildValidAbstractPayload();
@@ -144,7 +144,7 @@ test("abstractSchema validates strict bounds and catches invalid inputs", () => 
     id: `a-${i}`,
     name: `Author ${i + 1}`,
     affiliationIds: [1, 2],
-    isPresenting: i === 0,
+    isCorresponding: i === 0,
   }));
   assert.equal(abstractSchema.safeParse(elevenAuthors).success, false);
 
@@ -160,7 +160,7 @@ test("tryParseLegacyCombinedText parses unambiguous legacy rows safely", () => {
   );
   assert.ok(parsed);
   assert.equal(parsed.authors.length, 2);
-  assert.equal(parsed.authors[0].isPresenting, true);
+  assert.equal(parsed.authors[0].isCorresponding, true);
   assert.equal(parsed.affiliations[0].institution, "CUSAT, Kochi, India");
   assert.equal(tryParseLegacyCombinedText("Some unformatted free text"), null);
 });

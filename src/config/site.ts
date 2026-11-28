@@ -42,8 +42,10 @@ export const SITE_CONFIG = {
   heroSubheadline: "Advancing Earth, Ocean and Climate Sciences",
   jubileeYearsSpan: "1976 – 2026",
   siteUrl: (process.env.NEXT_PUBLIC_APP_URL || "https://geocon-2026.vercel.app").replace(/\/$/, ""),
+  websiteDisplay: "www.geoconcusat.in",
+  websiteUrl: "https://www.geoconcusat.in",
   contactEmail: "geocon.cusat@gmail.com",
-  smtpFromDefault: "GEOCON-2026 Organising Committee <geocon.cusat@gmail.com>",
+  smtpFromDefault: "GEOCON-2026 Local Organising Committee <geocon.cusat@gmail.com>",
   spamNotice:
     "Can't find our email? Please check your Spam or Junk folder and mark geocon.cusat@gmail.com as 'Not spam'.",
   brandLogoAlt: "M.Sc. Marine Geology Golden Jubilee, CUSAT",
@@ -54,14 +56,29 @@ export const SITE_CONFIG = {
   location: "Kochi, Keralam – 682016",
   address:
     "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
+  organiserLines: {
+    label: "Jointly Organised By",
+    department: "Department of Marine Geology and Geophysics",
+    subUnits: [
+      "School of Marine Sciences",
+      "CUSAT-NCPOR Centre for Polar Sciences",
+      "Geo-Marine Society (GeMS)",
+    ],
+    university: "Cochin University of Science and Technology (CUSAT), Kerala",
+    nationalCentres: [
+      "National Centre for Polar and Ocean Research (NCPOR_MOES), Goa",
+      "Indian National Centre for Ocean Information Services (INCOIS_MOES), Hyderabad",
+      "National Centre for Earth Science Studies (NCESS_MOES), Trivandrum",
+    ],
+  },
   organisers: [
     "Department of Marine Geology and Geophysics",
-    "School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences",
-    "Cochin University of Science and Technology (CUSAT) | National Centre for Polar and Ocean Research (NCPOR)",
-    "Indian National Centre for Ocean Information Services (INCOIS) | National Centre for Earth Science Studies (NCESS)",
+    "School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences | Geo-Marine Society (GeMS)",
+    "Cochin University of Science and Technology (CUSAT), Kerala",
+    "National Centre for Polar and Ocean Research (NCPOR), Goa | Indian National Centre for Ocean Information Services (INCOIS), Hyderabad | National Centre for Earth Science Studies (NCESS), Trivandrum",
   ],
-  defaultDeadlineIso: "2026-12-05T23:59:59+05:30",
-  defaultDeadlineLabel: "5 December 2026",
+  defaultDeadlineIso: "2026-12-08T23:59:59+05:30",
+  defaultDeadlineLabel: "8 December 2026",
   defaultFees: {
     FACULTY_SCIENTIST: 2250,
     POST_DOC: 1750,
@@ -69,7 +86,7 @@ export const SITE_CONFIG = {
     STUDENT: 500,
   } satisfies FeesConfig,
   defaultImportantDates: {
-    abstractDeadlineLabel: "5 December 2026",
+    abstractDeadlineLabel: "8 December 2026",
     acceptanceNotification: "12 December 2026",
     registrationDeadline: "17 December 2026",
     conferenceDates: "17, 18, 19 December 2026",
@@ -77,7 +94,7 @@ export const SITE_CONFIG = {
     venueAddress:
       "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
     paymentInstructions:
-      "Pay using the QR code, then enter your transaction details below. Your registration will be verified by the organising committee.",
+      "Pay using the QR code, then enter your transaction details below. Your registration will be verified by the Local Organising Committee.",
   } satisfies ImportantDatesConfig,
   abstractSubmissionNote:
     "Abstracts must be submitted strictly through the official GEOCON-2026 website portal. Submissions via email or any other format are not accepted.",

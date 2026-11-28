@@ -93,7 +93,7 @@ export default async function ImportantDatesPage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden">
           <div className="lg:col-span-6 h-64 lg:h-full">
             <img
-              src="/images/marine-sciences-campus.jpg"
+              src="/images/marine-sciences-campus.jpeg"
               alt={importantDates.venueName}
               className="w-full h-full object-cover"
             />

@@ -24,7 +24,7 @@ export default function AboutPage() {
         <section className="space-y-6 sm:space-y-8">
           <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">
             <img
-              src="/images/cusat-campus.jpg"
+              src="/images/cusat-campus.jpeg"
               alt="Cochin University of Science and Technology (CUSAT) campus"
               className="w-full h-48 sm:h-96 object-cover"
             />
@@ -85,7 +85,7 @@ export default function AboutPage() {
 
           <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">
             <img
-              src="/images/marine-sciences-campus.jpg"
+              src="/images/marine-sciences-campus.jpeg"
               alt="Department of Marine Geology and Geophysics lakeside campus"
               className="w-full h-56 sm:h-80 object-cover"
             />

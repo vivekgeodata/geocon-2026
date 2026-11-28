@@ -57,7 +57,7 @@ interface RegistrationRow {
     affiliations: unknown;
     keywords: string[];
     legacyAuthorsText?: string | null;
-    presentingEmail: string;
+    correspondingEmail: string;
     mode: string;
     body: string;
     wordCount: number;
@@ -100,7 +100,7 @@ export function RegistrationsClient() {
   // Abstract Volume PDF Export controls
   const [volStatus, setVolStatus] = useState<"APPROVED" | "ALL">("APPROVED");
   const [volMode, setVolMode] = useState<"ALL" | "ORAL" | "POSTER">("ALL");
-  const [volSort, setVolSort] = useState<"regId" | "title" | "presentingAuthor">("regId");
+  const [volSort, setVolSort] = useState<"regId" | "title" | "correspondingAuthor">("regId");
   const [volMeta, setVolMeta] = useState<{ total: number; parts: number; partSize: number } | null>(null);
   const [downloadingPdfKey, setDownloadingPdfKey] = useState<string | null>(null);
 
@@ -418,13 +418,13 @@ export function RegistrationsClient() {
             <select
               value={volSort}
               onChange={(e) =>
-                setVolSort(e.target.value as "regId" | "title" | "presentingAuthor")
+                setVolSort(e.target.value as "regId" | "title" | "correspondingAuthor")
               }
               className="input-touch bg-white text-xs sm:text-sm"
             >
               <option value="regId">Registration ID (Default)</option>
               <option value="title">Alphabetical by Title</option>
-              <option value="presentingAuthor">By Presenting Author</option>
+              <option value="correspondingAuthor">By Corresponding Author</option>
             </select>
           </div>
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
@@ -923,7 +923,7 @@ export function RegistrationsClient() {
                     </div>
                   )}
                   <div className="text-xs text-slate-600 wrap-anywhere">
-                    <strong>Presenting Email:</strong> {selected.abstract.presentingEmail}
+                    <strong>Corresponding Author Email:</strong> {selected.abstract.correspondingEmail}
                   </div>
                   {selected.abstract.keywords?.length > 0 && (
                     <div className="text-xs text-slate-600">

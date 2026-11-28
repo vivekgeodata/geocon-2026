@@ -1,6 +1,6 @@
 # GEOCON-2026 — Golden Jubilee Conference on Geosciences
 
-Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences"*), jointly organised by the **Department of Marine Geology and Geophysics, School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences, Cochin University of Science and Technology (CUSAT) & National Centre for Polar and Ocean Research (NCPOR), Kochi, Keralam – 682016**.
+Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: Advancing Earth, Ocean and Climate Sciences"*), jointly organised by the **Department of Marine Geology and Geophysics | School of Marine Sciences | CUSAT-NCPOR Centre for Polar Sciences | Geo-Marine Society (GeMS) — Cochin University of Science and Technology (CUSAT)**, alongside **NCPOR (Goa)**, **INCOIS (Hyderabad)**, and **NCESS (Trivandrum)**.
 
 ---
 
@@ -70,11 +70,16 @@ Official web portal for **GEOCON-2026** (*"50 Years of Marine Geology at CUSAT: 
    ```
 4. Deploy to Vercel (`git push` or `vercel --prod`).
 
+### Custom Domain (`www.geoconcusat.in`)
+1. Open your Vercel project → **Settings → Domains** and add `geoconcusat.in` and `www.geoconcusat.in`.
+2. Configure the A / CNAME DNS records shown by Vercel at your domain registrar.
+3. Once DNS propagates and SSL is active, update the `NEXT_PUBLIC_APP_URL` environment variable to `https://www.geoconcusat.in` so `metadataBase`, canonical/sitemap URLs, Open Graph URLs, and email links automatically resolve to the live domain.
+
 ---
 
 ## Email Deliverability (Important for Production)
 
-The website displays consistent spam-folder notices on the Registration, OTP, Password Reset, Dashboard, Payment Confirmation Modal, FAQ, and inside every email footer (`SITE_CONFIG.spamNotice`), sets `From: GEOCON-2026 Organising Committee` and `Reply-To: geocon.cusat@gmail.com`, and sends both HTML and plain-text parts.
+The website displays consistent spam-folder notices on the Registration, OTP, Password Reset, Dashboard, Payment Confirmation Modal, FAQ, and inside every email footer (`SITE_CONFIG.spamNotice`), sets `From: GEOCON-2026 Local Organising Committee` and `Reply-To: geocon.cusat@gmail.com`, and sends both HTML and plain-text parts.
 
 > **Important:** On-screen notices help participants recover messages, **but DNS sender authentication is the real fix** to keep emails out of Spam/Junk folders:
 > 1. Replace plain `smtp.gmail.com` app passwords with a dedicated transactional email provider (**Resend**, **Brevo**, or **Postmark**) using their SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`).

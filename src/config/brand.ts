@@ -2,7 +2,7 @@ import { SITE_CONFIG } from "@/config/site";
 
 export const BRAND_ASSETS = {
   geocon: {
-    alt: `${SITE_CONFIG.shortName} — ${SITE_CONFIG.fullName}`,
+    alt: `${SITE_CONFIG.shortName} ${SITE_CONFIG.fullName}`,
     aspectRatio: 6708 / 1240,
     needsLightPlateOnDark: false,
     /** White-theme 520x96 PNG for dark navy email headers and PDF banners */
@@ -42,14 +42,21 @@ export const BRAND_ASSETS = {
     path: "/images/brand/og-image.png",
     width: 1200,
     height: 630,
-    alt: `${SITE_CONFIG.shortName} — ${SITE_CONFIG.fullName} (${SITE_CONFIG.brandLogoAlt})`,
+    alt: `${SITE_CONFIG.shortName} ${SITE_CONFIG.fullName} (${SITE_CONFIG.brandLogoAlt})`,
   },
 } as const;
 
 export type BrandAssetSize = "xs" | "sm" | "md" | "lg";
 
-export function getBrandLogoUrl(variant: "geocon" | "dept" = "geocon"): string {
+export function getBrandLogoUrl(
+  variant: "geocon" | "geocon-white" | "dept" = "geocon-white",
+  onDark = true
+): string {
   const assetPath =
-    variant === "geocon" ? BRAND_ASSETS.geocon.darkPngPath : BRAND_ASSETS.dept.pngPath;
+    variant === "dept"
+      ? BRAND_ASSETS.dept.pngPath
+      : variant === "geocon-white" || onDark
+        ? BRAND_ASSETS.geocon.darkPngPath
+        : BRAND_ASSETS.geocon.pngPath;
   return `${SITE_CONFIG.siteUrl}${assetPath}`;
 }

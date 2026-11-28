@@ -292,7 +292,7 @@ export function PaymentSection({
         <div className="lg:col-span-7">
           {isApproved ? (
             <div className="rounded-2xl border border-ice-border bg-ice-soft p-6 text-sm text-slate-700">
-              Your payment has been verified and approved by the GEOCON-2026 Organising Committee.
+              Your payment has been verified and approved by the GEOCON-2026 Local Organising Committee.
               Use the <strong>Download Acknowledgement PDF</strong> button above to save your
               official registration confirmation.
             </div>
@@ -520,8 +520,8 @@ export function PaymentSection({
               {receiptModal.hasAbstract ? (
                 <>
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    Thank you! Your registration is now <strong>under review</strong> by the
-                    organising committee. Please wait for approval. Check your dashboard and your
+                    Thank you! Your registration is now <strong>under review</strong> by the Local
+                    Organising Committee. Please wait for approval. Check your dashboard and your
                     email (including the Spam/Junk folder) regularly for further instructions.
                   </p>
                   <SpamNotice />

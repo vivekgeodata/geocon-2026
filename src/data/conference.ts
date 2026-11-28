@@ -249,10 +249,13 @@ export const ABOUT_COPY = {
 };
 
 export const GOLDEN_JUBILEE_COPY = {
-  heading: "Golden Jubilee Celebrations: GEOCON 2026",
+  heading: "Golden Jubilee Celebrations and GEOCON-2026",
   yearsText: "YEARS OF MARINE GEOLOGY AT CUSAT",
   span: SITE_CONFIG.jubileeYearsSpan,
-  story: `The year 2026 marks a significant milestone in the history of the Department, celebrating the Golden Jubilee of its M.Sc. Programme in Marine Geology, which completes fifty years of academic excellence, research accomplishments and contributions to society. Commemorating this landmark occasion, the Department is organizing this Conference ${SITE_CONFIG.shortName}, bringing together eminent scientists, academicians, researchers, industry professionals and young scholars from India and abroad. The conference aims to provide a vibrant platform for sharing scientific knowledge, discussing emerging research frontiers, fostering interdisciplinary perspectives and strengthening national and international collaborations across the broad spectrum of Earth, Ocean and Environmental Sciences.`,
+  bannerSrc: "/images/golden-jubilee.jpg",
+  bannerAlt:
+    "Golden Jubilee curtain raiser ceremony on 30th January 2026 at the Department of Marine Geology and Geophysics, CUSAT",
+  story: `The year 2026 marks a significant milestone in the history of the Department, celebrating the Golden Jubilee of its M.Sc. Programme in Marine Geology, which completes fifty years of academic excellence, research accomplishments and contributions to society. The Golden Jubilee celebrations began with a curtain raiser ceremony on 30th January 2026, formally inaugurated by Prof. K. T. Damodaran, the founding Head of the Department of Marine Geology and Geophysics and former Director of the School of Marine Sciences. As the culmination of this year-long celebration of the 50th anniversary, the Department is organizing ${SITE_CONFIG.shortName}, bringing together eminent scientists, academicians, researchers, industry professionals and young scholars from India and abroad. The conference aims to provide a vibrant platform for sharing scientific knowledge, discussing emerging research frontiers, fostering interdisciplinary perspectives and strengthening national and international collaborations across the broad spectrum of Earth, Ocean and Environmental Sciences.`,
   patrons: PATRONS,
   advisoryCommittee: ADVISORY_MEMBERS,
 };
@@ -270,9 +273,9 @@ export const ABSTRACT_GUIDELINES = {
     {
       step: 3,
       label: "Authors",
-      detail: "Up to 10 authors linked by affiliation number, with one presenting author selected",
+      detail: "Up to 10 authors linked by affiliation number, with one corresponding author selected",
     },
-    { step: 4, label: "Presenting Email", detail: "Presenting author's official e-mail ID" },
+    { step: 4, label: "Corresponding Email", detail: "Corresponding author's e-mail ID" },
     { step: 5, label: "Presentation Mode", detail: "Oral or Poster" },
     {
       step: 6,

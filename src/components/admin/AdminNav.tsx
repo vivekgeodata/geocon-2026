@@ -21,7 +21,7 @@ export function AdminNav({ adminEmail }: { adminEmail: string }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
           <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo variant="geocon" size="xs" surface="dark" className="shrink-0" />
+            <BrandLogo variant="geocon-white" size="xs" onDark className="shrink-0" />
             <ShieldCheck className="w-4 h-4 text-gold shrink-0 hidden sm:inline" />
             <span className="font-heading font-extrabold text-sm sm:text-base whitespace-nowrap">
               <span className="text-[10px] sm:text-[11px] uppercase tracking-widest bg-white/10 px-2 py-0.5 rounded-full text-gold">

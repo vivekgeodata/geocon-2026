@@ -4,7 +4,7 @@ import { SITE_CONFIG, getRegistrationProgress } from "@/config/site";
 import {
   formatAffiliationsLines,
   formatAuthorsWithSuperscripts,
-  getPresentingAuthorName,
+  getCorrespondingAuthorName,
 } from "@/lib/abstract-format";
 import { renderAbstractVolumeBuffer } from "@/lib/pdf/abstractVolume";
 import { getAuthenticatedAdmin } from "@/lib/auth";
@@ -68,9 +68,9 @@ export async function GET(request: NextRequest) {
     if (sortBy === "title") {
       return a.title.localeCompare(b.title);
     }
-    if (sortBy === "presentingAuthor") {
-      const pa = getPresentingAuthorName(a.authors, a.user.name);
-      const pb = getPresentingAuthorName(b.authors, b.user.name);
+    if (sortBy === "correspondingAuthor") {
+      const pa = getCorrespondingAuthorName(a.authors, a.user.name);
+      const pb = getCorrespondingAuthorName(b.authors, b.user.name);
       return pa.localeCompare(pb);
     }
     const ra = a.user.registrationCode || a.submittedAt.toISOString();
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
         `Title: ${a.title}`,
         `Authors: ${formatAuthorsWithSuperscripts(a.authors, a.legacyAuthorsText)}`,
         affLines.length > 0 ? `Affiliations:\n${affLines.join("\n")}` : null,
-        `Presenting Author Email: ${a.presentingEmail}`,
+        `Corresponding Author Email: ${a.correspondingEmail}`,
         a.keywords.length > 0 ? `Keywords: ${a.keywords.join(", ")}` : null,
         `Registrant: ${a.user.name} (${a.user.institution}) <${a.user.email}>`,
         `Submitted: ${a.submittedAt.toISOString()}`,
@@ -146,7 +146,7 @@ export async function GET(request: NextRequest) {
     affiliations: a.affiliations,
     keywords: a.keywords,
     legacyAuthorsText: a.legacyAuthorsText,
-    presentingEmail: a.presentingEmail,
+    correspondingEmail: a.correspondingEmail,
     mode: a.mode,
     body: a.body,
     wordCount: a.wordCount,

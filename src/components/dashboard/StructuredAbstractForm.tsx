@@ -51,7 +51,7 @@ export interface AbstractRecordInput {
   affiliations: unknown;
   keywords: string[];
   legacyAuthorsText?: string | null;
-  presentingEmail: string;
+  correspondingEmail: string;
   mode: string;
   body: string;
   wordCount?: number;
@@ -88,7 +88,7 @@ interface DraftSnapshot {
   affiliations: AbstractAffiliation[];
   authors: AbstractAuthor[];
   keywords: string[];
-  presentingEmail: string;
+  correspondingEmail: string;
   mode: "ORAL" | "POSTER";
   body: string;
   savedAt: string;
@@ -157,19 +157,19 @@ export function StructuredAbstractForm({
             id: a.id || `author-${idx + 1}`,
             name: a.name,
             affiliationIds: a.affiliationIds.length > 0 ? a.affiliationIds : [1],
-            isPresenting: a.isPresenting,
+            isCorresponding: a.isCorresponding,
           }))
         : [
             {
               id: "author-1",
               name: formMode === "user" ? profile.name || "" : "",
               affiliationIds: [1],
-              isPresenting: true,
+              isCorresponding: true,
             },
           ];
 
-    if (authors.length > 0 && !authors.some((a) => a.isPresenting)) {
-      authors[0].isPresenting = true;
+    if (authors.length > 0 && !authors.some((a) => a.isCorresponding)) {
+      authors[0].isCorresponding = true;
     }
 
     return {
@@ -177,7 +177,7 @@ export function StructuredAbstractForm({
       affiliations,
       authors,
       keywords: Array.isArray(abstract?.keywords) ? abstract.keywords : [],
-      presentingEmail: abstract?.presentingEmail || profile.email || "",
+      correspondingEmail: abstract?.correspondingEmail || profile.email || "",
       mode: abstract?.mode === "POSTER" ? "POSTER" : "ORAL",
       body: abstract?.body || "",
       savedAt: "",
@@ -193,8 +193,8 @@ export function StructuredAbstractForm({
   const [authors, setAuthors] = useState<AbstractAuthor[]>(initialSnapshot.authors);
   const [keywords, setKeywords] = useState<string[]>(initialSnapshot.keywords);
   const [keywordInput, setKeywordInput] = useState("");
-  const [presentingEmail, setPresentingEmail] = useState(
-    initialSnapshot.presentingEmail
+  const [correspondingEmail, setCorrespondingEmail] = useState(
+    initialSnapshot.correspondingEmail
   );
   const [mode, setMode] = useState<"ORAL" | "POSTER">(initialSnapshot.mode);
   const [body, setBody] = useState(initialSnapshot.body);
@@ -222,7 +222,7 @@ export function StructuredAbstractForm({
     setAffiliations(initialSnapshot.affiliations);
     setAuthors(initialSnapshot.authors);
     setKeywords(initialSnapshot.keywords);
-    setPresentingEmail(initialSnapshot.presentingEmail);
+    setCorrespondingEmail(initialSnapshot.correspondingEmail);
     setMode(initialSnapshot.mode);
     setBody(initialSnapshot.body);
     setIsDirty(false);
@@ -259,8 +259,8 @@ export function StructuredAbstractForm({
         setAuthors(normalizeAuthors(parsed.authors));
       }
       if (Array.isArray(parsed.keywords)) setKeywords(parsed.keywords);
-      if (typeof parsed.presentingEmail === "string")
-        setPresentingEmail(parsed.presentingEmail);
+      if (typeof parsed.correspondingEmail === "string")
+        setCorrespondingEmail(parsed.correspondingEmail);
       if (parsed.mode === "ORAL" || parsed.mode === "POSTER") setMode(parsed.mode);
       if (typeof parsed.body === "string") setBody(parsed.body);
       setDraftRestoredNotice(true);
@@ -282,7 +282,7 @@ export function StructuredAbstractForm({
           affiliations,
           authors,
           keywords,
-          presentingEmail,
+          correspondingEmail,
           mode,
           body,
           savedAt: new Date().toISOString(),
@@ -301,7 +301,7 @@ export function StructuredAbstractForm({
     affiliations,
     authors,
     keywords,
-    presentingEmail,
+    correspondingEmail,
     mode,
     body,
   ]);
@@ -365,7 +365,7 @@ export function StructuredAbstractForm({
     setAffiliations(initialSnapshot.affiliations);
     setAuthors(initialSnapshot.authors);
     setKeywords(initialSnapshot.keywords);
-    setPresentingEmail(initialSnapshot.presentingEmail);
+    setCorrespondingEmail(initialSnapshot.correspondingEmail);
     setMode(initialSnapshot.mode);
     setBody(initialSnapshot.body);
     setDraftRestoredNotice(false);
@@ -461,7 +461,7 @@ export function StructuredAbstractForm({
         id: createId("author"),
         name: "",
         affiliationIds: [defaultAffId],
-        isPresenting: prev.length === 0,
+        isCorresponding: prev.length === 0,
       },
     ]);
   };
@@ -472,8 +472,8 @@ export function StructuredAbstractForm({
     clearFieldError("authors");
     setAuthors((prev) => {
       const filtered = prev.filter((_, i) => i !== idx);
-      if (filtered.length > 0 && !filtered.some((a) => a.isPresenting)) {
-        filtered[0] = { ...filtered[0], isPresenting: true };
+      if (filtered.length > 0 && !filtered.some((a) => a.isCorresponding)) {
+        filtered[0] = { ...filtered[0], isCorresponding: true };
       }
       return filtered;
     });
@@ -516,12 +516,12 @@ export function StructuredAbstractForm({
     );
   };
 
-  const setPresentingAuthor = (authorIdx: number) => {
+  const setCorrespondingAuthor = (authorIdx: number) => {
     if (readOnly) return;
     markDirty();
     clearFieldError("authors");
     setAuthors((prev) =>
-      prev.map((a, i) => ({ ...a, isPresenting: i === authorIdx }))
+      prev.map((a, i) => ({ ...a, isCorresponding: i === authorIdx }))
     );
   };
 
@@ -689,10 +689,10 @@ export function StructuredAbstractForm({
         id: a.id || `author-${idx + 1}`,
         name: sanitizePlainText(a.name || ""),
         affiliationIds: a.affiliationIds,
-        isPresenting: a.isPresenting,
+        isCorresponding: a.isCorresponding,
       })),
       keywords: finalKeywords,
-      presentingEmail: presentingEmail.trim().toLowerCase(),
+      correspondingEmail: correspondingEmail.trim().toLowerCase(),
       mode,
       body: sanitizePlainText(body),
     };
@@ -1105,7 +1105,7 @@ export function StructuredAbstractForm({
                 </h3>
                 <p className="text-[11px] text-slate-600">
                   Link each author to their affiliation number(s) and select one
-                  presenting author (*).
+                  corresponding author (*).
                 </p>
               </div>
             </div>
@@ -1254,13 +1254,13 @@ export function StructuredAbstractForm({
                       <label className="inline-flex items-center gap-2 cursor-pointer rounded-xl border border-ice-border px-3 py-2 bg-ice-soft hover:bg-ice text-xs font-heading font-bold text-navy w-full">
                         <input
                           type="radio"
-                          name={`presenting-author-${baseId}`}
+                          name={`corresponding-author-${baseId}`}
                           disabled={readOnly}
-                          checked={author.isPresenting}
-                          onChange={() => setPresentingAuthor(idx)}
+                          checked={author.isCorresponding}
+                          onChange={() => setCorrespondingAuthor(idx)}
                           className="accent-teal w-4 h-4"
                         />
-                        <span>Presenting author *</span>
+                        <span>Corresponding author *</span>
                       </label>
                     </div>
                   </div>
@@ -1281,34 +1281,34 @@ export function StructuredAbstractForm({
           )}
         </section>
 
-        {/* 4 & 5. Presenting Email + Presentation Mode */}
+        {/* 4 & 5. Corresponding Email + Presentation Mode */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <section className="space-y-1.5">
             <label
-              htmlFor={`field-${baseId}-presentingEmail`}
+              htmlFor={`field-${baseId}-correspondingEmail`}
               className="block text-xs font-heading font-bold uppercase tracking-wider text-navy"
             >
-              4. Presenting Author&apos;s Email *
+              4. Corresponding Author&apos;s E-mail ID *
             </label>
             <input
-              id={`field-${baseId}-presentingEmail`}
+              id={`field-${baseId}-correspondingEmail`}
               type="email"
               disabled={readOnly}
-              value={presentingEmail}
-              aria-invalid={Boolean(fieldErrors.presentingEmail)}
+              value={correspondingEmail}
+              aria-invalid={Boolean(fieldErrors.correspondingEmail)}
               aria-describedby={
-                fieldErrors.presentingEmail
-                  ? `err-${baseId}-presentingEmail`
+                fieldErrors.correspondingEmail
+                  ? `err-${baseId}-correspondingEmail`
                   : undefined
               }
               onChange={(e) => {
                 markDirty();
-                clearFieldError("presentingEmail");
-                setPresentingEmail(e.target.value);
+                clearFieldError("correspondingEmail");
+                setCorrespondingEmail(e.target.value);
               }}
               placeholder="name@institution.edu"
               className={`w-full rounded-xl border px-4 py-3 text-sm bg-white disabled:bg-slate-100 focus:outline-none ${
-                fieldErrors.presentingEmail
+                fieldErrors.correspondingEmail
                   ? "border-red-500 focus:border-red-600"
                   : "border-ice-border focus:border-teal"
               }`}
@@ -1317,13 +1317,13 @@ export function StructuredAbstractForm({
               <Info className="w-3.5 h-3.5 text-teal shrink-0" />
               {ABSTRACT_MESSAGES.emailNotice}
             </p>
-            {fieldErrors.presentingEmail && (
+            {fieldErrors.correspondingEmail && (
               <p
-                id={`err-${baseId}-presentingEmail`}
+                id={`err-${baseId}-correspondingEmail`}
                 className="text-xs font-medium text-red-600 flex items-center gap-1"
               >
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                {fieldErrors.presentingEmail}
+                {fieldErrors.correspondingEmail}
               </p>
             )}
           </section>
@@ -1606,7 +1606,7 @@ export function StructuredAbstractForm({
             )}
 
             <div className="text-center text-xs text-blue-700 underline">
-              *Presenting author E-mail: {presentingEmail.trim() || profile.email}
+              *Corresponding author E-mail: {correspondingEmail.trim() || profile.email}
             </div>
 
             <div className="pt-2 space-y-2 text-xs sm:text-sm text-justify leading-relaxed text-slate-800">

@@ -50,7 +50,7 @@ function getTransporter() {
 }
 
 function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: string): string {
-  const logoUrl = getBrandLogoUrl("geocon");
+  const logoUrl = getBrandLogoUrl("geocon-white", true);
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -67,17 +67,14 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
               <td style="background-color:#0B2A4A;padding:22px 28px;text-align:left;border-bottom:4px solid #C8962E;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="padding-bottom:12px;">
-                      <img src="${escapeHtml(logoUrl)}" width="${BRAND_ASSETS.geocon.sizes.sm.displayWidth}" height="${BRAND_ASSETS.geocon.sizes.sm.displayHeight}" alt="${escapeHtml(BRAND_ASSETS.geocon.alt)}" style="display:block;width:${BRAND_ASSETS.geocon.sizes.sm.displayWidth}px;height:auto;max-width:100%;border:0;" />
+                    <td style="padding-bottom:10px;">
+                      <img src="${escapeHtml(logoUrl)}" width="168" height="31" alt="${escapeHtml(BRAND_ASSETS.geocon.alt)}" style="display:block;width:168px;height:31px;max-width:100%;border:0;color:#FFFFFF;font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:18px;font-weight:800;line-height:1.2;" />
                     </td>
                   </tr>
                   <tr>
                     <td style="vertical-align:middle;">
                       <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C8962E;font-weight:700;">
                         ${escapeHtml(SITE_CONFIG.fullName)}
-                      </div>
-                      <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:26px;font-weight:800;color:#FFFFFF;margin-top:4px;line-height:1.2;">
-                        ${escapeHtml(SITE_CONFIG.brandLeft)}<span style="color:#C8962E;">${escapeHtml(SITE_CONFIG.brandRight)}</span>
                       </div>
                       <div style="font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:13px;color:#CBD5E1;margin-top:4px;">
                         ${escapeHtml(SITE_CONFIG.heroHeadline)} (${escapeHtml(SITE_CONFIG.jubileeYearsSpan)})
@@ -95,10 +92,12 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
             </tr>
             <tr>
               <td style="background-color:#F3F8FA;padding:20px 28px;border-top:1px solid #D3E4EB;font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:12px;color:#475569;line-height:1.6;">
-                <strong style="color:#0B2A4A;">${escapeHtml(SITE_CONFIG.organisers[0])}</strong><br/>
-                ${escapeHtml(SITE_CONFIG.organisers[1])}<br/>
+                <strong style="color:#0B2A4A;">${escapeHtml(SITE_CONFIG.organiserLines.department)}</strong><br/>
+                ${escapeHtml(SITE_CONFIG.organiserLines.university)}<br/>
                 ${escapeHtml(SITE_CONFIG.address)}<br/>
                 Email: <a href="mailto:${escapeHtml(SITE_CONFIG.contactEmail)}" style="color:#0F7F8C;text-decoration:none;">${escapeHtml(SITE_CONFIG.contactEmail)}</a>
+                &nbsp;&middot;&nbsp;
+                Web: <a href="${escapeHtml(SITE_CONFIG.websiteUrl)}" style="color:#0F7F8C;text-decoration:none;">${escapeHtml(SITE_CONFIG.websiteDisplay)}</a>
                 ${
                   customFooterNote
                     ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid #D3E4EB;font-size:11px;color:#64748B;">${escapeHtml(customFooterNote)}</div>`
@@ -243,7 +242,7 @@ export async function sendSubmissionReceivedEmail(
       Dear ${escapeHtml(payload.name)},
     </p>
     <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
-      Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, organised by the ${escapeHtml(SITE_CONFIG.organisers[0])}, CUSAT.
+      Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, jointly organised by the ${escapeHtml(SITE_CONFIG.organiserLines.department)}, ${escapeHtml(SITE_CONFIG.organiserLines.subUnits.join(" | "))}, ${escapeHtml(SITE_CONFIG.organiserLines.university)} with NCPOR, INCOIS &amp; NCESS.
     </p>
     <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
       ${escapeHtml(SITE_CONFIG.submissionLockedMessage)}
@@ -307,12 +306,12 @@ export async function sendSubmissionReceivedEmail(
     </table>
 
     <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#475569;">
-      For any queries, contact <a href="mailto:${escapeHtml(SITE_CONFIG.contactEmail)}" style="color:#0F7F8C;font-weight:600;text-decoration:none;">${escapeHtml(SITE_CONFIG.contactEmail)}</a>.
+      For any queries, contact <a href="mailto:${escapeHtml(SITE_CONFIG.contactEmail)}" style="color:#0F7F8C;font-weight:600;text-decoration:none;">${escapeHtml(SITE_CONFIG.contactEmail)}</a> or visit <a href="${escapeHtml(SITE_CONFIG.websiteUrl)}" style="color:#0F7F8C;font-weight:600;text-decoration:none;">${escapeHtml(SITE_CONFIG.websiteDisplay)}</a>.
     </p>
 
     <p style="margin:0;font-size:13px;line-height:1.65;color:#1E293B;">
       Warm regards,<br/>
-      <strong>Organising Committee, ${escapeHtml(SITE_CONFIG.shortName)}</strong><br/>
+      <strong>Local Organising Committee, ${escapeHtml(SITE_CONFIG.shortName)}</strong><br/>
       ${escapeHtml(SITE_CONFIG.address)}
     </p>
   `;
@@ -320,7 +319,7 @@ export async function sendSubmissionReceivedEmail(
   const textFallback = [
     `Dear ${payload.name},`,
     "",
-    `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, organised by the ${SITE_CONFIG.organisers[0]}, CUSAT.`,
+    `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, jointly organised by the ${SITE_CONFIG.organiserLines.department}, ${SITE_CONFIG.organiserLines.subUnits.join(" | ")}, ${SITE_CONFIG.organiserLines.university} with NCPOR, INCOIS & NCESS.`,
     "",
     SITE_CONFIG.submissionLockedMessage,
     "",
@@ -341,10 +340,10 @@ export async function sendSubmissionReceivedEmail(
     "Next steps: Your payment will be verified and your abstract reviewed by the Technical Committee. You will receive another email once a decision is made.",
     `Track your status: ${dashboardUrl}`,
     "",
-    `For any queries, contact ${SITE_CONFIG.contactEmail}.`,
+    `For any queries, contact ${SITE_CONFIG.contactEmail} | ${SITE_CONFIG.websiteDisplay}`,
     "",
     "Warm regards,",
-    `Organising Committee, ${SITE_CONFIG.shortName}`,
+    `Local Organising Committee, ${SITE_CONFIG.shortName}`,
     SITE_CONFIG.address,
     "",
     "This is an automated message. Please do not reply directly to this email.",

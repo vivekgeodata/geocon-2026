@@ -4,7 +4,7 @@ export interface AbstractAuthor {
   id: string;
   name: string;
   affiliationIds: number[];
-  isPresenting: boolean;
+  isCorresponding: boolean;
 }
 
 export interface AbstractAffiliation {
@@ -133,7 +133,7 @@ export function normalizeAuthors(raw: unknown): AbstractAuthor[] {
       affiliationIds: Array.isArray(item.affiliationIds)
         ? item.affiliationIds.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0)
         : [],
-      isPresenting: Boolean(item.isPresenting),
+      isCorresponding: Boolean(item.isCorresponding),
     }))
     .filter((a) => a.name.length > 0);
 }
@@ -212,7 +212,7 @@ export function formatAuthorsWithSuperscripts(
   return authors
     .map((author) => {
       const affSup = author.affiliationIds.map((id) => toSuperscript(id)).join(",");
-      const star = author.isPresenting ? "*" : "";
+      const star = author.isCorresponding ? "*" : "";
       return `${author.name}${affSup}${star}`;
     })
     .join(", ");
@@ -237,13 +237,13 @@ export function needsLegacyReEntry(
   return Boolean(legacy && legacy !== "[]");
 }
 
-export function getPresentingAuthorName(
+export function getCorrespondingAuthorName(
   rawAuthors: unknown,
   fallbackName?: string
 ): string {
   const authors = normalizeAuthors(rawAuthors);
-  const presenting = authors.find((a) => a.isPresenting);
-  return presenting?.name || authors[0]?.name || fallbackName || "";
+  const corresponding = authors.find((a) => a.isCorresponding);
+  return corresponding?.name || authors[0]?.name || fallbackName || "";
 }
 
 export function getWordCountTone(words: number): {

@@ -68,7 +68,7 @@ export async function PATCH(
         affiliations: parsed.data.affiliations,
         keywords: parsed.data.keywords,
         legacyAuthorsText: null,
-        presentingEmail: parsed.data.presentingEmail,
+        correspondingEmail: parsed.data.correspondingEmail,
         mode: parsed.data.mode,
         body: parsed.data.body,
         wordCount,
