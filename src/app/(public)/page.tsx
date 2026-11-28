@@ -5,6 +5,7 @@ import { ABOUT_COPY, CATEGORY_LABELS, FOCAL_THEMES, GOLDEN_JUBILEE_COPY } from "
 import { getSiteSettings } from "@/lib/settings";
 import { HeroSection } from "@/components/home/HeroSection";
 import { CountdownTimer } from "@/components/home/CountdownTimer";
+import { NoBreakUniversity } from "@/components/ui/NoBreakUniversity";
 
 export const dynamic = "force-dynamic";
 
@@ -199,7 +200,9 @@ export default async function HomePage() {
                 <div className="font-heading font-bold text-white text-sm">
                   {importantDates.venueName}
                 </div>
-                <div className="mt-0.5">{importantDates.venueAddress}</div>
+                <div className="mt-0.5">
+                  <NoBreakUniversity text={importantDates.venueAddress} />
+                </div>
               </div>
             </div>
 

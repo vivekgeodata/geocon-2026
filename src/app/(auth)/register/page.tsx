@@ -68,8 +68,18 @@ export default function RegisterPage() {
         return;
       }
 
-      showToast("OTP sent to your email. Please verify your account.", "success");
-      router.push(`/verify-otp?email=${encodeURIComponent(data.email || form.email)}`);
+      const isDevMail = data.smtpMode === "dev-log";
+      showToast(
+        isDevMail
+          ? "SMTP credentials are not set in .env — check your server terminal for the OTP."
+          : "OTP sent to your email. Please verify your account.",
+        isDevMail ? "info" : "success"
+      );
+      router.push(
+        `/verify-otp?email=${encodeURIComponent(data.email || form.email)}${
+          isDevMail ? "&devMail=1" : ""
+        }`
+      );
     } catch {
       setError("Network error during registration.");
       showToast("Network error during registration.", "error");

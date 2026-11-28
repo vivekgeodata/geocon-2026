@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     const otp = generateNumericOtp(6);
     const otpHash = await hashOtp(otp);
 
-    await prisma.otpToken.create({
+    const createdToken = await prisma.otpToken.create({
       data: {
         userId: user.id,
         otpHash,
@@ -104,12 +104,31 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    await sendOtpEmail(user.email, user.name, otp, "SIGNUP_VERIFY");
+    let delivery: { mode: "smtp" | "dev-log" };
+    try {
+      delivery = await sendOtpEmail(user.email, user.name, otp, "SIGNUP_VERIFY");
+    } catch (mailErr) {
+      await prisma.otpToken
+        .update({ where: { id: createdToken.id }, data: { used: true } })
+        .catch(() => undefined);
+      console.error("Registration OTP delivery failed:", mailErr);
+      return NextResponse.json(
+        {
+          error:
+            "Unable to send verification OTP email. Check SMTP credentials and try again.",
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json(
       {
-        message: "Account created. Please verify the 6-digit OTP sent to your email.",
+        message:
+          delivery.mode === "dev-log"
+            ? "Account created. Local SMTP credentials are not configured, so the OTP was logged to the server terminal."
+            : "Account created. Please verify the 6-digit OTP sent to your email.",
         email: user.email,
+        smtpMode: delivery.mode,
       },
       { status: 201 }
     );

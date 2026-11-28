@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Calendar, MapPin, BellRing, CheckSquare } from "lucide-react";
 import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { NoBreakUniversity } from "@/components/ui/NoBreakUniversity";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +107,7 @@ export default async function ImportantDatesPage() {
               {importantDates.venueName}
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              {importantDates.venueAddress}
+              <NoBreakUniversity text={importantDates.venueAddress} />
             </p>
             <p className="text-xs text-slate-500">
               Located on the scenic Cochin backwaters along Foreshore Road, Ernakulam, with easy

@@ -2,6 +2,10 @@ import nodemailer from "nodemailer";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 import { BRAND_ASSETS, getBrandLogoUrl } from "@/config/brand";
 
+export interface MailDeliveryResult {
+  mode: "smtp" | "dev-log";
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -11,22 +15,36 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function hasSmtpCredentials(): boolean {
-  return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+export function hasSmtpCredentials(): boolean {
+  return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
 }
 
-function getTransporter() {
-  const host = process.env.SMTP_HOST || "smtp.gmail.com";
-  const port = Number(process.env.SMTP_PORT || "465");
-  const secure = (process.env.SMTP_SECURE ?? "true").toLowerCase() !== "false";
-
-  return nodemailer.createTransport({
+export function resolveSmtpTransportConfig() {
+  const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+  const port = Number((process.env.SMTP_PORT || "465").trim()) || 465;
+  const rawSecure = process.env.SMTP_SECURE?.trim().toLowerCase();
+  const secure = rawSecure ? rawSecure !== "false" : port === 465;
+  return {
     host,
     port,
     secure,
+    user: process.env.SMTP_USER?.trim() || "",
+    pass: process.env.SMTP_PASS?.trim() || "",
+  };
+}
+
+function getTransporter() {
+  const cfg = resolveSmtpTransportConfig();
+  return nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: cfg.user,
+      pass: cfg.pass,
     },
   });
 }
@@ -103,8 +121,8 @@ async function sendMail(options: {
   bodyHtml: string;
   textFallback: string;
   customFooterNote?: string;
-}): Promise<void> {
-  const from = process.env.SMTP_FROM || SITE_CONFIG.smtpFromDefault;
+}): Promise<MailDeliveryResult> {
+  const from = (process.env.SMTP_FROM || SITE_CONFIG.smtpFromDefault).trim();
   const html = wrapEmailTemplate(options.title, options.bodyHtml, options.customFooterNote);
 
   if (!hasSmtpCredentials()) {
@@ -114,10 +132,13 @@ async function sendMail(options: {
     if (!isLocalHost) {
       throw new Error("SMTP credentials are not configured in production environment.");
     }
+    console.warn(
+      `[${SITE_CONFIG.shortName}] SMTP_USER / SMTP_PASS are empty in .env — no email was sent over SMTP. Printing OTP to local console instead.`
+    );
     console.info(
       `\n[${SITE_CONFIG.shortName} DEV EMAIL LOG]\nTo: ${options.to}\nSubject: ${options.subject}\n${options.textFallback}\n`
     );
-    return;
+    return { mode: "dev-log" };
   }
 
   const transporter = getTransporter();
@@ -129,6 +150,7 @@ async function sendMail(options: {
     text: options.textFallback,
     html,
   });
+  return { mode: "smtp" };
 }
 
 export async function sendOtpEmail(
@@ -136,7 +158,7 @@ export async function sendOtpEmail(
   name: string,
   otp: string,
   purpose: "SIGNUP_VERIFY" | "PASSWORD_RESET" | "VERIFY_EMAIL" | "RESET_PASSWORD"
-): Promise<void> {
+): Promise<MailDeliveryResult> {
   const isReset = purpose === "RESET_PASSWORD" || purpose === "PASSWORD_RESET";
   const subject = isReset
     ? `Reset your ${SITE_CONFIG.shortName} password`
@@ -174,7 +196,7 @@ export async function sendOtpEmail(
     </p>
   `;
 
-  await sendMail({
+  return sendMail({
     to,
     subject,
     title,

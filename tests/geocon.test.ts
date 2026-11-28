@@ -16,6 +16,10 @@ import {
   verifyPasswordResetToken,
   verifySessionToken,
 } from "../src/lib/jwt";
+import {
+  hasSmtpCredentials,
+  resolveSmtpTransportConfig,
+} from "../src/lib/email";
 import { maskEmail } from "../src/lib/rate-limit-client";
 import { abstractSchema, resetPasswordConfirmSchema } from "../src/lib/validators";
 
@@ -211,4 +215,34 @@ test("resetPasswordConfirmSchema and maskEmail work accurately", () => {
     }).success,
     true
   );
+});
+
+test("SMTP transport config handles empty values and port 587/465 inference", () => {
+  const prevUser = process.env.SMTP_USER;
+  const prevPass = process.env.SMTP_PASS;
+  const prevPort = process.env.SMTP_PORT;
+  const prevSecure = process.env.SMTP_SECURE;
+
+  try {
+    process.env.SMTP_USER = "   ";
+    process.env.SMTP_PASS = "";
+    assert.equal(hasSmtpCredentials(), false);
+
+    process.env.SMTP_USER = "geocon.cusat@gmail.com";
+    process.env.SMTP_PASS = "abcd1234efgh5678";
+    assert.equal(hasSmtpCredentials(), true);
+
+    process.env.SMTP_PORT = "587";
+    process.env.SMTP_SECURE = "";
+    assert.equal(resolveSmtpTransportConfig().secure, false);
+
+    process.env.SMTP_PORT = "465";
+    process.env.SMTP_SECURE = "";
+    assert.equal(resolveSmtpTransportConfig().secure, true);
+  } finally {
+    process.env.SMTP_USER = prevUser;
+    process.env.SMTP_PASS = prevPass;
+    process.env.SMTP_PORT = prevPort;
+    process.env.SMTP_SECURE = prevSecure;
+  }
 });

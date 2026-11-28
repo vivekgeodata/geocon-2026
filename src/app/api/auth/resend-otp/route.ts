@@ -112,8 +112,9 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    let delivery: { mode: "smtp" | "dev-log" } = { mode: "smtp" };
     try {
-      await sendOtpEmail(user.email, user.name, otp, purpose);
+      delivery = await sendOtpEmail(user.email, user.name, otp, purpose);
     } catch (mailErr) {
       await prisma.otpToken.update({ where: { id: created.id }, data: { used: true } });
       console.error("Resend OTP email delivery failed:", mailErr);
@@ -127,7 +128,12 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { message: "If an eligible account exists, a new OTP has been dispatched." },
+      {
+        message: "If an eligible account exists, a new OTP has been dispatched.",
+        ...(purpose === "SIGNUP_VERIFY" && delivery.mode === "dev-log"
+          ? { smtpMode: "dev-log" }
+          : {}),
+      },
       { status: 200, headers: NO_STORE }
     );
   } catch (error) {

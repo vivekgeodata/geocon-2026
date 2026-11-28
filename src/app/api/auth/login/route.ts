@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
           });
           const otp = generateNumericOtp(6);
           const otpHash = await hashOtp(otp);
-          await prisma.otpToken.create({
+          const createdToken = await prisma.otpToken.create({
             data: {
               userId: user.id,
               otpHash,
@@ -78,7 +78,14 @@ export async function POST(request: NextRequest) {
               expiresAt: new Date(Date.now() + 10 * 60 * 1000),
             },
           });
-          await sendOtpEmail(user.email, user.name, otp, "SIGNUP_VERIFY");
+          try {
+            await sendOtpEmail(user.email, user.name, otp, "SIGNUP_VERIFY");
+          } catch (mailErr) {
+            await prisma.otpToken
+              .update({ where: { id: createdToken.id }, data: { used: true } })
+              .catch(() => undefined);
+            console.error("Login unverified OTP email delivery failed:", mailErr);
+          }
         }
       }
 

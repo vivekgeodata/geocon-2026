@@ -15,6 +15,9 @@ function VerifyOtpInner() {
   const { showToast } = useToast();
 
   const [email, setEmail] = useState(searchParams.get("email") || "");
+  const [devMailWarning, setDevMailWarning] = useState(
+    searchParams.get("devMail") === "1"
+  );
   const [otp, setOtp] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
@@ -84,7 +87,16 @@ function VerifyOtpInner() {
       }
 
       setCooldown(60);
-      showToast("A fresh 6-digit OTP has been sent to your email.", "success");
+      if (data.smtpMode === "dev-log") {
+        setDevMailWarning(true);
+        showToast(
+          "SMTP credentials are empty in .env — OTP logged in server terminal instead of email.",
+          "info"
+        );
+      } else {
+        setDevMailWarning(false);
+        showToast("A fresh 6-digit OTP has been sent to your email.", "success");
+      }
     } catch {
       setError("Network error while resending OTP.");
     } finally {
@@ -108,6 +120,15 @@ function VerifyOtpInner() {
       </div>
 
       <form onSubmit={handleVerify} className="p-5 sm:p-8 space-y-5">
+        {devMailWarning && (
+          <div className="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs sm:text-sm text-amber-950">
+            <strong>Local SMTP Not Configured:</strong> <code>SMTP_USER</code> and{" "}
+            <code>SMTP_PASS</code> in <code>.env</code> are blank, so no email was
+            dispatched. Check your Next.js server terminal for the dev OTP or set a
+            Gmail App Password in <code>.env</code>.
+          </div>
+        )}
+
         {error && (
           <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-3 text-sm text-red-700">
             {error}
