@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  serverExternalPackages: ["bcryptjs", "nodemailer", "exceljs"],
+  serverExternalPackages: ["bcryptjs", "nodemailer", "exceljs", "pdfkit"],
 };
 
 export default nextConfig;

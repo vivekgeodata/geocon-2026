@@ -56,7 +56,12 @@ export async function POST(
     const [updatedUser, updatedPayment] = await prisma.$transaction([
       prisma.user.update({
         where: { id: user.id },
-        data: { registrationCode },
+        data: {
+          registrationCode,
+          // Rejection unlocks the registration so the participant can correct and resubmit;
+          // Approval ensures the registration remains locked. receivedEmailSentAt is preserved.
+          lockedAt: action === "REJECTED" ? null : user.lockedAt || new Date(),
+        },
         select: {
           id: true,
           name: true,

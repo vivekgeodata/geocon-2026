@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, Mail, RefreshCw } from "lucide-react";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SpamNotice } from "@/components/ui/SpamNotice";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -99,7 +99,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-md bg-white rounded-3xl shadow-card border border-ice-border overflow-hidden">
-      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-4">
+      <div className="bg-navy text-white px-5 sm:px-8 py-5 sm:py-6 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
           <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
             Account Recovery
@@ -113,7 +113,7 @@ export default function ForgotPasswordPage() {
               : "Enter the 6-digit OTP from your email along with your new password."}
           </p>
         </div>
-        <ShineLogo size={64} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
+        <BrandLogo variant="geocon" size="xs" surface="dark" className="self-start sm:self-center shrink-0" />
       </div>
 
       <div className="p-5 sm:p-8 space-y-5">

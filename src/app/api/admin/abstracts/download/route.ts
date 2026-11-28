@@ -1,10 +1,19 @@
+import { Readable } from "stream";
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { SITE_CONFIG, getRegistrationProgress } from "@/config/site";
+import {
+  formatAffiliationsLines,
+  formatAuthorsWithSuperscripts,
+  getPresentingAuthorName,
+} from "@/lib/abstract-format";
+import { renderAbstractVolumeStream } from "@/lib/pdf/abstractVolume";
 import { getAuthenticatedAdmin } from "@/lib/auth";
-import { generateAllAbstractsPdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
+import { getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
   const admin = await getAuthenticatedAdmin();
@@ -12,46 +21,101 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
   }
 
-  const format = (new URL(request.url).searchParams.get("format") || "pdf").toLowerCase();
+  const { searchParams } = new URL(request.url);
+  const format = (searchParams.get("format") || "pdf").toLowerCase();
+  const singleUserId = searchParams.get("userId")?.trim() || null;
+  const statusFilter = (searchParams.get("status") || "APPROVED").toUpperCase();
+  const modeFilter = (searchParams.get("mode") || "ALL").toUpperCase();
+  const sortBy = searchParams.get("sort") || "regId";
+  const partParam = Math.max(1, Number(searchParams.get("part") || "1") || 1);
+  const countOnly = searchParams.get("countOnly") === "1";
 
-  const abstracts = await prisma.abstract.findMany({
-    where: { user: { role: "USER" } },
-    orderBy: { submittedAt: "asc" },
-    include: {
-      user: {
-        select: {
-          name: true,
-          email: true,
-          institution: true,
-          category: true,
-          registrationCode: true,
-          payment: { select: { status: true } },
+  const where: Prisma.AbstractWhereInput = {
+    user: { role: "USER" },
+  };
+
+  if (singleUserId) {
+    where.userId = singleUserId;
+  } else {
+    if (statusFilter === "APPROVED") {
+      where.user = { role: "USER", payment: { is: { status: "APPROVED" } } };
+    }
+    if (modeFilter === "ORAL" || modeFilter === "POSTER") {
+      where.mode = modeFilter;
+    }
+  }
+
+  const [abstractsRaw, settings] = await Promise.all([
+    prisma.abstract.findMany({
+      where,
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true,
+            institution: true,
+            category: true,
+            registrationCode: true,
+            payment: { select: { status: true } },
+          },
         },
       },
-    },
+    }),
+    getSiteSettings(),
+  ]);
+
+  // Apply deterministic sort order requested by admin
+  const abstracts = [...abstractsRaw].sort((a, b) => {
+    if (sortBy === "title") {
+      return a.title.localeCompare(b.title);
+    }
+    if (sortBy === "presentingAuthor") {
+      const pa = getPresentingAuthorName(a.authors, a.user.name);
+      const pb = getPresentingAuthorName(b.authors, b.user.name);
+      return pa.localeCompare(pb);
+    }
+    const ra = a.user.registrationCode || a.submittedAt.toISOString();
+    const rb = b.user.registrationCode || b.submittedAt.toISOString();
+    return ra.localeCompare(rb);
   });
+
+  const partSize = SITE_CONFIG.abstractVolume.maxAbstractsPerPart;
+  const totalParts = Math.max(1, Math.ceil(abstracts.length / partSize));
+
+  if (countOnly) {
+    return NextResponse.json({
+      total: abstracts.length,
+      partSize,
+      parts: totalParts,
+    });
+  }
 
   if (format === "txt") {
     const blocks = abstracts.map((a, idx) => {
       const progress = getRegistrationProgress(true, a.user.payment?.status);
+      const affLines = formatAffiliationsLines(a.affiliations);
       return [
         `========================================================================`,
         `ABSTRACT #${idx + 1} | MODE: ${a.mode} | WORDS: ${a.wordCount} | STATUS: ${progress.label}`,
         `Title: ${a.title}`,
-        `Authors: ${a.authors}`,
+        `Authors: ${formatAuthorsWithSuperscripts(a.authors, a.legacyAuthorsText)}`,
+        affLines.length > 0 ? `Affiliations:\n${affLines.join("\n")}` : null,
         `Presenting Author Email: ${a.presentingEmail}`,
+        a.keywords.length > 0 ? `Keywords: ${a.keywords.join(", ")}` : null,
         `Registrant: ${a.user.name} (${a.user.institution}) <${a.user.email}>`,
         `Submitted: ${a.submittedAt.toISOString()}`,
         ``,
         a.body,
         ``,
-      ].join("\n");
+      ]
+        .filter(Boolean)
+        .join("\n");
     });
 
     const content =
       blocks.length > 0
         ? `${SITE_CONFIG.shortName} — SUBMITTED ABSTRACTS (${abstracts.length})\n\n` + blocks.join("\n")
-        : "No abstracts have been submitted yet.";
+        : "No abstracts match the selected filters.";
 
     return new NextResponse(content, {
       status: 200,
@@ -62,29 +126,54 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const pdfBytes = await generateAllAbstractsPdf(
-    abstracts.map((a) => ({
-      registrationCode: a.user.registrationCode,
-      userName: a.user.name,
-      userEmail: a.user.email,
-      institution: a.user.institution,
-      category: a.user.category,
-      paymentStatus: getRegistrationProgress(true, a.user.payment?.status).label,
-      title: a.title,
-      authors: a.authors,
-      presentingEmail: a.presentingEmail,
-      mode: a.mode,
-      wordCount: a.wordCount,
-      body: a.body,
-      submittedAt: a.submittedAt,
-    }))
-  );
+  if (abstracts.length === 0) {
+    return NextResponse.json(
+      { error: "No abstracts match the selected export criteria." },
+      { status: 404 }
+    );
+  }
 
-  return new NextResponse(Buffer.from(pdfBytes), {
+  // Split automatically into balanced parts when volume exceeds maxAbstractsPerPart (75)
+  const sliceStart = singleUserId ? 0 : (partParam - 1) * partSize;
+  const sliceItems = singleUserId
+    ? abstracts
+    : abstracts.slice(sliceStart, sliceStart + partSize);
+
+  const mapped = sliceItems.map((a) => ({
+    id: a.id,
+    registrationCode: a.user.registrationCode,
+    title: a.title,
+    authors: a.authors,
+    affiliations: a.affiliations,
+    keywords: a.keywords,
+    legacyAuthorsText: a.legacyAuthorsText,
+    presentingEmail: a.presentingEmail,
+    mode: a.mode,
+    body: a.body,
+    wordCount: a.wordCount,
+  }));
+
+  const startingPageNumber = singleUserId ? 1 : sliceStart + 1;
+  const nodeStream = await renderAbstractVolumeStream(mapped, {
+    conferenceDates: settings.importantDates.conferenceDates,
+    startingPageNumber,
+  });
+  const webStream = Readable.toWeb(nodeStream as Readable) as ReadableStream<Uint8Array>;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const regId = abstracts[0]?.user.registrationCode || "Registration";
+  const filename = singleUserId
+    ? `${SITE_CONFIG.shortName}_${regId}_Abstract.pdf`
+    : totalParts > 1
+    ? `${SITE_CONFIG.shortName}_Abstract_Volume_${today}_Part-${partParam}-of-${totalParts}.pdf`
+    : `${SITE_CONFIG.shortName}_Abstract_Volume_${today}.pdf`;
+
+  return new NextResponse(webStream, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="GEOCON-2026-Book-of-Abstracts.pdf"`,
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
     },
   });
 }

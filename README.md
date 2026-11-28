@@ -87,8 +87,8 @@ The website displays consistent spam-folder notices on the Registration, OTP, Pa
 
 1. **Signup & OTP:** Register at `/register` → verify OTP at `/verify-otp` → lands on `/dashboard` at **20% (`Not Submitted` / `Account Verified`)**.
 2. **Submit abstract only (no email):** Submit an abstract on `/dashboard` → progress moves to **40% (`Payment Pending`)**; **no** `"Submission Received"` email is sent yet.
-3. **Submit payment (one email arrives):** Enter a valid 8–30 alphanumeric Transaction ID and non-future Payment Date (Amount is pre-filled read-only) → progress animates to **80% (`Under Review`)** and **one** `"GEOCON-2026: Submission Received – Registration ID ..."` email arrives.
-4. **Edit abstract (no duplicate email):** Update the abstract text → `receivedEmailSentAt` prevents a second email from being sent.
+3. **Submit payment (locks registration & sends one email):** Confirm final submission dialog → progress moves to **80% (`Under Review`)**, registration is locked (`lockedAt`), and **one** `"GEOCON-2026: Submission Received – Registration ID ..."` email arrives.
+4. **Edit attempt after lock is blocked:** Attempting to call `POST/PUT /api/user/abstract`, `POST /api/user/payment`, or `PUT /api/user/profile` once locked returns `403`.
 5. **Duplicate Transaction ID (blocked):** Submit the same Transaction ID (or different casing) from a second account → blocked with `"This transaction ID has already been used. Please check and re-enter."`.
-6. **Deadline passed:** Attempting to submit/edit an abstract after the deadline returns `403` from the server.
-7. **Admin approves:** Sign in at `/admin/login`, inspect the registration, click **Copy Transaction ID**, check Fee Due vs Amount Paid, and click **Approve Registration** → decision email is sent, and the participant dashboard animates to **100%**, triggers the confetti burst, shows **`APPROVED`**, and enables Confirmation PDF download.
+6. **Deadline passed:** Attempting to submit a first-time abstract after the deadline returns `403` from the server.
+7. **Admin approves & exports PDF:** Sign in at `/admin/login`, inspect the registration, download single or filtered **Abstract Volume PDF** (`pdfkit` + bundled `Domitian` Palatino-series OTFs and `DejaVuSerif` fallback, US Letter `612×792 pt` matching the sample spec in `content-source/PDF_SPEC.md`), or click **Approve Registration** → decision email is sent, and the participant dashboard reaches **100% Approved**.

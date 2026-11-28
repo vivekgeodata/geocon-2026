@@ -77,10 +77,26 @@ export const SITE_CONFIG = {
   } satisfies ImportantDatesConfig,
   abstractSubmissionNote:
     "Abstracts must be submitted strictly through the official GEOCON-2026 website portal. Submissions via email or any other format are not accepted.",
+  finalConfirmWarning:
+    "Once both your abstract and payment details are submitted, you will not be able to change them. Please review before confirming.",
+  submissionLockedMessage:
+    "Your abstract and payment details have been submitted successfully. Our team will reach you shortly. Please keep checking your dashboard and your email, including the Spam/Junk folder.",
   abstractWordGuidelines: {
     target: 300,
     warnAbove: 350,
     hardLimit: 500,
+  },
+  abstractVolume: {
+    headerTitle: "Golden Jubilee Conference on Geosciences (GEOCON-2026)",
+    datesText: "17–19 December 2026",
+    footerVenue: "Abstracts Volume, School of Marine Sciences, CUSAT",
+    isbn: "",
+    accentColor: "#2E75B6",
+    pageBoxColor: "#2F5597",
+    linkColor: "#0000FF",
+    coverPage: false,
+    indexPage: false,
+    maxAbstractsPerPart: 75,
   },
   patrons: [
     {
@@ -199,11 +215,10 @@ export function getRegistrationProgress(
     statusMessage =
       "Your payment verification was rejected. Please review the committee remark and resubmit your transaction details.";
   } else if (stage === "UNDER_REVIEW") {
-    statusMessage =
-      "Your submission is under review. We'll email you once a decision is made.";
+    statusMessage = SITE_CONFIG.submissionLockedMessage;
   } else if (stage === "PAYMENT_SUBMITTED") {
     statusMessage =
-      "Payment details received. Please submit your abstract to move your registration into review.";
+      "Payment details submitted. Submit your abstract below to complete your registration.";
   } else if (stage === "PAYMENT_PENDING") {
     statusMessage =
       "Abstract submitted! Complete your fee payment and enter your transaction details below.";

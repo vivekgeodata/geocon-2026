@@ -1,6 +1,11 @@
 import ExcelJS from "exceljs";
 import { NextRequest, NextResponse } from "next/server";
 import { CATEGORY_LABELS, getRegistrationProgress, type ParticipantCategory } from "@/config/site";
+import {
+  formatAffiliationsLines,
+  formatAuthorsWithSuperscripts,
+  getPresentingAuthorName,
+} from "@/lib/abstract-format";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getFeeForCategory, getSiteSettings } from "@/lib/settings";
@@ -52,9 +57,19 @@ export async function GET(request: NextRequest) {
       verified: u.isVerified ? "Yes" : "No",
       overallStatus: statusLabel,
       abstractTitle: u.abstract?.title || "-",
-      abstractAuthors: u.abstract?.authors || "-",
+      authorsWithAffiliations: u.abstract
+        ? formatAuthorsWithSuperscripts(u.abstract.authors, u.abstract.legacyAuthorsText)
+        : "-",
+      affiliations: u.abstract
+        ? formatAffiliationsLines(u.abstract.affiliations).join(" | ") || "-"
+        : "-",
+      presentingAuthor: u.abstract
+        ? getPresentingAuthorName(u.abstract.authors, u.name)
+        : "-",
       presentingEmail: u.abstract?.presentingEmail || "-",
       presentationMode: u.abstract?.mode || "-",
+      keywords: u.abstract?.keywords?.length ? u.abstract.keywords.join(", ") : "-",
+      abstractBody: u.abstract?.body || "-",
       wordCount: u.abstract?.wordCount ?? "-",
       feeDueInr: feeDue,
       paymentAmountInr: u.payment?.amount ?? "-",
@@ -80,9 +95,13 @@ export async function GET(request: NextRequest) {
       { header: "Email Verified", key: "verified", width: 14 },
       { header: "Status", key: "overallStatus", width: 18 },
       { header: "Abstract Title", key: "abstractTitle", width: 38 },
-      { header: "Authors", key: "abstractAuthors", width: 32 },
+      { header: "Authors", key: "authorsWithAffiliations", width: 34 },
+      { header: "Affiliations", key: "affiliations", width: 42 },
+      { header: "Presenting Author", key: "presentingAuthor", width: 24 },
       { header: "Presenting Email", key: "presentingEmail", width: 26 },
       { header: "Mode", key: "presentationMode", width: 12 },
+      { header: "Keywords", key: "keywords", width: 28 },
+      { header: "Abstract", key: "abstractBody", width: 55 },
       { header: "Word Count", key: "wordCount", width: 12 },
       { header: "Fee Due (INR)", key: "feeDueInr", width: 14 },
       { header: "Amount Paid (INR)", key: "paymentAmountInr", width: 16 },
@@ -127,8 +146,12 @@ export async function GET(request: NextRequest) {
     "Status",
     "Abstract Title",
     "Authors",
+    "Affiliations",
+    "Presenting Author",
     "Presenting Email",
     "Mode",
+    "Keywords",
+    "Abstract",
     "Word Count",
     "Fee Due (INR)",
     "Amount Paid (INR)",
@@ -152,9 +175,13 @@ export async function GET(request: NextRequest) {
         r.verified,
         r.overallStatus,
         r.abstractTitle,
-        r.abstractAuthors,
+        r.authorsWithAffiliations,
+        r.affiliations,
+        r.presentingAuthor,
         r.presentingEmail,
         r.presentationMode,
+        r.keywords,
+        r.abstractBody,
         r.wordCount,
         r.feeDueInr,
         r.paymentAmountInr,

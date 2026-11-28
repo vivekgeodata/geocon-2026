@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export default function AdminLoginPage() {
@@ -48,7 +48,7 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-[100dvh] bg-navy flex items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-        <div className="bg-navy-dark text-white px-5 sm:px-8 py-6 sm:py-7 border-b border-white/10 flex items-center justify-between gap-4">
+        <div className="bg-navy-dark text-white px-5 sm:px-8 py-6 sm:py-7 border-b border-white/10 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
               <ShieldCheck className="w-4 h-4" />
@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
               Organising Secretariat Portal &middot; Seeded administrator credentials required.
             </p>
           </div>
-          <ShineLogo size={64} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
+          <BrandLogo variant="geocon" size="xs" surface="dark" className="self-start sm:self-center shrink-0" />
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-5">

@@ -17,22 +17,30 @@ async function handleSaveAbstract(request: NextRequest) {
   }
 
   try {
-    const [settings, existingPayment, existingAbstract] = await Promise.all([
+    const [settings, userRecord, existingPayment, existingAbstract] = await Promise.all([
       getSiteSettings(),
+      prisma.user.findUnique({ where: { id: sessionUser.id }, select: { lockedAt: true } }),
       prisma.payment.findUnique({ where: { userId: sessionUser.id } }),
       prisma.abstract.findUnique({ where: { userId: sessionUser.id } }),
     ]);
 
-    if (isDeadlinePassed(settings.deadline)) {
+    if (!existingAbstract && isDeadlinePassed(settings.deadline)) {
       return NextResponse.json(
         { error: "The abstract submission deadline has passed. Submissions are closed." },
         { status: 403 }
       );
     }
 
-    if (existingPayment?.status === "APPROVED") {
+    if (
+      userRecord?.lockedAt ||
+      existingPayment?.status === "APPROVED" ||
+      (existingAbstract && existingPayment && existingPayment.status !== "REJECTED")
+    ) {
       return NextResponse.json(
-        { error: "Abstract cannot be modified after your registration has been approved." },
+        {
+          error:
+            "Your registration is locked because both your abstract and payment details have already been submitted.",
+        },
         { status: 403 }
       );
     }
@@ -54,6 +62,9 @@ async function handleSaveAbstract(request: NextRequest) {
       update: {
         title: parsed.data.title,
         authors: parsed.data.authors,
+        affiliations: parsed.data.affiliations,
+        keywords: parsed.data.keywords,
+        legacyAuthorsText: null,
         presentingEmail: parsed.data.presentingEmail,
         mode: parsed.data.mode,
         body: parsed.data.body,
@@ -63,6 +74,9 @@ async function handleSaveAbstract(request: NextRequest) {
         userId: sessionUser.id,
         title: parsed.data.title,
         authors: parsed.data.authors,
+        affiliations: parsed.data.affiliations,
+        keywords: parsed.data.keywords,
+        legacyAuthorsText: null,
         presentingEmail: parsed.data.presentingEmail,
         mode: parsed.data.mode,
         body: parsed.data.body,
@@ -70,15 +84,19 @@ async function handleSaveAbstract(request: NextRequest) {
       },
     });
 
-    // Sends ONE "Submission Received" email only if payment details also exist
-    // and receivedEmailSentAt is still empty.
     await trySendSubmissionReceivedEmail(sessionUser.id);
+    const refreshedUser = await prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { lockedAt: true, registrationCode: true },
+    });
 
     return NextResponse.json({
       message: isUpdate
         ? "Abstract updated successfully."
         : "Abstract submitted successfully.",
       abstract,
+      lockedAt: refreshedUser?.lockedAt ?? null,
+      registrationCode: refreshedUser?.registrationCode ?? null,
     });
   } catch (error) {
     console.error("Save abstract error:", error);

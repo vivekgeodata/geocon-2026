@@ -19,10 +19,12 @@ interface UserProfile {
 export function ProfileCard({
   user,
   paymentLockedCategory,
+  registrationLocked = false,
   onUpdated,
 }: {
   user: UserProfile;
   paymentLockedCategory: boolean;
+  registrationLocked?: boolean;
   onUpdated: () => Promise<void>;
 }) {
   const { showToast } = useToast();
@@ -75,7 +77,7 @@ export function ProfileCard({
           </div>
         </div>
 
-        {!editing && (
+        {!editing && !registrationLocked && (
           <button
             type="button"
             onClick={() => {

@@ -9,17 +9,20 @@ import { PageHeader } from "@/components/layout/PageHeader";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Call for Abstracts",
-  description: `${SITE_CONFIG.shortName} Call for Abstracts format, ${SITE_CONFIG.defaultDeadlineLabel} submission deadline, and online-only submission instructions.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: "Call for Abstracts",
+    description: `${SITE_CONFIG.shortName} Call for Abstracts format, ${settings.importantDates.abstractDeadlineLabel} submission deadline, and online-only submission instructions.`,
+  };
+}
 
 export default async function CallForAbstractsPage() {
   const settings = await getSiteSettings();
-  const deadlineParts = settings.importantDates.abstractDeadlineLabel.split(" ");
-  const dayToken = deadlineParts[0] || "5";
-  const monthToken = deadlineParts[1] || "DECEMBER";
-  const yearToken = deadlineParts[2] || "2026";
+  const deadlineParts = settings.importantDates.abstractDeadlineLabel.trim().split(/\s+/);
+  const dayToken = deadlineParts[0] || settings.importantDates.abstractDeadlineLabel;
+  const monthToken = deadlineParts.length >= 2 ? deadlineParts[1] : "";
+  const yearToken = deadlineParts.length >= 3 ? deadlineParts.slice(2).join(" ") : "";
 
   return (
     <div>
@@ -86,8 +89,9 @@ export default async function CallForAbstractsPage() {
                 Submit via Website Portal Only
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Register an account, verify your email OTP, and submit or edit your abstract
-                strictly through your dashboard before the deadline. Other formats are not
+                Register an account, verify your email OTP, and submit your abstract and payment
+                details strictly through your dashboard before the deadline. Once both are
+                submitted, your registration is final and locked for review. Other formats are not
                 accepted.
               </p>
               <Link

@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Download, Loader2, LogOut } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StatusStepper } from "@/components/dashboard/StatusStepper";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
-import { AbstractForm } from "@/components/dashboard/AbstractForm";
+import { AbstractForm, type AbstractRecord } from "@/components/dashboard/AbstractForm";
 import { PaymentSection } from "@/components/dashboard/PaymentSection";
+import { SITE_CONFIG } from "@/config/site";
 
 interface DashboardPayload {
   user: {
@@ -23,18 +24,9 @@ interface DashboardPayload {
     role: string;
     isVerified: boolean;
     registrationCode: string | null;
+    lockedAt: string | null;
   };
-  abstract: {
-    id: string;
-    title: string;
-    authors: string;
-    presentingEmail: string;
-    mode: string;
-    body: string;
-    wordCount: number;
-    submittedAt: string;
-    updatedAt: string;
-  } | null;
+  abstract: AbstractRecord | null;
   payment: {
     id: string;
     amount: number;
@@ -48,6 +40,7 @@ interface DashboardPayload {
     qrImageUrl: string;
     importantDates: {
       abstractDeadlineLabel: string;
+      venueAddress?: string;
       paymentInstructions: string;
     };
   };
@@ -104,6 +97,10 @@ export default function DashboardPage() {
   }
 
   const isApproved = data.payment?.status === "APPROVED";
+  const isRejected = data.payment?.status === "REJECTED";
+  const registrationLocked =
+    Boolean(data.user.lockedAt) ||
+    (Boolean(data.abstract) && Boolean(data.payment) && !isRejected);
   const paymentLockedCategory =
     Boolean(data.payment) && data.payment?.status !== "REJECTED";
 
@@ -113,8 +110,8 @@ export default function DashboardPage() {
 
       <section className="bg-navy text-white py-7 sm:py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-            <ShineLogo size={64} src="/images/brand/logo-160.png" subtleGlow className="shrink-0" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-5 min-w-0">
+            <BrandLogo variant="geocon" size="sm" surface="dark" className="self-start sm:self-center shrink-0" />
             <div className="min-w-0">
               <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold">
                 Participant Dashboard
@@ -170,6 +167,23 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {/* Submission Locked Waiting Card (when submitted & under review) */}
+        {registrationLocked && !isApproved && (
+          <div className="bg-emerald-50 border-2 border-emerald-400 rounded-3xl p-4 sm:p-6 shadow-soft flex items-start gap-4">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <span className="inline-block rounded-full bg-navy text-gold px-3 py-0.5 text-[11px] font-heading font-bold uppercase tracking-wider">
+                Registration Submitted &amp; Locked
+              </span>
+              <p className="text-sm sm:text-base font-semibold text-navy leading-relaxed">
+                {SITE_CONFIG.submissionLockedMessage}
+              </p>
+            </div>
+          </div>
+        )}
+
         <StatusStepper
           hasAbstract={Boolean(data.abstract)}
           paymentStatus={data.payment?.status}
@@ -179,14 +193,19 @@ export default function DashboardPage() {
         <ProfileCard
           user={data.user}
           paymentLockedCategory={paymentLockedCategory}
+          registrationLocked={registrationLocked}
           onUpdated={loadDashboard}
         />
 
         <AbstractForm
           initialAbstract={data.abstract}
           defaultEmail={data.user.email}
+          defaultName={data.user.name}
+          defaultInstitution={data.user.institution}
           deadlinePassed={data.deadlinePassed}
           isApproved={isApproved}
+          registrationLocked={registrationLocked}
+          hasActivePayment={Boolean(data.payment) && !isRejected}
           onSaved={loadDashboard}
         />
 
@@ -197,12 +216,13 @@ export default function DashboardPage() {
           qrImageUrl={data.settings.qrImageUrl}
           paymentInstructions={data.settings.importantDates.paymentInstructions}
           hasAbstract={Boolean(data.abstract)}
+          registrationLocked={registrationLocked}
           payment={data.payment}
           onSubmitted={loadDashboard}
         />
       </main>
 
-      <Footer />
+      <Footer venueAddress={data.settings.importantDates.venueAddress} />
     </div>
   );
 }

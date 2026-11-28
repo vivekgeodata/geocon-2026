@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { ABOUT_COPY } from "@/data/conference";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -70,13 +71,16 @@ export default function AboutPage() {
 
         {/* Department of Marine Geology and Geophysics + 1976 / 1992 / 2026 Timeline */}
         <section className="space-y-8">
-          <div className="space-y-2">
-            <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
-              Host Department
-            </p>
-            <h2 className="text-3xl font-heading font-extrabold text-navy">
-              {ABOUT_COPY.department.title}
-            </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-2">
+              <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
+                Host Department &middot; Golden Jubilee (1976–2026)
+              </p>
+              <h2 className="text-3xl font-heading font-extrabold text-navy">
+                {ABOUT_COPY.department.title}
+              </h2>
+            </div>
+            <BrandLogo variant="dept" size="md" surface="light" displayWidth={76} displayHeight={76} className="self-start sm:self-center shadow-soft" />
           </div>
 
           <div className="rounded-3xl overflow-hidden shadow-card border border-ice-border">

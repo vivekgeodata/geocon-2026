@@ -18,6 +18,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { CATEGORY_LABELS } from "@/data/conference";
+import {
+  formatAffiliationsLines,
+  formatAuthorsWithSuperscripts,
+} from "@/lib/abstract-format";
 import { Modal } from "@/components/ui/Modal";
 import { StatusBadge, deriveRegistrationStage } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -47,7 +51,10 @@ interface RegistrationRow {
   abstract: {
     id: string;
     title: string;
-    authors: string;
+    authors: unknown;
+    affiliations: unknown;
+    keywords: string[];
+    legacyAuthorsText?: string | null;
     presentingEmail: string;
     mode: string;
     body: string;
@@ -85,6 +92,32 @@ export function RegistrationsClient() {
   const [remark, setRemark] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [copiedTx, setCopiedTx] = useState(false);
+
+  // Abstract Volume PDF Export controls
+  const [volStatus, setVolStatus] = useState<"APPROVED" | "ALL">("APPROVED");
+  const [volMode, setVolMode] = useState<"ALL" | "ORAL" | "POSTER">("ALL");
+  const [volSort, setVolSort] = useState<"regId" | "title" | "presentingAuthor">("regId");
+  const [volMeta, setVolMeta] = useState<{ total: number; parts: number; partSize: number } | null>(null);
+
+  const fetchVolumeMeta = useCallback(async () => {
+    try {
+      const qs = new URLSearchParams({
+        countOnly: "1",
+        status: volStatus,
+        mode: volMode,
+      });
+      const res = await fetch(`/api/admin/abstracts/download?${qs.toString()}`, {
+        cache: "no-store",
+      });
+      if (res.ok) setVolMeta(await res.json());
+    } catch {
+      // ignore count fetch error
+    }
+  }, [volStatus, volMode]);
+
+  useEffect(() => {
+    fetchVolumeMeta();
+  }, [fetchVolumeMeta]);
 
   const fetchStats = useCallback(async () => {
     const res = await fetch("/api/admin/stats", { cache: "no-store" });
@@ -257,32 +290,131 @@ export function RegistrationsClient() {
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 shrink-0">
           <a
             href="/api/admin/export?format=csv"
-            className="btn-touch rounded-full bg-ice border border-ice-border px-3.5 sm:px-4 py-2 text-xs text-navy hover:bg-ice-border/50"
+            className="btn-touch h-11 whitespace-nowrap rounded-full bg-ice border border-ice-border px-3.5 sm:px-4 text-xs text-navy hover:bg-ice-border/50"
           >
             <Download className="w-3.5 h-3.5 text-teal shrink-0" />
             Export CSV
           </a>
           <a
             href="/api/admin/export?format=xlsx"
-            className="btn-touch rounded-full bg-navy text-white px-3.5 sm:px-4 py-2 text-xs hover:bg-navy-light"
+            className="btn-touch h-11 whitespace-nowrap rounded-full bg-navy text-white px-3.5 sm:px-4 text-xs hover:bg-navy-light"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>Export <span className="hidden sm:inline">Excel (</span>.xlsx<span className="hidden sm:inline">)</span></span>
           </a>
           <a
-            href="/api/admin/abstracts/download?format=pdf"
-            className="btn-touch rounded-full bg-gold text-navy px-3.5 sm:px-4 py-2 text-xs hover:bg-gold-light"
-          >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span className="sm:hidden">Abstracts PDF</span>
-            <span className="hidden sm:inline">Download All Abstracts (PDF)</span>
-          </a>
-          <a
-            href="/api/admin/abstracts/download?format=txt"
-            className="btn-touch rounded-full border border-navy/20 px-3.5 sm:px-4 py-2 text-xs text-navy hover:bg-ice"
+            href="/api/admin/abstracts/download?format=txt&status=ALL"
+            className="btn-touch col-span-2 sm:col-span-1 h-11 whitespace-nowrap rounded-full border border-navy/20 px-3.5 sm:px-4 text-xs text-navy hover:bg-ice"
           >
             Abstracts (.txt)
           </a>
+        </div>
+      </div>
+
+      {/* Typeset Abstract Volume PDF Export Panel */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-ice-border shadow-soft space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="font-heading font-extrabold text-navy text-sm sm:text-base flex items-center gap-2">
+              <FileText className="w-4 h-4 text-teal shrink-0" />
+              Typeset Abstract Volume Export (PDF)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              US Letter book-serif layout matching the official sample (Domitian Palatino-series font, GEOCON header, rules &amp; continuous page numbers).
+            </p>
+          </div>
+          {volMeta !== null && (
+            <span className="self-start sm:self-auto rounded-full bg-ice text-navy border border-ice-border px-3 py-1 text-xs font-heading font-bold">
+              {volMeta.total} {volMeta.total === 1 ? "abstract" : "abstracts"} selected
+              {volMeta.parts > 1 ? ` · Split into ${volMeta.parts} parts (${volMeta.partSize}/part)` : ""}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label className="block text-[11px] font-heading font-bold uppercase text-navy mb-1">
+              Registration Status
+            </label>
+            <select
+              value={volStatus}
+              onChange={(e) => setVolStatus(e.target.value as "APPROVED" | "ALL")}
+              className="input-touch bg-white text-xs sm:text-sm"
+            >
+              <option value="APPROVED">Approved Only (Default)</option>
+              <option value="ALL">All Submitted Abstracts</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-heading font-bold uppercase text-navy mb-1">
+              Presentation Mode
+            </label>
+            <select
+              value={volMode}
+              onChange={(e) => setVolMode(e.target.value as "ALL" | "ORAL" | "POSTER")}
+              className="input-touch bg-white text-xs sm:text-sm"
+            >
+              <option value="ALL">Oral &amp; Poster (Both)</option>
+              <option value="ORAL">Oral Only</option>
+              <option value="POSTER">Poster Only</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-heading font-bold uppercase text-navy mb-1">
+              Sort Order
+            </label>
+            <select
+              value={volSort}
+              onChange={(e) =>
+                setVolSort(e.target.value as "regId" | "title" | "presentingAuthor")
+              }
+              className="input-touch bg-white text-xs sm:text-sm"
+            >
+              <option value="regId">Registration ID (Default)</option>
+              <option value="title">Alphabetical by Title</option>
+              <option value="presentingAuthor">By Presenting Author</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            {volMeta && volMeta.parts > 1 ? (
+              Array.from({ length: volMeta.parts }).map((_, idx) => {
+                const part = idx + 1;
+                const qs = new URLSearchParams({
+                  format: "pdf",
+                  status: volStatus,
+                  mode: volMode,
+                  sort: volSort,
+                  part: String(part),
+                });
+                return (
+                  <a
+                    key={part}
+                    href={`/api/admin/abstracts/download?${qs.toString()}`}
+                    className="btn-touch h-11 whitespace-nowrap flex-1 rounded-full bg-gold text-navy px-4 text-xs hover:bg-gold-light"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    Part {part}/{volMeta.parts}
+                  </a>
+                );
+              })
+            ) : (
+              <a
+                href={`/api/admin/abstracts/download?${new URLSearchParams({
+                  format: "pdf",
+                  status: volStatus,
+                  mode: volMode,
+                  sort: volSort,
+                }).toString()}`}
+                aria-disabled={volMeta?.total === 0}
+                className={`btn-touch col-span-2 h-11 whitespace-nowrap w-full rounded-full bg-gold text-navy px-4 text-xs hover:bg-gold-light ${
+                  volMeta?.total === 0 ? "pointer-events-none opacity-50" : ""
+                }`}
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                Download Volume PDF
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
@@ -600,15 +732,23 @@ export function RegistrationsClient() {
             </div>
 
             {/* Abstract Block */}
-            <div className="bg-white rounded-2xl border border-ice-border p-5 space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="bg-white rounded-2xl border border-ice-border p-5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-heading font-extrabold text-navy text-sm uppercase tracking-wider">
                   Submitted Abstract
                 </h4>
                 {selected.abstract && (
-                  <span className="text-xs font-bold text-teal">
-                    {selected.abstract.mode} &middot; {selected.abstract.wordCount} words
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-bold text-teal">
+                      {selected.abstract.mode} &middot; {selected.abstract.wordCount} words
+                    </span>
+                    <a
+                      href={`/api/admin/abstracts/download?format=pdf&userId=${encodeURIComponent(selected.id)}`}
+                      className="btn-touch h-9 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-3.5 text-xs font-heading font-bold hover:bg-gold-light transition"
+                    >
+                      <Download className="w-3.5 h-3.5 shrink-0" /> Download PDF
+                    </a>
+                  </div>
                 )}
               </div>
               {selected.abstract ? (
@@ -616,12 +756,31 @@ export function RegistrationsClient() {
                   <div className="font-heading font-bold text-navy text-base">
                     {selected.abstract.title}
                   </div>
-                  <div className="text-xs text-slate-600">
-                    <strong>Authors:</strong> {selected.abstract.authors}
+                  <div className="text-xs text-slate-700">
+                    <strong>Authors:</strong>{" "}
+                    {formatAuthorsWithSuperscripts(
+                      selected.abstract.authors,
+                      selected.abstract.legacyAuthorsText
+                    )}
                   </div>
-                  <div className="text-xs text-slate-600">
+                  {formatAffiliationsLines(selected.abstract.affiliations).length > 0 && (
+                    <div className="text-xs text-slate-600 space-y-0.5">
+                      <strong>Affiliations:</strong>
+                      {formatAffiliationsLines(selected.abstract.affiliations).map((line) => (
+                        <div key={line} className="pl-2">
+                          {line}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="text-xs text-slate-600 wrap-anywhere">
                     <strong>Presenting Email:</strong> {selected.abstract.presentingEmail}
                   </div>
+                  {selected.abstract.keywords?.length > 0 && (
+                    <div className="text-xs text-slate-600">
+                      <strong>Keywords:</strong> {selected.abstract.keywords.join(", ")}
+                    </div>
+                  )}
                   <div className="mt-2 bg-ice-soft rounded-xl p-4 text-xs sm:text-sm text-slate-700 whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto">
                     {selected.abstract.body}
                   </div>

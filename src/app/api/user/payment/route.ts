@@ -21,13 +21,25 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const existingPayment = await prisma.payment.findUnique({
-      where: { userId: sessionUser.id },
-    });
+    const [userRecord, existingPayment, existingAbstract] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { lockedAt: true, registrationCode: true },
+      }),
+      prisma.payment.findUnique({ where: { userId: sessionUser.id } }),
+      prisma.abstract.findUnique({ where: { userId: sessionUser.id }, select: { id: true } }),
+    ]);
 
-    if (existingPayment?.status === "APPROVED") {
+    if (
+      userRecord?.lockedAt ||
+      existingPayment?.status === "APPROVED" ||
+      (existingAbstract && existingPayment && existingPayment.status !== "REJECTED")
+    ) {
       return NextResponse.json(
-        { error: "Your registration payment is already approved." },
+        {
+          error:
+            "Your registration is locked because both your abstract and payment details have already been submitted.",
+        },
         { status: 403 }
       );
     }
@@ -80,17 +92,18 @@ export async function POST(request: NextRequest) {
 
     await trySendSubmissionReceivedEmail(sessionUser.id);
 
-    const hasAbstractRecord = await prisma.abstract.findUnique({
-      where: { userId: sessionUser.id },
-      select: { id: true },
+    const refreshedUser = await prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { registrationCode: true, lockedAt: true, abstract: { select: { id: true } } },
     });
 
     return NextResponse.json(
       {
         message: "Payment details submitted successfully.",
         payment,
-        registrationCode: sessionUser.registrationCode,
-        hasAbstract: Boolean(hasAbstractRecord),
+        registrationCode: refreshedUser?.registrationCode ?? sessionUser.registrationCode,
+        hasAbstract: Boolean(refreshedUser?.abstract),
+        lockedAt: refreshedUser?.lockedAt ?? null,
         submittedAt: payment.updatedAt.toISOString(),
       },
       { status: 201 }

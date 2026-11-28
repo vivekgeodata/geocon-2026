@@ -24,10 +24,26 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const existingPayment = await prisma.payment.findUnique({
-      where: { userId: sessionUser.id },
-      select: { status: true },
-    });
+    const [userRecord, existingPayment] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { lockedAt: true },
+      }),
+      prisma.payment.findUnique({
+        where: { userId: sessionUser.id },
+        select: { status: true },
+      }),
+    ]);
+
+    if (userRecord?.lockedAt) {
+      return NextResponse.json(
+        {
+          error:
+            "Your registration is locked after submitting both your abstract and payment details.",
+        },
+        { status: 403 }
+      );
+    }
 
     if (
       existingPayment &&

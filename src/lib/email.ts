@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
+import { BRAND_ASSETS, getBrandLogoUrl } from "@/config/brand";
 
 function escapeHtml(text: string): string {
   return text
@@ -31,7 +32,7 @@ function getTransporter() {
 }
 
 function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: string): string {
-  const logoUrl = `${SITE_CONFIG.siteUrl}/images/brand/logo-160.png`;
+  const logoUrl = getBrandLogoUrl("geocon");
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -48,19 +49,21 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
               <td style="background-color:#0B2A4A;padding:22px 28px;text-align:left;border-bottom:4px solid #C8962E;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
+                    <td style="padding-bottom:12px;">
+                      <img src="${escapeHtml(logoUrl)}" width="${BRAND_ASSETS.geocon.sizes.sm.displayWidth}" height="${BRAND_ASSETS.geocon.sizes.sm.displayHeight}" alt="${escapeHtml(BRAND_ASSETS.geocon.alt)}" style="display:block;width:${BRAND_ASSETS.geocon.sizes.sm.displayWidth}px;height:auto;max-width:100%;border:0;" />
+                    </td>
+                  </tr>
+                  <tr>
                     <td style="vertical-align:middle;">
                       <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C8962E;font-weight:700;">
                         ${escapeHtml(SITE_CONFIG.fullName)}
                       </div>
-                      <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:28px;font-weight:800;color:#FFFFFF;margin-top:6px;line-height:1.2;">
+                      <div style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:26px;font-weight:800;color:#FFFFFF;margin-top:4px;line-height:1.2;">
                         ${escapeHtml(SITE_CONFIG.brandLeft)}<span style="color:#C8962E;">${escapeHtml(SITE_CONFIG.brandRight)}</span>
                       </div>
                       <div style="font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:13px;color:#CBD5E1;margin-top:4px;">
                         ${escapeHtml(SITE_CONFIG.heroHeadline)} (${escapeHtml(SITE_CONFIG.jubileeYearsSpan)})
                       </div>
-                    </td>
-                    <td width="64" align="right" style="vertical-align:middle;padding-left:12px;">
-                      <img src="${escapeHtml(logoUrl)}" width="56" height="56" alt="${escapeHtml(SITE_CONFIG.brandLogoAlt)}" style="display:block;width:56px;height:56px;border-radius:50%;border:0;" />
                     </td>
                   </tr>
                 </table>
@@ -212,7 +215,7 @@ export async function sendSubmissionReceivedEmail(
       Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, organised by the ${escapeHtml(SITE_CONFIG.organisers[0])}, CUSAT.
     </p>
     <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
-      We have received your abstract and payment details. Your submission is now <strong>under review</strong> by the organising committee.
+      ${escapeHtml(SITE_CONFIG.submissionLockedMessage)}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F8FA;border:1px solid #D3E4EB;border-radius:10px;border-collapse:separate;margin-bottom:22px;">
@@ -272,7 +275,7 @@ export async function sendSubmissionReceivedEmail(
     "",
     `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, organised by the ${SITE_CONFIG.organisers[0]}, CUSAT.`,
     "",
-    "We have received your abstract and payment details. Your submission is now under review by the organising committee.",
+    SITE_CONFIG.submissionLockedMessage,
     "",
     `Registration ID: ${payload.regId}`,
     `Abstract Title: ${payload.abstractTitle}`,

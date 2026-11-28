@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from "next/cache";
 import { prisma } from "./prisma";
 import {
   SITE_CONFIG,
@@ -19,6 +20,7 @@ export const DEFAULT_IMPORTANT_DATES: ImportantDatesConfig =
   SITE_CONFIG.defaultImportantDates;
 
 export async function getSiteSettings(): Promise<ParsedSiteSettings> {
+  noStore();
   try {
     const row = await prisma.siteSettings.findUnique({ where: { id: "default" } });
     if (!row) {

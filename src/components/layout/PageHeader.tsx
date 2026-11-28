@@ -1,5 +1,5 @@
 import React from "react";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function PageHeader({
   kicker,
@@ -32,8 +32,26 @@ export function PageHeader({
           )}
         </div>
         <div className="flex shrink-0 items-center justify-center self-start sm:self-center rounded-full bg-white/5 p-1.5 sm:p-2 border border-gold/30 shadow-lg">
-          <ShineLogo size={76} src="/images/brand/logo-420.webp" subtleGlow className="sm:hidden" />
-          <ShineLogo size={112} src="/images/brand/logo-420.webp" subtleGlow className="hidden sm:inline-flex" />
+          <BrandLogo
+            variant="dept"
+            size="md"
+            surface="dark"
+            shine
+            subtleGlow
+            displayWidth={76}
+            displayHeight={76}
+            className="sm:hidden"
+          />
+          <BrandLogo
+            variant="dept"
+            size="lg"
+            surface="dark"
+            shine
+            subtleGlow
+            displayWidth={112}
+            displayHeight={112}
+            className="hidden sm:inline-flex"
+          />
         </div>
       </div>
       <div className="relative h-1 w-full bg-gold-gradient" />

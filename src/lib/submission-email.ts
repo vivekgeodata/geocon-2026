@@ -3,10 +3,9 @@ import { sendSubmissionReceivedEmail } from "./email";
 import { prisma } from "./prisma";
 
 /**
- * Sends the single "Submission Received" email exactly once when BOTH
- * abstract and payment details exist on the user's registration record.
- * Uses an atomic check-and-set inside a Prisma transaction to prevent duplicates
- * under concurrent requests, and clears receivedEmailSentAt if sending fails.
+ * Atomically locks a user's registration (`lockedAt`) once BOTH abstract and
+ * non-rejected payment details exist, and sends the single "Submission Received"
+ * email if `receivedEmailSentAt` has not yet been claimed.
  */
 export async function trySendSubmissionReceivedEmail(userId: string): Promise<boolean> {
   const claimed = await prisma.$transaction(async (tx) => {
@@ -18,18 +17,36 @@ export async function trySendSubmissionReceivedEmail(userId: string): Promise<bo
       },
     });
 
-    if (!user || user.receivedEmailSentAt || !user.abstract || !user.payment) {
+    if (!user || !user.abstract || !user.payment || user.payment.status === "REJECTED") {
       return null;
     }
 
+    const now = new Date();
     const regId = user.registrationCode || generateRegistrationCode(user.id);
+
+    // Ensure registration is locked even on resubmissions after a rejection
+    if (!user.lockedAt) {
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          lockedAt: now,
+          registrationCode: regId,
+        },
+      });
+    }
+
+    if (user.receivedEmailSentAt) {
+      return null;
+    }
+
     const updated = await tx.user.updateMany({
       where: {
         id: user.id,
         receivedEmailSentAt: null,
       },
       data: {
-        receivedEmailSentAt: new Date(),
+        receivedEmailSentAt: now,
+        lockedAt: user.lockedAt || now,
         registrationCode: regId,
       },
     });

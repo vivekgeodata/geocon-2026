@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { SITE_CONFIG } from "@/config/site";
 import { getAuthenticatedAdmin } from "@/lib/auth";
@@ -55,6 +56,15 @@ export async function PUT(request: NextRequest) {
     });
 
     const updated = await getSiteSettings();
+    revalidatePath("/", "layout");
+    revalidatePath("/");
+    revalidatePath("/important-dates");
+    revalidatePath("/registration");
+    revalidatePath("/call-for-abstracts");
+    revalidatePath("/faq");
+    revalidatePath("/admin/settings");
+    revalidatePath("/dashboard");
+
     return NextResponse.json({
       message: "Conference settings updated successfully.",
       settings: updated,

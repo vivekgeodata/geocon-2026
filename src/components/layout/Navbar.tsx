@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface NavUser {
   id: string;
@@ -80,12 +80,10 @@ export function Navbar() {
     <header className="sticky top-0 z-40 bg-navy/95 backdrop-blur-md border-b border-white/10 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 lg:h-[72px]">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 min-h-[44px]">
-            <ShineLogo size={40} src="/images/brand/logo-128.png" subtleGlow className="sm:hidden" />
-            <ShineLogo size={48} src="/images/brand/logo-128.png" subtleGlow className="hidden sm:inline-flex" />
-            <span className="font-heading font-extrabold text-lg sm:text-2xl tracking-tight text-white whitespace-nowrap">
-              GEOCON<span className="text-gold-gradient">-2026</span>
-            </span>
+          <Link href="/" className="flex items-center shrink-0 min-h-[44px]">
+            <BrandLogo variant="geocon" size="xs" surface="dark" priority className="sm:hidden" />
+            <BrandLogo variant="geocon" size="sm" surface="dark" priority className="hidden sm:inline-flex" />
+            <span className="sr-only">GEOCON-2026</span>
           </Link>
 
           {/* Desktop Nav */}

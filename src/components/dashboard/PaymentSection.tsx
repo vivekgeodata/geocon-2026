@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   CreditCard,
   Loader2,
+  Lock,
   QrCode,
   Send,
+  ShieldAlert,
   X,
 } from "lucide-react";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
@@ -43,6 +45,7 @@ export function PaymentSection({
   qrImageUrl,
   paymentInstructions,
   hasAbstract,
+  registrationLocked = false,
   payment,
   onSubmitted,
 }: {
@@ -52,6 +55,7 @@ export function PaymentSection({
   qrImageUrl: string;
   paymentInstructions?: string;
   hasAbstract: boolean;
+  registrationLocked?: boolean;
   payment: PaymentRecord | null;
   onSubmitted: () => Promise<void>;
 }) {
@@ -63,6 +67,7 @@ export function PaymentSection({
     payment?.paidDate ? payment.paidDate.slice(0, 10) : todayIst
   );
   const [submitting, setSubmitting] = useState(false);
+  const [confirmFinalOpen, setConfirmFinalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receiptModal, setReceiptModal] = useState<ReceiptModalState | null>(null);
 
@@ -111,8 +116,49 @@ export function PaymentSection({
     };
   }, [receiptModal]);
 
+  const executePaymentSubmit = async () => {
+    setError(null);
+    const trimmedTx = transactionId.trim();
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/user/payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transactionId: trimmedTx,
+          paidDate,
+          amount: expectedFee,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to save payment details");
+        showToast(data.error || "Unable to save payment details", "error");
+        setConfirmFinalOpen(false);
+        return;
+      }
+
+      setConfirmFinalOpen(false);
+      showToast("Payment details submitted successfully.", "success");
+      await onSubmitted();
+      setReceiptModal({
+        registrationCode: data.registrationCode || registrationCode || "Assigned upon review",
+        transactionId: data.payment?.transactionId || trimmedTx,
+        amount: data.payment?.amount ?? expectedFee,
+        submittedAt: data.submittedAt || new Date().toISOString(),
+        hasAbstract: typeof data.hasAbstract === "boolean" ? data.hasAbstract : hasAbstract,
+      });
+    } catch {
+      setError("Network error while saving payment details.");
+      setConfirmFinalOpen(false);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || (registrationLocked && !isRejected)) return;
     setError(null);
 
     const trimmedTx = transactionId.trim();
@@ -130,43 +176,18 @@ export function PaymentSection({
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/user/payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          transactionId: trimmedTx,
-          paidDate,
-          amount: expectedFee,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Unable to save payment details");
-        showToast(data.error || "Unable to save payment details", "error");
-        return;
-      }
-
-      showToast("Payment details submitted successfully.", "success");
-      await onSubmitted();
-      setReceiptModal({
-        registrationCode: data.registrationCode || registrationCode || "Assigned upon review",
-        transactionId: data.payment?.transactionId || trimmedTx,
-        amount: data.payment?.amount ?? expectedFee,
-        submittedAt: data.submittedAt || new Date().toISOString(),
-        hasAbstract: typeof data.hasAbstract === "boolean" ? data.hasAbstract : hasAbstract,
-      });
-    } catch {
-      setError("Network error while saving payment details.");
-    } finally {
-      setSubmitting(false);
+    if (hasAbstract) {
+      setConfirmFinalOpen(true);
+      return;
     }
+
+    await executePaymentSubmit();
   };
 
   const isApproved = payment?.status === "APPROVED";
   const isRejected = payment?.status === "REJECTED";
   const isPending = payment?.status === "PENDING";
+  const isLockedReadOnly = registrationLocked && !isRejected && Boolean(payment);
 
   return (
     <div
@@ -221,8 +242,10 @@ export function PaymentSection({
           <p className="text-xs">
             Transaction / UTR ID: <strong className="font-mono">{payment.transactionId}</strong>{" "}
             &middot; Amount: <strong>INR {payment.amount}/-</strong> &middot; Payment Date:{" "}
-            <strong>{payment.paidDate.slice(0, 10)}</strong>. You can update these details below
-            if needed prior to approval.
+            <strong>{payment.paidDate.slice(0, 10)}</strong>.{" "}
+            {isLockedReadOnly
+              ? "Details are locked for committee review."
+              : "You can update these details below until your abstract is submitted."}
           </p>
         </div>
       )}
@@ -265,13 +288,45 @@ export function PaymentSection({
           </p>
         </div>
 
-        {/* Transaction Details Form */}
+        {/* Transaction Details Form / Locked Summary */}
         <div className="lg:col-span-7">
           {isApproved ? (
             <div className="rounded-2xl border border-ice-border bg-ice-soft p-6 text-sm text-slate-700">
               Your payment has been verified and approved by the GEOCON-2026 Organising Committee.
               Use the <strong>Download Acknowledgement PDF</strong> button above to save your
               official registration confirmation.
+            </div>
+          ) : isLockedReadOnly && payment ? (
+            <div className="rounded-2xl border border-ice-border bg-ice-soft p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-heading font-bold uppercase tracking-wider text-navy">
+                  Submitted Payment Summary
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-navy text-gold px-3 py-0.5 text-[11px] font-heading font-bold">
+                  <Lock className="w-3 h-3" /> Locked
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-white rounded-xl p-4 border border-ice-border">
+                <div>
+                  <div className="text-slate-400 uppercase font-bold text-[10px]">
+                    Transaction / UTR ID
+                  </div>
+                  <div className="font-mono font-bold text-navy mt-0.5 wrap-anywhere">
+                    {payment.transactionId}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-slate-400 uppercase font-bold text-[10px]">Amount Paid</div>
+                  <div className="font-heading font-bold text-navy mt-0.5">
+                    INR {payment.amount}/-
+                  </div>
+                </div>
+                <div>
+                  <div className="text-slate-400 uppercase font-bold text-[10px]">Payment Date</div>
+                  <div className="font-bold text-navy mt-0.5">{payment.paidDate.slice(0, 10)}</div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-600">{SITE_CONFIG.submissionLockedMessage}</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -361,6 +416,72 @@ export function PaymentSection({
           )}
         </div>
       </div>
+
+      {/* Confirm Final Submission Dialog (shown when abstract already exists) */}
+      {confirmFinalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-navy-dark/80 backdrop-blur-sm p-0 sm:p-4"
+          onClick={() => !submitting && setConfirmFinalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-confirm-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-ice-border shadow-2xl pb-safe"
+          >
+            <div className="bg-navy text-white px-5 py-4 flex items-center gap-3 border-b-4 border-gold">
+              <ShieldAlert className="w-6 h-6 text-gold shrink-0" />
+              <h3 id="payment-confirm-title" className="font-heading font-extrabold text-base sm:text-lg">
+                Confirm Final Submission
+              </h3>
+            </div>
+            <div className="p-5 sm:p-6 space-y-4">
+              <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                {SITE_CONFIG.finalConfirmWarning}
+              </p>
+              <div className="rounded-2xl bg-ice-soft border border-ice-border p-4 text-xs space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Transaction / UTR ID</span>
+                  <span className="font-mono font-bold text-navy wrap-anywhere">
+                    {transactionId.trim().toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Payment Date</span>
+                  <span className="font-bold text-navy">{paidDate}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500 font-semibold">Amount Paid</span>
+                  <span className="font-heading font-bold text-navy">INR {expectedFee}/-</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setConfirmFinalOpen(false)}
+                  className="btn-touch rounded-full border border-navy/20 text-navy px-4 py-2.5 text-sm hover:bg-ice"
+                >
+                  Review again
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={executePaymentSubmit}
+                  className="btn-touch rounded-full bg-gold-gradient text-navy px-4 py-2.5 text-sm"
+                >
+                  {submitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    "Confirm and submit"
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Accessible Payment Details Received Modal */}
       {receiptModal && (

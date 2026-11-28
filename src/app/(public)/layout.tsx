@@ -1,17 +1,19 @@
 import React from "react";
+import { getSiteSettings } from "@/lib/settings";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getSiteSettings();
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <Footer venueAddress={settings.importantDates.venueAddress} />
     </div>
   );
 }

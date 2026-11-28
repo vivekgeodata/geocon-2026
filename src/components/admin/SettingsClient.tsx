@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Info, Loader2, QrCode, Save } from "lucide-react";
 import { CATEGORY_LABELS, SITE_CONFIG } from "@/config/site";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -35,7 +36,19 @@ function toIstDatetimeLocalValue(iso: string): string {
   return ist.toISOString().slice(0, 16);
 }
 
+function formatIstLabelFromDatetimeLocal(local: string): string | null {
+  const ms = Date.parse(`${local}:00+05:30`);
+  if (Number.isNaN(ms)) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(ms));
+}
+
 export function SettingsClient({ initial }: { initial: SettingsData }) {
+  const router = useRouter();
   const { showToast } = useToast();
 
   const [fees, setFees] = useState(initial.fees);
@@ -64,7 +77,13 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
         showToast(data.error || "Failed to save settings", "error");
         return;
       }
-      showToast("Fees, deadlines, and venue settings saved.", "success");
+      if (data.settings) {
+        setFees(data.settings.fees);
+        setDeadlineLocal(toIstDatetimeLocalValue(data.settings.deadline));
+        setImportantDates(data.settings.importantDates);
+      }
+      router.refresh();
+      showToast("Settings saved and updated across all pages.", "success");
     } catch {
       showToast("Network error saving settings.", "error");
     } finally {
@@ -162,9 +181,22 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
               type="datetime-local"
               required
               value={deadlineLocal}
-              onChange={(e) => setDeadlineLocal(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setDeadlineLocal(nextVal);
+                const formatted = formatIstLabelFromDatetimeLocal(nextVal);
+                if (formatted) {
+                  setImportantDates((prev) => ({
+                    ...prev,
+                    abstractDeadlineLabel: formatted,
+                  }));
+                }
+              }}
               className="w-full rounded-xl border border-ice-border px-4 py-2.5 text-sm focus:border-teal focus:outline-none"
             />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Changing this automatically updates the display label &amp; countdown.
+            </p>
           </div>
 
           <div>

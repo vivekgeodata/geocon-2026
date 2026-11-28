@@ -2,10 +2,11 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { InstitutionalLogos } from "./InstitutionalLogos";
 
-export function Footer() {
+export function Footer({ venueAddress }: { venueAddress?: string } = {}) {
+  const resolvedAddress = venueAddress || SITE_CONFIG.address;
   return (
     <footer className="mt-auto">
       {/* Kochi Sunset Scenic Divider matching Brochure Page 8 */}
@@ -23,14 +24,10 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-8 items-start">
             <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <ShineLogo size={68} src="/images/brand/logo-160.png" subtleGlow />
-                <div className="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight">
-                  {SITE_CONFIG.brandLeft}
-                  <span className="text-gold-gradient">{SITE_CONFIG.brandRight}</span>
-                </div>
+              <div>
+                <BrandLogo variant="geocon" size="md" surface="dark" className="max-w-full" />
               </div>
-              <p className="text-slate-300 text-sm">{SITE_CONFIG.fullName}</p>
+              <p className="text-slate-200 text-sm font-semibold">{SITE_CONFIG.fullName}</p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 {SITE_CONFIG.tagline}
               </p>
@@ -49,7 +46,7 @@ export function Footer() {
               </a>
               <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
                 <MapPin className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />
-                <span>{SITE_CONFIG.address}</span>
+                <span>{resolvedAddress}</span>
               </p>
             </div>
 
@@ -96,9 +93,12 @@ export function Footer() {
               © {new Date().getFullYear()} {SITE_CONFIG.shortName} &middot;{" "}
               CUSAT, NCPOR, INCOIS &amp; NCESS
             </p>
-            <p>
-              {SITE_CONFIG.heroHeadline} ({SITE_CONFIG.jubileeYearsSpan})
-            </p>
+            <div className="flex items-center gap-2.5">
+              <BrandLogo variant="dept" size="xs" surface="dark" />
+              <p>
+                {SITE_CONFIG.heroHeadline} ({SITE_CONFIG.jubileeYearsSpan})
+              </p>
+            </div>
           </div>
         </div>
       </div>

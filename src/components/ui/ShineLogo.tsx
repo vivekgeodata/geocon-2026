@@ -3,10 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SITE_CONFIG } from "@/config/site";
+import { BRAND_ASSETS } from "@/config/brand";
 
 export function ShineLogo({
   size = 48,
-  src = "/images/brand/logo-128.png",
+  src = BRAND_ASSETS.dept.sizes.sm.src,
   alt = SITE_CONFIG.brandLogoAlt,
   priority = false,
   className = "",

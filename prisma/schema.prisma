@@ -22,6 +22,7 @@ model User {
   isVerified          Boolean    @default(false)
   registrationCode    String?    @unique
   receivedEmailSentAt DateTime?
+  lockedAt            DateTime?
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
@@ -50,18 +51,21 @@ model OtpToken {
 }
 
 model Abstract {
-  id              String   @id @default(cuid())
-  userId          String   @unique
-  title           String
-  authors         String
-  presentingEmail String
-  mode            String   // ORAL | POSTER
-  body            String
-  wordCount       Int
-  submittedAt     DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  title             String
+  authors           Json     // AuthorItem[]: [{ name, affiliationIds: number[], isPresenting: boolean }]
+  affiliations      Json     @default("[]") // AffiliationItem[]: [{ id: number, text: string }]
+  keywords          String[] @default([])
+  legacyAuthorsText String?
+  presentingEmail   String
+  mode              String   // ORAL | POSTER
+  body              String
+  wordCount         Int
+  submittedAt       DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Payment {

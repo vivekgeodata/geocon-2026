@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GOLDEN_JUBILEE_COPY } from "@/data/conference";
-import { ShineLogo } from "@/components/ui/ShineLogo";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export const metadata: Metadata = {
   title: "Golden Jubilee",
@@ -32,8 +32,8 @@ export default function GoldenJubileePage() {
 
           <div className="flex items-center justify-start md:justify-end shrink-0">
             <div className="rounded-full bg-white/5 p-2 border border-gold/35 shadow-2xl">
-              <ShineLogo size={96} src="/images/brand/logo-420.webp" subtleGlow className="sm:hidden" />
-              <ShineLogo size={132} src="/images/brand/logo-420.webp" subtleGlow className="hidden sm:inline-flex" />
+              <BrandLogo variant="dept" size="md" surface="dark" shine subtleGlow className="sm:hidden" displayWidth={96} displayHeight={96} />
+              <BrandLogo variant="dept" size="lg" surface="dark" shine subtleGlow className="hidden sm:inline-flex" displayWidth={132} displayHeight={132} />
             </div>
           </div>
         </div>

@@ -107,22 +107,80 @@ export function countWords(text: string): number {
 const { target: WORD_TARGET, hardLimit: WORD_HARD_LIMIT } =
   SITE_CONFIG.abstractWordGuidelines;
 
-export const abstractSchema = z.object({
-  title: z.string().trim().min(5, "Abstract title is too short").max(300, "Title max 300 characters"),
-  authors: z.string().trim().min(3, "Authors and affiliations are required").max(1000),
-  presentingEmail: z.string().trim().toLowerCase().email("Valid presenting author email is required"),
-  mode: z.enum(PRESENTATION_MODES, {
-    errorMap: () => ({ message: "Select Oral or Poster" }),
-  }),
-  body: z
+export const authorItemSchema = z.object({
+  name: z.string().trim().min(2, "Author name is required").max(120, "Author name too long"),
+  affiliationIds: z
+    .array(z.coerce.number().int().positive())
+    .min(1, "Each author must link to at least one affiliation"),
+  isPresenting: z.boolean(),
+});
+
+export const affiliationItemSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  text: z
     .string()
     .trim()
-    .min(50, `Abstract text is too short (please write ~${WORD_TARGET} words)`)
-    .max(6000, "Abstract text is too long")
-    .refine((val) => countWords(val) <= WORD_HARD_LIMIT, {
-      message: `Abstract exceeds hard limit of ${WORD_HARD_LIMIT} words (target ~${WORD_TARGET} words)`,
-    }),
+    .min(4, "Affiliation description is too short")
+    .max(300, "Affiliation max 300 characters"),
 });
+
+export const abstractSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(5, "Abstract title is too short")
+      .max(300, "Title max 300 characters"),
+    affiliations: z
+      .array(affiliationItemSchema)
+      .min(1, "At least one affiliation is required")
+      .max(15, "Maximum 15 affiliations allowed"),
+    authors: z
+      .array(authorItemSchema)
+      .min(1, "At least one author is required")
+      .max(25, "Maximum 25 authors allowed"),
+    keywords: z
+      .array(z.string().trim().min(2, "Keyword too short").max(60, "Keyword too long"))
+      .min(3, "Provide between 3 and 6 keywords")
+      .max(6, "Provide between 3 and 6 keywords"),
+    presentingEmail: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("Valid presenting author email is required"),
+    mode: z.enum(PRESENTATION_MODES, {
+      errorMap: () => ({ message: "Select Oral or Poster" }),
+    }),
+    body: z
+      .string()
+      .trim()
+      .min(50, `Abstract text is too short (please write ~${WORD_TARGET} words)`)
+      .max(6000, "Abstract text is too long")
+      .refine((val) => countWords(val) <= WORD_HARD_LIMIT, {
+        message: `Abstract exceeds hard limit of ${WORD_HARD_LIMIT} words (target ~${WORD_TARGET} words)`,
+      }),
+  })
+  .superRefine((val, ctx) => {
+    const presentingCount = val.authors.filter((a) => a.isPresenting).length;
+    if (presentingCount !== 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Exactly one presenting author must be selected",
+        path: ["authors"],
+      });
+    }
+    const validIds = new Set(val.affiliations.map((a) => a.id));
+    for (const author of val.authors) {
+      if (author.affiliationIds.some((id) => !validIds.has(id))) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Author references an invalid affiliation number",
+          path: ["authors"],
+        });
+        break;
+      }
+    }
+  });
 
 export function getTodayIstDateString(): string {
   return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
