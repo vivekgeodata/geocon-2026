@@ -142,30 +142,6 @@ export const affiliationItemSchema = z.object({
           `Institution max ${ABSTRACT_LIMITS.affiliationInstMax} characters`
         )
     ),
-  city: z
-    .string()
-    .transform((v) => sanitizePlainText(v))
-    .pipe(
-      z
-        .string()
-        .min(ABSTRACT_LIMITS.affiliationCityMin, "City is required")
-        .max(
-          ABSTRACT_LIMITS.affiliationCityMax,
-          `City max ${ABSTRACT_LIMITS.affiliationCityMax} characters`
-        )
-    ),
-  country: z
-    .string()
-    .transform((v) => sanitizePlainText(v))
-    .pipe(
-      z
-        .string()
-        .max(
-          ABSTRACT_LIMITS.affiliationCountryMax,
-          `Country max ${ABSTRACT_LIMITS.affiliationCountryMax} characters`
-        )
-    )
-    .optional(),
 });
 
 export const authorItemSchema = z.object({

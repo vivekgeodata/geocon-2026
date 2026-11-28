@@ -257,7 +257,7 @@ export const ABSTRACT_GUIDELINES = {
     {
       step: 2,
       label: "Affiliations",
-      detail: "Separate Institution & City (with optional Department & Country), numbered 1–6",
+      detail: "Department / Division (optional) and Institution / Organisation, numbered 1–6",
     },
     {
       step: 3,

@@ -11,7 +11,7 @@ export interface AbstractAffiliation {
   id: number;
   department?: string;
   institution: string;
-  city: string;
+  city?: string;
   country?: string;
   text?: string;
 }
@@ -59,12 +59,30 @@ const DEPT_PREFIX_REGEX =
 
 /**
  * Best-effort parser converting a legacy comma-separated affiliation string into
- * structured { department, institution, city, country } fields while keeping data intact.
+ * structured { department, institution } fields while preserving legacy place details.
  */
 export function parseAffiliationText(rawText: string, id = 1): AbstractAffiliation {
   const cleaned = sanitizePlainText(rawText);
   if (!cleaned) {
-    return { id, institution: "", city: "" };
+    return { id, institution: "" };
+  }
+
+  if (cleaned.includes("\n")) {
+    const lines = cleaned
+      .split(/\n+/)
+      .map((s) => s.replace(/,\s*$/, "").trim())
+      .filter(Boolean);
+    if (lines.length >= 2 && DEPT_PREFIX_REGEX.test(lines[0])) {
+      return {
+        id,
+        department: lines[0],
+        institution: lines.slice(1).join("\n"),
+      };
+    }
+    return {
+      id,
+      institution: lines.join("\n"),
+    };
   }
 
   const parts = cleaned
@@ -72,46 +90,17 @@ export function parseAffiliationText(rawText: string, id = 1): AbstractAffiliati
     .map((s) => s.trim())
     .filter(Boolean);
 
-  if (parts.length >= 4) {
+  if (parts.length >= 2 && DEPT_PREFIX_REGEX.test(parts[0])) {
     return {
       id,
       department: parts[0],
-      institution: parts.slice(1, parts.length - 2).join(", "),
-      city: parts[parts.length - 2],
-      country: parts[parts.length - 1],
-    };
-  }
-
-  if (parts.length === 3) {
-    if (DEPT_PREFIX_REGEX.test(parts[0])) {
-      return {
-        id,
-        department: parts[0],
-        institution: parts[1],
-        city: parts[2],
-      };
-    }
-    return {
-      id,
-      institution: parts[0],
-      city: parts[1],
-      country: parts[2],
-    };
-  }
-
-  if (parts.length === 2) {
-    return {
-      id,
-      institution: parts[0],
-      city: parts[1],
+      institution: parts.slice(1).join(", "),
     };
   }
 
   return {
     id,
     institution: cleaned,
-    city: "",
-    text: cleaned,
   };
 }
 
@@ -171,7 +160,7 @@ export function normalizeAffiliations(raw: unknown): AbstractAffiliation[] {
         id,
         ...(department ? { department } : {}),
         institution,
-        city,
+        ...(city ? { city } : {}),
         ...(country ? { country } : {}),
       });
     } else if (legacyText) {

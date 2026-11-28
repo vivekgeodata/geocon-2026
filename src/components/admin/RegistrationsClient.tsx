@@ -102,6 +102,53 @@ export function RegistrationsClient() {
   const [volMode, setVolMode] = useState<"ALL" | "ORAL" | "POSTER">("ALL");
   const [volSort, setVolSort] = useState<"regId" | "title" | "presentingAuthor">("regId");
   const [volMeta, setVolMeta] = useState<{ total: number; parts: number; partSize: number } | null>(null);
+  const [downloadingPdfKey, setDownloadingPdfKey] = useState<string | null>(null);
+
+  const handleDownloadPdf = async (
+    url: string,
+    fallbackFilename: string,
+    key: string
+  ) => {
+    if (downloadingPdfKey) return;
+    setDownloadingPdfKey(key);
+    try {
+      const res = await fetch(url, {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        let errMsg = "Unable to export PDF.";
+        try {
+          const errJson = await res.json();
+          if (errJson?.error) errMsg = errJson.error;
+        } catch {
+          // ignore non-JSON error body
+        }
+        showToast(errMsg, "error");
+        return;
+      }
+
+      const blob = await res.blob();
+      const disp = res.headers.get("Content-Disposition") || "";
+      const match = disp.match(/filename="?([^"]+)"?/i);
+      const filename = match?.[1] || fallbackFilename;
+
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+      showToast(`Downloaded ${filename}`, "success");
+    } catch {
+      showToast("Network error while exporting PDF.", "error");
+    } finally {
+      setDownloadingPdfKey(null);
+    }
+  };
 
   const fetchVolumeMeta = useCallback(async () => {
     try {
@@ -391,36 +438,70 @@ export function RegistrationsClient() {
                   sort: volSort,
                   part: String(part),
                 });
+                const key = `vol-part-${part}`;
                 return (
-                  <a
+                  <button
                     key={part}
-                    href={`/api/admin/abstracts/download?${qs.toString()}`}
-                    className="btn-touch h-11 whitespace-nowrap flex-1 rounded-full bg-gold text-navy px-4 text-xs hover:bg-gold-light"
+                    type="button"
+                    disabled={downloadingPdfKey !== null}
+                    onClick={() =>
+                      handleDownloadPdf(
+                        `/api/admin/abstracts/download?${qs.toString()}`,
+                        `GEOCON-2026_Abstract_Volume_Part-${part}.pdf`,
+                        key
+                      )
+                    }
+                    className="btn-touch h-11 whitespace-nowrap flex-1 rounded-full bg-gold text-navy px-4 text-xs hover:bg-gold-light disabled:opacity-60"
                   >
-                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    {downloadingPdfKey === key ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5 shrink-0" />
+                    )}
                     Part {part}/{volMeta.parts}
-                  </a>
+                  </button>
                 );
               })
             ) : (
-              <a
-                href={`/api/admin/abstracts/download?${new URLSearchParams({
-                  format: "pdf",
-                  status: volStatus,
-                  mode: volMode,
-                  sort: volSort,
-                }).toString()}`}
-                aria-disabled={volMeta?.total === 0}
-                className={`btn-touch col-span-2 h-11 whitespace-nowrap w-full rounded-full bg-gold text-navy px-4 text-xs hover:bg-gold-light ${
-                  volMeta?.total === 0 ? "pointer-events-none opacity-50" : ""
+              <button
+                type="button"
+                disabled={downloadingPdfKey !== null}
+                onClick={() => {
+                  const qs = new URLSearchParams({
+                    format: "pdf",
+                    status: volStatus,
+                    mode: volMode,
+                    sort: volSort,
+                  });
+                  handleDownloadPdf(
+                    `/api/admin/abstracts/download?${qs.toString()}`,
+                    "GEOCON-2026_Abstract_Volume.pdf",
+                    "vol-single"
+                  );
+                }}
+                className={`btn-touch col-span-2 h-11 whitespace-nowrap w-full rounded-full bg-gold text-navy px-4 text-xs hover:bg-gold-light disabled:opacity-60 ${
+                  volMeta?.total === 0 ? "opacity-75" : ""
                 }`}
               >
-                <Download className="w-3.5 h-3.5 shrink-0" />
-                Download Volume PDF
-              </a>
+                {downloadingPdfKey === "vol-single" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                )}
+                {downloadingPdfKey === "vol-single"
+                  ? "Generating PDF..."
+                  : "Download Volume PDF"}
+              </button>
             )}
           </div>
         </div>
+        {volMeta?.total === 0 && (
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">
+            No abstracts match <strong>{volStatus === "APPROVED" ? "Approved Only" : volStatus}</strong>{" "}
+            {volMode !== "ALL" ? `(${volMode}) ` : ""}yet. Switch <strong>Registration Status</strong> to{" "}
+            <strong>All Submitted Abstracts</strong> to export pending submissions.
+          </p>
+        )}
       </div>
 
       {/* Filters & Search */}
@@ -762,12 +843,25 @@ export function RegistrationsClient() {
                       <Pencil className="w-3.5 h-3.5 shrink-0" />
                       {editingAbstract ? "Close Editor" : "Edit Abstract"}
                     </button>
-                    <a
-                      href={`/api/admin/abstracts/download?format=pdf&userId=${encodeURIComponent(selected.id)}`}
-                      className="btn-touch h-9 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-3.5 text-xs font-heading font-bold hover:bg-gold-light transition"
+                    <button
+                      type="button"
+                      disabled={downloadingPdfKey !== null}
+                      onClick={() =>
+                        handleDownloadPdf(
+                          `/api/admin/abstracts/download?format=pdf&userId=${encodeURIComponent(selected.id)}`,
+                          `${selected.registrationCode || "GEOCON-2026"}_Abstract.pdf`,
+                          `modal-${selected.id}`
+                        )
+                      }
+                      className="btn-touch h-9 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-3.5 text-xs font-heading font-bold hover:bg-gold-light transition disabled:opacity-60"
                     >
-                      <Download className="w-3.5 h-3.5 shrink-0" /> Download PDF
-                    </a>
+                      {downloadingPdfKey === `modal-${selected.id}` ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      Download PDF
+                    </button>
                   </div>
                 )}
               </div>

@@ -66,18 +66,14 @@ export interface ProfilePrefillData {
   cityCountry: string;
 }
 
-function splitCityCountry(raw: string): { city: string; country?: string } {
-  const parts = raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (parts.length >= 2) {
-    return {
-      city: parts.slice(0, parts.length - 1).join(", "),
-      country: parts[parts.length - 1],
-    };
-  }
-  return { city: raw.trim() || "" };
+function mergeLegacyInstitution(aff: AbstractAffiliation): string {
+  const parts = [aff.institution?.trim(), aff.city?.trim(), aff.country?.trim()].filter(
+    (s): s is string => Boolean(s)
+  );
+  if (parts.length <= 1) return parts[0] || "";
+  const baseLower = parts[0].toLowerCase();
+  const extras = parts.slice(1).filter((p) => !baseLower.includes(p.toLowerCase()));
+  return [parts[0], ...extras].join(", ");
 }
 
 function createId(prefix: string): string {
@@ -137,7 +133,6 @@ export function StructuredAbstractForm({
   );
 
   const buildInitialState = useCallback((): DraftSnapshot => {
-    const cityCountry = splitCityCountry(profile.cityCountry || "");
     const existingAffs = normalizeAffiliations(abstract?.affiliations);
     const existingAuthors = normalizeAuthors(abstract?.authors);
 
@@ -146,17 +141,13 @@ export function StructuredAbstractForm({
         ? existingAffs.map((a, idx) => ({
             id: idx + 1,
             department: a.department || "",
-            institution: a.institution || "",
-            city: a.city || "",
-            country: a.country || "",
+            institution: mergeLegacyInstitution(a),
           }))
         : [
             {
               id: 1,
               department: "",
               institution: formMode === "user" ? profile.institution || "" : "",
-              city: formMode === "user" ? cityCountry.city : "",
-              country: formMode === "user" ? cityCountry.country || "" : "",
             },
           ];
 
@@ -191,7 +182,7 @@ export function StructuredAbstractForm({
       body: abstract?.body || "",
       savedAt: "",
     };
-  }, [abstract, formMode, profile.cityCountry, profile.email, profile.institution, profile.name]);
+  }, [abstract, formMode, profile.email, profile.institution, profile.name]);
 
   const initialSnapshot = useMemo(() => buildInitialState(), [buildInitialState]);
 
@@ -394,8 +385,6 @@ export function StructuredAbstractForm({
         id: prev.length + 1,
         department: "",
         institution: "",
-        city: "",
-        country: "",
       },
     ]);
   };
@@ -449,7 +438,7 @@ export function StructuredAbstractForm({
 
   const updateAffiliationField = (
     idx: number,
-    field: "department" | "institution" | "city" | "country",
+    field: "department" | "institution",
     value: string
   ) => {
     markDirty();
@@ -695,8 +684,6 @@ export function StructuredAbstractForm({
         id: idx + 1,
         department: sanitizePlainText(a.department || "") || undefined,
         institution: sanitizePlainText(a.institution || ""),
-        city: sanitizePlainText(a.city || ""),
-        country: sanitizePlainText(a.country || "") || undefined,
       })),
       authors: authors.map((a, idx) => ({
         id: a.id || `author-${idx + 1}`,
@@ -998,15 +985,13 @@ export function StructuredAbstractForm({
             {affiliations.map((aff, idx) => {
               const cardErr = fieldErrors[`affiliations.${idx}`];
               const instErr = fieldErrors[`affiliations.${idx}.institution`];
-              const cityErr = fieldErrors[`affiliations.${idx}.city`];
               const deptErr = fieldErrors[`affiliations.${idx}.department`];
-              const countryErr = fieldErrors[`affiliations.${idx}.country`];
 
               return (
                 <div
                   key={`aff-${aff.id}`}
                   className={`rounded-xl bg-white border p-3.5 sm:p-4 space-y-3 ${
-                    cardErr || instErr || cityErr
+                    cardErr || instErr
                       ? "border-red-400"
                       : "border-ice-border"
                   }`}
@@ -1058,7 +1043,7 @@ export function StructuredAbstractForm({
                         htmlFor={`field-${baseId}-affiliations-${idx}-institution`}
                         className="block text-[11px] font-heading font-bold text-slate-600 mb-1"
                       >
-                        Institution / University *
+                        Institution / Organisation *
                       </label>
                       <input
                         id={`field-${baseId}-affiliations-${idx}-institution`}
@@ -1070,7 +1055,7 @@ export function StructuredAbstractForm({
                         onChange={(e) =>
                           updateAffiliationField(idx, "institution", e.target.value)
                         }
-                        placeholder="Institution / Organisation"
+                        placeholder="Institution / Organisation, Place"
                         className={`w-full rounded-lg border px-3 py-2 text-sm bg-white disabled:bg-slate-100 focus:outline-none ${
                           instErr
                             ? "border-red-500 focus:border-red-600"
@@ -1079,59 +1064,6 @@ export function StructuredAbstractForm({
                       />
                       {instErr && (
                         <p className="text-[11px] text-red-600 mt-1">{instErr}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor={`field-${baseId}-affiliations-${idx}-city`}
-                        className="block text-[11px] font-heading font-bold text-slate-600 mb-1"
-                      >
-                        City *
-                      </label>
-                      <input
-                        id={`field-${baseId}-affiliations-${idx}-city`}
-                        type="text"
-                        disabled={readOnly}
-                        maxLength={ABSTRACT_LIMITS.affiliationCityMax}
-                        value={aff.city}
-                        aria-invalid={Boolean(cityErr)}
-                        onChange={(e) =>
-                          updateAffiliationField(idx, "city", e.target.value)
-                        }
-                        placeholder="City"
-                        className={`w-full rounded-lg border px-3 py-2 text-sm bg-white disabled:bg-slate-100 focus:outline-none ${
-                          cityErr
-                            ? "border-red-500 focus:border-red-600"
-                            : "border-ice-border focus:border-teal"
-                        }`}
-                      />
-                      {cityErr && (
-                        <p className="text-[11px] text-red-600 mt-1">{cityErr}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor={`field-${baseId}-affiliations-${idx}-country`}
-                        className="block text-[11px] font-heading font-bold text-slate-600 mb-1"
-                      >
-                        Country (Optional)
-                      </label>
-                      <input
-                        id={`field-${baseId}-affiliations-${idx}-country`}
-                        type="text"
-                        disabled={readOnly}
-                        maxLength={ABSTRACT_LIMITS.affiliationCountryMax}
-                        value={aff.country || ""}
-                        onChange={(e) =>
-                          updateAffiliationField(idx, "country", e.target.value)
-                        }
-                        placeholder="Country"
-                        className="w-full rounded-lg border border-ice-border px-3 py-2 text-sm bg-white disabled:bg-slate-100 focus:border-teal focus:outline-none"
-                      />
-                      {countryErr && (
-                        <p className="text-[11px] text-red-600 mt-1">{countryErr}</p>
                       )}
                     </div>
                   </div>

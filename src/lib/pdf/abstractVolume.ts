@@ -65,7 +65,12 @@ function buildFooterLine(options?: AbstractVolumeRenderOptions): string {
 }
 
 function sanitizeText(text: string): string {
-  return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\t/g, " ")
+    .replace(/[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "");
 }
 
 function splitRunsByGlyphSupport(
@@ -409,7 +414,7 @@ function drawChromeForPage(
 
 export function createAbstractVolumePdfDocument(
   abstracts: AbstractVolumeEntry[],
-  options?: AbstractVolumeRenderOptions
+  options?: AbstractVolumeRenderOptions & { autoEnd?: boolean }
 ): PDFKit.PDFDocument {
   const logoMode = options?.logoMode ?? "geocon";
   const headerLine = buildHeaderLine(options);
@@ -572,17 +577,24 @@ export function createAbstractVolumePdfDocument(
               : [];
 
         const wrapped: string[] = [];
-        rawSegments.forEach((seg) => {
-          wrapped.push(
-            ...wrapTextToLines(
-              doc,
-              seg,
-              PDF_PAGE.contentWidth - 14,
-              "Roman",
-              PDF_TYPOGRAPHY.affiliations.fontSize
-            )
-          );
-        });
+        rawSegments
+          .flatMap((s) =>
+            sanitizeText(s)
+              .split(/\n+/)
+              .map((line) => line.trim())
+              .filter(Boolean)
+          )
+          .forEach((seg) => {
+            wrapped.push(
+              ...wrapTextToLines(
+                doc,
+                seg,
+                PDF_PAGE.contentWidth - 14,
+                "Roman",
+                PDF_TYPOGRAPHY.affiliations.fontSize
+              )
+            );
+          });
 
         const linesToDraw = wrapped.length > 0 ? wrapped : rawSegments;
         linesToDraw.forEach((line, lIdx) => {
@@ -740,7 +752,9 @@ export function createAbstractVolumePdfDocument(
     }
   }
 
-  doc.end();
+  if (options?.autoEnd !== false) {
+    doc.end();
+  }
   return doc;
 }
 
@@ -749,4 +763,29 @@ export async function renderAbstractVolumeStream(
   options?: AbstractVolumeRenderOptions
 ): Promise<NodeJS.ReadableStream> {
   return createAbstractVolumePdfDocument(abstracts, options);
+}
+
+/**
+ * Renders an Abstract Volume PDF deterministically into a Node Buffer,
+ * attaching stream listeners before any PDFKit draw/end calls to prevent
+ * synchronous stream completion races on serverless runtimes.
+ */
+export async function renderAbstractVolumeBuffer(
+  abstracts: AbstractVolumeEntry[],
+  options?: AbstractVolumeRenderOptions
+): Promise<Buffer> {
+  const doc = createAbstractVolumePdfDocument(abstracts, {
+    ...options,
+    autoEnd: false,
+  });
+
+  return new Promise<Buffer>((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer | Uint8Array) => {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    });
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+    doc.end();
+  });
 }

@@ -1,6 +1,6 @@
 /**
  * Safe, idempotent backfill script for Abstracts v2 schema:
- *  - Converts legacy `{ id, text }` affiliations into `{ id, department?, institution, city, country? }`
+ *  - Converts legacy `{ id, text }` affiliations into `{ id, department?, institution }` (keeping any legacy place fields)
  *  - Adds stable `id` on structured `authors` entries
  *  - Parses legacy single-line author strings where unambiguous, or preserves them in `legacyAuthorsText`
  *  - Clears empty JSON-string `"[]"` artifacts cleanly

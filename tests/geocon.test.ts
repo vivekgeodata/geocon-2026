@@ -25,8 +25,6 @@ function buildValidAbstractPayload(): {
     id: number;
     department?: string;
     institution: string;
-    city: string;
-    country?: string;
   }>;
   authors: Array<{
     id: string;
@@ -46,15 +44,11 @@ function buildValidAbstractPayload(): {
       {
         id: 1,
         department: "Department of Marine Geology and Geophysics",
-        institution: "Cochin University of Science and Technology",
-        city: "Kochi",
-        country: "India",
+        institution: "Cochin University of Science and Technology, Kochi",
       },
       {
         id: 2,
-        institution: "National Centre for Polar and Ocean Research",
-        city: "Vasco da Gama",
-        country: "India",
+        institution: "National Centre for Polar and Ocean Research, Vasco da Gama",
       },
     ],
     authors: [
@@ -79,19 +73,16 @@ function buildValidAbstractPayload(): {
 }
 
 test("parseAffiliationText handles structured segments cleanly", () => {
-  const four = parseAffiliationText(
+  const withDept = parseAffiliationText(
     "Dept of Atmospheric Science, CUSAT, Kochi, India",
     1
   );
-  assert.equal(four.department, "Dept of Atmospheric Science");
-  assert.equal(four.institution, "CUSAT");
-  assert.equal(four.city, "Kochi");
-  assert.equal(four.country, "India");
+  assert.equal(withDept.department, "Dept of Atmospheric Science");
+  assert.equal(withDept.institution, "CUSAT, Kochi, India");
 
-  const two = parseAffiliationText("NCPOR, Goa", 2);
-  assert.equal(two.department, undefined);
-  assert.equal(two.institution, "NCPOR");
-  assert.equal(two.city, "Goa");
+  const instOnly = parseAffiliationText("NCPOR, Goa", 2);
+  assert.equal(instOnly.department, undefined);
+  assert.equal(instOnly.institution, "NCPOR, Goa");
 });
 
 test("formatAffiliationParts renders multi-line PDF/preview lines", () => {
@@ -99,13 +90,11 @@ test("formatAffiliationParts renders multi-line PDF/preview lines", () => {
     {
       id: 1,
       department: "School of Marine Sciences",
-      institution: "CUSAT",
-      city: "Kochi",
-      country: "India",
+      institution: "CUSAT, Kochi",
     },
   ]);
   const parts = formatAffiliationParts(affs[0]);
-  assert.deepEqual(parts.lines, ["School of Marine Sciences", "CUSAT", "Kochi, India"]);
+  assert.deepEqual(parts.lines, ["School of Marine Sciences", "CUSAT, Kochi"]);
 });
 
 test("normalizeAuthors & legacy guards reject raw [] strings", () => {
@@ -131,7 +120,7 @@ test("abstractSchema validates strict bounds and catches invalid inputs", () => 
 
   // Unused affiliation fails
   const unusedAff = buildValidAbstractPayload();
-  unusedAff.affiliations.push({ id: 3, institution: "Unused Inst", city: "Goa" });
+  unusedAff.affiliations.push({ id: 3, institution: "Unused Inst, Goa" });
   const unusedRes = abstractSchema.safeParse(unusedAff);
   assert.equal(unusedRes.success, false);
 
@@ -168,7 +157,7 @@ test("tryParseLegacyCombinedText parses unambiguous legacy rows safely", () => {
   assert.ok(parsed);
   assert.equal(parsed.authors.length, 2);
   assert.equal(parsed.authors[0].isPresenting, true);
-  assert.equal(parsed.affiliations[0].institution, "CUSAT");
+  assert.equal(parsed.affiliations[0].institution, "CUSAT, Kochi, India");
   assert.equal(tryParseLegacyCombinedText("Some unformatted free text"), null);
 });
 

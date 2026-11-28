@@ -1,4 +1,3 @@
-import { Readable } from "stream";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { SITE_CONFIG, getRegistrationProgress } from "@/config/site";
@@ -7,7 +6,7 @@ import {
   formatAuthorsWithSuperscripts,
   getPresentingAuthorName,
 } from "@/lib/abstract-format";
-import { renderAbstractVolumeStream } from "@/lib/pdf/abstractVolume";
+import { renderAbstractVolumeBuffer } from "@/lib/pdf/abstractVolume";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
@@ -154,26 +153,35 @@ export async function GET(request: NextRequest) {
   }));
 
   const startingPageNumber = singleUserId ? 1 : sliceStart + 1;
-  const nodeStream = await renderAbstractVolumeStream(mapped, {
-    conferenceDates: settings.importantDates.conferenceDates,
-    startingPageNumber,
-  });
-  const webStream = Readable.toWeb(nodeStream as Readable) as ReadableStream<Uint8Array>;
 
-  const today = new Date().toISOString().slice(0, 10);
-  const regId = abstracts[0]?.user.registrationCode || "Registration";
-  const filename = singleUserId
-    ? `${SITE_CONFIG.shortName}_${regId}_Abstract.pdf`
-    : totalParts > 1
-    ? `${SITE_CONFIG.shortName}_Abstract_Volume_${today}_Part-${partParam}-of-${totalParts}.pdf`
-    : `${SITE_CONFIG.shortName}_Abstract_Volume_${today}.pdf`;
+  try {
+    const pdfBuffer = await renderAbstractVolumeBuffer(mapped, {
+      conferenceDates: settings.importantDates.conferenceDates,
+      startingPageNumber,
+    });
 
-  return new NextResponse(webStream, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "no-store",
-    },
-  });
+    const today = new Date().toISOString().slice(0, 10);
+    const regId = abstracts[0]?.user.registrationCode || "Registration";
+    const filename = singleUserId
+      ? `${SITE_CONFIG.shortName}_${regId}_Abstract.pdf`
+      : totalParts > 1
+      ? `${SITE_CONFIG.shortName}_Abstract_Volume_${today}_Part-${partParam}-of-${totalParts}.pdf`
+      : `${SITE_CONFIG.shortName}_Abstract_Volume_${today}.pdf`;
+
+    return new NextResponse(new Uint8Array(pdfBuffer), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Length": String(pdfBuffer.length),
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch (error) {
+    console.error("Admin PDF export error:", error);
+    return NextResponse.json(
+      { error: "Unable to generate PDF export right now. Please try again." },
+      { status: 500 }
+    );
+  }
 }
