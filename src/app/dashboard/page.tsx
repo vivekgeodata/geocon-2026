@@ -151,7 +151,7 @@ export default function DashboardPage() {
                   Registration Confirmed — ID: {data.user.registrationCode || "GEOCON26"}
                 </h2>
                 <p className="text-sm text-emerald-900">
-                  Your fee payment has been verified by the Local Organising Committee. Download your
+                  Your fees payment has been verified by the Local Organising Committee. Download your
                   official acknowledgement PDF below.
                 </p>
               </div>

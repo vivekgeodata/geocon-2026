@@ -68,7 +68,7 @@ export const SITE_CONFIG = {
       "CUSAT-NCPOR Centre for Polar Sciences",
       "Geo-Marine Society (GeMS)",
     ],
-    university: "Cochin University of Science and Technology (CUSAT), Kerala",
+    university: "Cochin University of Science and Technology (CUSAT), Kochi, Keralam",
     nationalCentres: [
       "National Centre for Polar and Ocean Research (NCPOR_MOES), Goa",
       "Indian National Centre for Ocean Information Services (INCOIS_MOES), Hyderabad",
@@ -246,7 +246,7 @@ export function getRegistrationProgress(
       "Payment details submitted. Submit your abstract below to complete your registration.";
   } else if (stage === "PAYMENT_PENDING") {
     statusMessage =
-      "Abstract submitted! Complete your fee payment and enter your transaction details below.";
+      "Abstract submitted! Complete your fees payment and enter your transaction details below.";
   }
 
   return {

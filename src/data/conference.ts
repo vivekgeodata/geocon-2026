@@ -291,7 +291,7 @@ export const ABSTRACT_GUIDELINES = {
 export const ABOUT_KOCHI = {
   title: "About Kochi — Queen of the Arabian Sea",
   subtitle: "Host City · Ernakulam, Keralam",
-  imageSrc: "/images/about-kochi.jpg",
+  imageSrc: "/images/about-kochi.jpeg",
   imageAlt: "Marine Drive walkway along the Kochi backwaters in Ernakulam, Kerala",
   paragraphs: [
     "Kochi, popularly known as Cochin, is one of the most prominent and beautiful cities in Kerala, situated along the southwest coast of India bordering the Arabian Sea. Often referred to as the Queen of the Arabian Sea, Kochi has a long history of maritime trade, cultural exchange, and international connections. Its natural harbour made it an important trading destination for merchants from China, Arabia, Europe, and other regions. The city is famous for its historical landmarks, including Fort Kochi, Mattancherry Palace, St. Francis Church, and the iconic Chinese fishing nets. Kochi is also known for its beautiful backwaters, islands, beaches, and vibrant cultural traditions.",

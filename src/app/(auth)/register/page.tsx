@@ -99,7 +99,7 @@ export default function RegisterPage() {
             Create Your Account
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            Register to submit your abstract and complete fee verification.
+            Register to submit your abstract and complete fees verification.
           </p>
         </div>
         <BrandLogo variant="geocon" size="sm" surface="dark" className="self-start sm:self-center shrink-0" />

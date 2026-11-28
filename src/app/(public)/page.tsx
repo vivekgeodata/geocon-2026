@@ -150,7 +150,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Key Dates & Registration Fee Snapshot */}
+      {/* Key Dates & Registration Fees Snapshot */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Key Dates */}
@@ -214,7 +214,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          {/* Registration Fee */}
+          {/* Registration Fees */}
           <div className="bg-white rounded-3xl p-5 sm:p-8 border border-ice-border shadow-card space-y-5 sm:space-y-6">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-ice flex items-center justify-center">
@@ -225,7 +225,7 @@ export default async function HomePage() {
                   Participation
                 </p>
                 <h2 className="text-2xl font-heading font-extrabold text-navy">
-                  Registration Fee
+                  Registration Fees
                 </h2>
               </div>
             </div>

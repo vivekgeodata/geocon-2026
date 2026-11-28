@@ -27,15 +27,15 @@ export default async function RegistrationPage() {
   return (
     <div>
       <PageHeader
-        kicker="Participation & Fee Structure"
-        title="Registration & Fees"
+        kicker="Participation & Fees Structure"
+        title="Registration Fees"
         subtitle="Complete your registration online by submitting your abstract and entering your payment transaction details through your participant dashboard."
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
         <section className="space-y-5">
           <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
-            Registration Fee
+            Registration Fees
           </h2>
           <div className="space-y-3.5">
             {feeRows.map((row) => (
@@ -86,7 +86,7 @@ export default async function RegistrationPage() {
                 3. Pay via QR &amp; Enter Transaction ID
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed text-justify">
-                Pay your category fee using the dashboard QR code, then enter your Transaction/UTR
+                Pay your category fees using the dashboard QR code, then enter your Transaction/UTR
                 ID and payment date for verification.
               </p>
             </div>

@@ -26,7 +26,7 @@
 - **Title:** `GEOCON-2026`
 - **Headline:** `50 Years of Marine Geology at CUSAT`
 - **Subheadline:** `Advancing Earth, Ocean and Climate Sciences`
-- **Badge / CTA:** `Call for Abstracts · Deadline 5 December 2026`
+- **Badge / CTA:** `Call for Abstracts | Deadline 8 December 2026`
 - **Organisers Heading:** `JOINTLY ORGANISED BY`
 - **Organisers List:**
   - `Department of Marine Geology and Geophysics`

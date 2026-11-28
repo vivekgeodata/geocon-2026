@@ -30,8 +30,8 @@ export default async function FaqPage() {
       a: "You can edit your abstract until you submit your payment details. Once both are submitted, your registration is locked and our team will reach you shortly unless a payment issue is flagged for resubmission.",
     },
     {
-      q: "How do I pay the registration fee?",
-      a: "After logging in to your dashboard, view the exact fee for your category, scan the displayed payment QR code, and enter your Transaction/UTR ID (8–30 alphanumeric characters) along with the payment date.",
+      q: "How do I pay the registration fees?",
+      a: "After logging in to your dashboard, view the exact fees for your category, scan the displayed payment QR code, and enter your Transaction/UTR ID (8–30 alphanumeric characters) along with the payment date.",
     },
     {
       q: "What happens if my payment verification is rejected?",

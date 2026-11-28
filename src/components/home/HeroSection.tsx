@@ -56,45 +56,50 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         {/* Main Hero Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-6 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left animate-fade-up">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-gold/35 px-4 py-1.5 backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5 text-gold-light shrink-0" />
-              <span className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.2em] uppercase text-gold-light">
-                {CONFERENCE_INFO.fullName}
-              </span>
-            </div>
+            {/* Golden Jubilee Conference on Geosciences Pill & GEOCON Logo Stack */}
+            <div className="flex flex-col items-center lg:items-start gap-4">
+              <div className="flex justify-center sm:w-[440px] lg:w-[520px]">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-gold/35 px-4 py-1.5 backdrop-blur-sm shadow-sm">
+                  <Sparkles className="w-3.5 h-3.5 text-gold-light shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.2em] uppercase text-gold-light text-center">
+                    {CONFERENCE_INFO.fullName}
+                  </span>
+                </div>
+              </div>
 
-            <h1 className="flex justify-center lg:justify-start">
-              <span className="sr-only">
-                {SITE_CONFIG.brandLeft}{SITE_CONFIG.brandRight}
-              </span>
-              <BrandLogo
-                variant="geocon-white"
-                size="lg"
-                onDark
-                priority
-                displayWidth={290}
-                displayHeight={54}
-                className="sm:hidden"
-              />
-              <BrandLogo
-                variant="geocon-white"
-                size="lg"
-                onDark
-                priority
-                displayWidth={440}
-                displayHeight={81}
-                className="hidden sm:inline-flex lg:hidden"
-              />
-              <BrandLogo
-                variant="geocon-white"
-                size="lg"
-                onDark
-                priority
-                displayWidth={520}
-                displayHeight={96}
-                className="hidden lg:inline-flex"
-              />
-            </h1>
+              <h1 className="flex justify-center lg:justify-start">
+                <span className="sr-only">
+                  {SITE_CONFIG.brandLeft}{SITE_CONFIG.brandRight}
+                </span>
+                <BrandLogo
+                  variant="geocon-white"
+                  size="lg"
+                  onDark
+                  priority
+                  displayWidth={290}
+                  displayHeight={54}
+                  className="sm:hidden"
+                />
+                <BrandLogo
+                  variant="geocon-white"
+                  size="lg"
+                  onDark
+                  priority
+                  displayWidth={440}
+                  displayHeight={81}
+                  className="hidden sm:inline-flex lg:hidden"
+                />
+                <BrandLogo
+                  variant="geocon-white"
+                  size="lg"
+                  onDark
+                  priority
+                  displayWidth={520}
+                  displayHeight={96}
+                  className="hidden lg:inline-flex"
+                />
+              </h1>
+            </div>
 
             <div className="space-y-2 max-w-2xl mx-auto lg:mx-0">
               <p className="text-xl sm:text-3xl font-heading font-bold text-white leading-snug">
@@ -116,7 +121,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
               <div className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3.5 py-2 backdrop-blur-sm shadow-sm">
                 <MapPin className="w-4 h-4 text-teal-light shrink-0" />
                 <span className="text-xs sm:text-sm font-semibold text-slate-200">
-                  Lakeside Campus (CUSAT), Kochi, Kerala
+                  Lakeside Campus (CUSAT), Kochi, Keralam
                 </span>
               </div>
             </div>
@@ -128,7 +133,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
                 className="btn-touch w-full sm:w-auto max-w-sm sm:max-w-none rounded-full bg-gold-gradient px-4 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-base text-navy shadow-lg hover:scale-[1.02]"
               >
                 <span className="sm:hidden">Abstracts &middot; Due {deadlineLabel}</span>
-                <span className="hidden sm:inline">Call for Abstracts &middot; Deadline {deadlineLabel}</span>
+                <span className="hidden sm:inline">Call for Abstracts | Deadline {deadlineLabel}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
             </div>

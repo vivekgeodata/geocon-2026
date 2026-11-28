@@ -201,7 +201,7 @@ export function PaymentSection({
           </div>
           <div>
             <h2 className="text-lg sm:text-xl font-heading font-extrabold text-navy">
-              Registration Fee &amp; Payment Details
+              Registration Fees &amp; Payment Details
             </h2>
             <p className="text-xs text-slate-500">
               Category: {CATEGORY_LABELS[category as ParticipantCategory] || category}
@@ -211,7 +211,7 @@ export function PaymentSection({
 
         <div className="rounded-2xl bg-navy text-white px-5 py-3 text-right">
           <div className="text-[11px] font-heading uppercase tracking-wider text-gold">
-            Applicable Fee
+            Applicable Fees
           </div>
           <div className="text-xl font-heading font-extrabold">INR {expectedFee}/-</div>
         </div>
@@ -382,7 +382,7 @@ export function PaymentSection({
                     type="text"
                     readOnly
                     value={`INR ${expectedFee}/-`}
-                    aria-label="Amount paid based on category fee"
+                    aria-label="Amount paid based on category fees"
                     className="input-touch bg-ice-soft font-heading font-bold text-navy cursor-not-allowed"
                   />
                 </div>
