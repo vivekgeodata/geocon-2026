@@ -232,9 +232,17 @@ export const ABOUT_COPY = {
       "The Department traces its academic journey to 1976 as a division under School of Marine Sciences, with the commencement of the Master Programme in Marine Geology, followed by the introduction of the Master Programme in Marine Geophysics in 1992 and attained its departmental status in 1996. Over the past five decades, it has evolved into a dynamic centre of interdisciplinary teaching, advanced research and scientific innovation. Its major research interests encompass marine geosciences, coastal and ocean processes, marine mineral resources, geodynamics, geohazards, climate change and ocean–earth interactions. Supported by modern laboratories, advanced analytical and geophysical facilities, externally funded research projects and strong institutional collaborations, the Department continues to contribute to the advancement of marine science and technology.",
     ],
     milestones: [
-      { year: "1976", label: "M.Sc. Marine Geology begins", featured: false },
-      { year: "1992", label: "M.Sc. Marine Geophysics introduced", featured: false },
-      { year: "1996", label: "Attained departmental status", featured: false },
+      {
+        year: "1976",
+        label: "Master’s Programme in Marine Geology established under School of Marine Sciences",
+        featured: false,
+      },
+      {
+        year: "1992",
+        label: "Master’s Programme in Marine Geophysics Introduced",
+        featured: false,
+      },
+      { year: "1996", label: "Attained Departmental Status", featured: false },
       { year: "2026", label: "Golden Jubilee of M.Sc. Marine Geology", featured: true },
     ],
   },
