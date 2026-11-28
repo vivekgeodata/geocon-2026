@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Globe, Mail, MapPin } from "lucide-react";
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { InstitutionalLogos } from "./InstitutionalLogos";
@@ -53,7 +53,27 @@ export function Footer({ venueAddress }: { venueAddress?: string } = {}) {
                 <Globe className="w-4 h-4 text-gold shrink-0" />
                 <span>{SITE_CONFIG.websiteDisplay}</span>
               </a>
-              <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
+              <div className="space-y-1.5 pt-1">
+                <p className="text-[11px] font-heading font-bold tracking-[0.18em] uppercase text-gold/90">
+                  Inquiries
+                </p>
+                {SITE_CONFIG.inquiries.map((person) => (
+                  <div key={person.phone} className="flex items-start gap-2 text-xs text-slate-200">
+                    <Phone className="w-3.5 h-3.5 text-gold shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-semibold text-white">{person.role}:</span>{" "}
+                      <span>{person.name}</span>{" "}
+                      <a
+                        href={`tel:${person.phone.replace(/\s+/g, "")}`}
+                        className="text-gold-light hover:text-gold font-semibold whitespace-nowrap transition"
+                      >
+                        {person.phone}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed text-justify">
                 <MapPin className="w-4 h-4 text-teal-light shrink-0 mt-0.5" />
                 <span>{resolvedAddress}</span>
               </p>

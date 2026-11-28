@@ -287,3 +287,28 @@ export const ABSTRACT_GUIDELINES = {
   technicalNote:
     "The Technical Committee shall decide the final scientific programme, as abstracts will be accepted based on merit and content.",
 };
+
+export const ABOUT_KOCHI = {
+  title: "About Kochi — Queen of the Arabian Sea",
+  subtitle: "Host City · Ernakulam, Keralam",
+  imageSrc: "/images/about-kochi.jpg",
+  imageAlt: "Marine Drive walkway along the Kochi backwaters in Ernakulam, Kerala",
+  paragraphs: [
+    "Kochi, popularly known as Cochin, is one of the most prominent and beautiful cities in Kerala, situated along the southwest coast of India bordering the Arabian Sea. Often referred to as the Queen of the Arabian Sea, Kochi has a long history of maritime trade, cultural exchange, and international connections. Its natural harbour made it an important trading destination for merchants from China, Arabia, Europe, and other regions. The city is famous for its historical landmarks, including Fort Kochi, Mattancherry Palace, St. Francis Church, and the iconic Chinese fishing nets. Kochi is also known for its beautiful backwaters, islands, beaches, and vibrant cultural traditions.",
+    "Apart from its historical significance, Kochi has developed into a major commercial and industrial centre in South India. It is home to important institutions and facilities such as Cochin Port, Cochin Shipyard, Infopark, and SmartCity Kochi. The city also plays a significant role in marine research, fisheries, shipping, tourism, and international trade. Kochi has excellent connectivity through roadways, railways, waterways, and Cochin International Airport. With its combination of natural beauty, historical importance, modern infrastructure, and educational opportunities, Kochi stands as one of Kerala's most significant urban centres.",
+  ],
+  connectivity: [
+    {
+      mode: "Air",
+      detail: "Cochin International Airport (COK) — ~30 km, world's first fully solar-powered airport",
+    },
+    {
+      mode: "Rail",
+      detail: "Ernakulam Junction (ERS) & Ernakulam Town (ERN) — major national rail terminals",
+    },
+    {
+      mode: "Local Transit",
+      detail: "Kochi Metro, Kochi Water Metro, ferries, and city road network (NH 66 & NH 544)",
+    },
+  ],
+};

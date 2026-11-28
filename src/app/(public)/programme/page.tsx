@@ -52,7 +52,7 @@ export default function ProgrammePage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-14 space-y-5 sm:space-y-6">
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start sm:items-center gap-3 text-sm text-amber-900">
           <Sparkles className="w-5 h-5 text-gold shrink-0 mt-0.5 sm:mt-0" />
-          <span>
+          <span className="text-justify">
             This is a tentative programme outline. Final scientific sessions and presentation slots
             will be decided by the Technical Committee.
           </span>

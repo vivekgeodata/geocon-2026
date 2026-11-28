@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Mail, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { ABSTRACT_GUIDELINES, CONFERENCE_INFO } from "@/data/conference";
 import { getSiteSettings } from "@/lib/settings";
@@ -37,7 +37,7 @@ export default async function CallForAbstractsPage() {
           <div className="lg:col-span-8 space-y-6">
             <div className="rounded-2xl bg-amber-50 border border-gold p-4 sm:p-5 flex items-start gap-3 text-amber-950">
               <AlertCircle className="w-5 h-5 text-gold-dark shrink-0 mt-0.5" />
-              <div className="text-sm leading-relaxed">
+              <div className="text-sm leading-relaxed text-justify">
                 <strong className="font-heading font-bold">Website-Only Submission:</strong>{" "}
                 {ABSTRACT_GUIDELINES.onlineOnlyNote}
               </div>
@@ -65,7 +65,7 @@ export default async function CallForAbstractsPage() {
               ))}
             </div>
 
-            <div className="bg-ice rounded-2xl p-6 border-l-4 border-teal text-slate-700 italic text-sm sm:text-base">
+            <div className="bg-ice rounded-2xl p-6 border-l-4 border-teal text-slate-700 italic text-sm sm:text-base text-justify">
               {ABSTRACT_GUIDELINES.technicalNote}
             </div>
           </div>
@@ -88,7 +88,7 @@ export default async function CallForAbstractsPage() {
               <h3 className="font-heading font-bold text-navy text-base">
                 Submit via Website Portal Only
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed text-justify">
                 Register an account, verify your email OTP, and submit your abstract and payment
                 details strictly through your dashboard before the deadline. You can edit your
                 abstract until you submit your payment details. Once both are submitted, your
@@ -108,6 +108,26 @@ export default async function CallForAbstractsPage() {
                 <Mail className="w-3.5 h-3.5 text-teal" />
                 Inquiries: {CONFERENCE_INFO.email}
               </a>
+              <div className="rounded-2xl bg-ice-soft border border-ice-border p-3.5 space-y-2">
+                <p className="text-[11px] font-heading font-bold uppercase tracking-[0.18em] text-teal">
+                  Conference Inquiries
+                </p>
+                {SITE_CONFIG.inquiries.map((person) => (
+                  <div key={person.phone} className="flex items-start gap-2 text-xs text-navy">
+                    <Phone className="w-3.5 h-3.5 text-teal shrink-0 mt-0.5" />
+                    <div className="leading-snug">
+                      <span className="font-bold">{person.role}:</span> {person.name}
+                      <br />
+                      <a
+                        href={`tel:${person.phone.replace(/\s+/g, "")}`}
+                        className="font-semibold text-teal hover:underline"
+                      >
+                        {person.phone}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

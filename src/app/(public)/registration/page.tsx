@@ -64,7 +64,7 @@ export default async function RegistrationPage() {
               <h4 className="font-heading font-bold text-navy text-sm">
                 1. Account &amp; OTP Verification
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed text-justify">
                 Create an account with your category and verify your email using the 6-digit OTP.
               </p>
             </div>
@@ -73,7 +73,7 @@ export default async function RegistrationPage() {
               <h4 className="font-heading font-bold text-navy text-sm">
                 2. Submit Your Abstract
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed text-justify">
                 Submit strictly through the website portal (title, structured affiliations &amp;
                 authors, corresponding author email, Oral/Poster mode, ~{SITE_CONFIG.abstractWordGuidelines.target}-word text, and 3–6 keywords).
                 You can edit your abstract until you submit your payment details. Once both are
@@ -85,7 +85,7 @@ export default async function RegistrationPage() {
               <h4 className="font-heading font-bold text-navy text-sm">
                 3. Pay via QR &amp; Enter Transaction ID
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed text-justify">
                 Pay your category fee using the dashboard QR code, then enter your Transaction/UTR
                 ID and payment date for verification.
               </p>

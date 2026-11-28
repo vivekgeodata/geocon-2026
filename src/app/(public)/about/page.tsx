@@ -44,7 +44,7 @@ export default function AboutPage() {
                   {ABOUT_COPY.cusat.title}
                 </h2>
               </div>
-              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
+              <p className="text-slate-700 leading-relaxed text-sm sm:text-base text-justify">
                 {ABOUT_COPY.cusat.body}
               </p>
             </div>
@@ -62,7 +62,7 @@ export default function AboutPage() {
                   {ABOUT_COPY.school.title}
                 </h2>
               </div>
-              <p className="text-slate-700 leading-relaxed text-sm sm:text-base">
+              <p className="text-slate-700 leading-relaxed text-sm sm:text-base text-justify">
                 {ABOUT_COPY.school.body}
               </p>
             </div>
@@ -91,7 +91,7 @@ export default function AboutPage() {
             />
           </div>
 
-          <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base max-w-4xl">
+          <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base text-justify">
             {ABOUT_COPY.department.paragraphs.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}

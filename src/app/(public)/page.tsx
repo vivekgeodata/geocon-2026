@@ -35,7 +35,7 @@ export default async function HomePage() {
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-navy leading-tight">
               {GOLDEN_JUBILEE_COPY.heading}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{GOLDEN_JUBILEE_COPY.story}</p>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed text-justify">{GOLDEN_JUBILEE_COPY.story}</p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
               <Link
                 href="/golden-jubilee"

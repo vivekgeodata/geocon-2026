@@ -71,6 +71,42 @@ export default function CommitteesPage() {
           </div>
         </section>
 
+        {/* Advisory Committee */}
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ice-border pb-4">
+            <div>
+              <p className="text-xs font-heading font-bold uppercase tracking-[0.22em] text-teal">
+                National &amp; Institutional Experts
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy mt-1 flex items-center gap-2.5">
+                <Users className="w-6 h-6 text-teal shrink-0" />
+                Advisory Committee
+              </h2>
+            </div>
+            <span className="self-start sm:self-auto rounded-full bg-white border border-ice-border text-navy px-3.5 py-1 text-xs font-heading font-bold uppercase tracking-wider shadow-sm">
+              {ADVISORY_MEMBERS.length} Members
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {ADVISORY_MEMBERS.map((member) => (
+              <div
+                key={member.name}
+                className="group relative bg-white rounded-2xl p-5 border border-ice-border border-l-4 border-l-gold shadow-soft hover:shadow-card hover:border-gold/30 transition-all duration-200 flex flex-col justify-center space-y-1"
+              >
+                <h3 className="font-heading font-extrabold text-navy text-sm sm:text-base leading-snug break-words">
+                  {member.name}
+                </h3>
+                {member.designation && (
+                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words">
+                    {member.designation}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Local Organising Committee — v3 Hierarchy & Members */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ice-border pb-4">
@@ -116,42 +152,6 @@ export default function CommitteesPage() {
           </div>
         </section>
 
-        {/* Advisory Committee */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ice-border pb-4">
-            <div>
-              <p className="text-xs font-heading font-bold uppercase tracking-[0.22em] text-teal">
-                National &amp; Institutional Experts
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy mt-1 flex items-center gap-2.5">
-                <Users className="w-6 h-6 text-teal shrink-0" />
-                Advisory Committee
-              </h2>
-            </div>
-            <span className="self-start sm:self-auto rounded-full bg-white border border-ice-border text-navy px-3.5 py-1 text-xs font-heading font-bold uppercase tracking-wider shadow-sm">
-              {ADVISORY_MEMBERS.length} Members
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {ADVISORY_MEMBERS.map((member) => (
-              <div
-                key={member.name}
-                className="group relative bg-white rounded-2xl p-5 border border-ice-border border-l-4 border-l-gold shadow-soft hover:shadow-card hover:border-gold/30 transition-all duration-200 flex flex-col justify-center space-y-1"
-              >
-                <h3 className="font-heading font-extrabold text-navy text-sm sm:text-base leading-snug break-words">
-                  {member.name}
-                </h3>
-                {member.designation && (
-                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words">
-                    {member.designation}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Technical Committee */}
         <section className="bg-white rounded-3xl p-6 sm:p-8 border border-ice-border shadow-soft space-y-3">
           <div className="flex items-center gap-2.5">
@@ -162,7 +162,7 @@ export default function CommitteesPage() {
               Technical Committee
             </h2>
           </div>
-          <p className="text-sm text-slate-700 leading-relaxed">
+          <p className="text-sm text-slate-700 leading-relaxed text-justify">
             As stated in the GEOCON-2026 Call for Abstracts, the Technical Committee
             reviews all submitted abstracts for scientific merit and content and
             finalises the technical programme and oral/poster assignments.

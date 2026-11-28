@@ -1,7 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
-import { Calendar, MapPin, BellRing, CheckSquare } from "lucide-react";
+import Image from "next/image";
+import { Calendar, MapPin, BellRing, CheckSquare, Compass, Plane, Train, Navigation } from "lucide-react";
 import { getSiteSettings } from "@/lib/settings";
+import { ABOUT_KOCHI } from "@/data/conference";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { NoBreakUniversity } from "@/components/ui/NoBreakUniversity";
 
@@ -106,14 +108,74 @@ export default async function ImportantDatesPage() {
             <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
               {importantDates.venueName}
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed text-justify">
               <NoBreakUniversity text={importantDates.venueAddress} />
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 leading-relaxed text-justify">
               Located on the scenic Cochin backwaters along Foreshore Road, Ernakulam, with easy
               access to Ernakulam Junction railway station, Kochi Metro, and Cochin International
               Airport.
             </p>
+          </div>
+        </section>
+
+        {/* About Kochi Section */}
+        <section className="bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-5 order-2 lg:order-1 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-[0.2em] text-teal">
+                    <Compass className="w-4 h-4 shrink-0" />
+                    {ABOUT_KOCHI.subtitle}
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
+                    {ABOUT_KOCHI.title}
+                  </h2>
+                </div>
+
+                <div className="space-y-3.5 text-slate-700 text-sm sm:text-base leading-relaxed text-justify">
+                  {ABOUT_KOCHI.paragraphs.map((paragraph) => (
+                    <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <p className="text-xs font-heading font-bold uppercase tracking-wider text-navy mb-2.5">
+                  Connectivity &amp; Transit
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {ABOUT_KOCHI.connectivity.map((item) => {
+                    const ModeIcon =
+                      item.mode === "Air" ? Plane : item.mode === "Rail" ? Train : Navigation;
+                    return (
+                      <div
+                        key={item.mode}
+                        className="rounded-2xl bg-ice-soft border border-ice-border p-3.5 space-y-1.5"
+                      >
+                        <div className="inline-flex items-center gap-1.5 text-xs font-heading font-extrabold uppercase tracking-wider text-teal">
+                          <ModeIcon className="w-3.5 h-3.5 shrink-0" />
+                          {item.mode}
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">{item.detail}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[380px] lg:min-h-full order-1 lg:order-2 bg-ice-soft">
+              <Image
+                src={ABOUT_KOCHI.imageSrc}
+                alt={ABOUT_KOCHI.imageAlt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover object-center"
+                quality={85}
+              />
+            </div>
           </div>
         </section>
       </div>

@@ -116,7 +116,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
               <div className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3.5 py-2 backdrop-blur-sm shadow-sm">
                 <MapPin className="w-4 h-4 text-teal-light shrink-0" />
                 <span className="text-xs sm:text-sm font-semibold text-slate-200">
-                  CUSAT, Kochi, Kerala
+                  Lakeside Campus (CUSAT), Kochi, Kerala
                 </span>
               </div>
             </div>
@@ -159,7 +159,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         </div>
 
         {/* Jointly Organised By Frosted Glass Strip */}
-        <div className="rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-sm p-4 sm:p-6 max-w-5xl mx-auto lg:mx-0 text-center lg:text-left space-y-1.5">
+        <div className="w-full rounded-2xl bg-white/[0.05] border border-white/10 backdrop-blur-sm p-4 sm:p-6 text-center lg:text-left space-y-1.5">
           <p className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.24em] uppercase text-gold-light">
             {SITE_CONFIG.organiserLines.label}
           </p>
@@ -179,7 +179,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
             ))}
           </p>
           <p className="text-xs sm:text-sm font-heading font-bold text-white leading-snug pt-0.5">
-            {SITE_CONFIG.organiserLines.university} &amp;
+            {SITE_CONFIG.organiserLines.university}
           </p>
           <div className="space-y-0.5 pt-0.5">
             {SITE_CONFIG.organiserLines.nationalCentres.map((centre) => (

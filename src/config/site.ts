@@ -45,6 +45,10 @@ export const SITE_CONFIG = {
   websiteDisplay: "www.geoconcusat.in",
   websiteUrl: "https://www.geoconcusat.in",
   contactEmail: "geocon.cusat@gmail.com",
+  inquiries: [
+    { role: "Convenor", name: "Prof. (Dr.) Sunil P.S.", phone: "+91 98698 01448" },
+    { role: "Secretary", name: "Dr. Naveen P.U.", phone: "+91 96567 69939" },
+  ],
   smtpFromDefault: "GEOCON-2026 Local Organising Committee <geocon.cusat@gmail.com>",
   spamNotice:
     "Can't find our email? Please check your Spam or Junk folder and mark geocon.cusat@gmail.com as 'Not spam'.",

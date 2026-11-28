@@ -65,7 +65,7 @@ export default async function FaqPage() {
               <HelpCircle className="w-5 h-5 text-teal shrink-0 mt-0.5" />
               <span>{item.q}</span>
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed pl-7">{item.a}</p>
+            <p className="text-sm text-slate-600 leading-relaxed pl-7 text-justify">{item.a}</p>
           </div>
         ))}
       </div>

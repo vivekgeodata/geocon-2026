@@ -26,7 +26,7 @@ export function PageHeader({
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-3 max-w-3xl text-sm sm:text-base text-slate-200 leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed text-justify">
               {subtitle}
             </p>
           )}

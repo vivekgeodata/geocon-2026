@@ -21,26 +21,28 @@ export default function ThemesPage() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-7 sm:space-y-10">
-        {/* Quick Jump Theme Navigator */}
-        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-ice-border shadow-soft space-y-3">
+        {/* Quick Jump Theme Navigator — Symmetrically Aligned Grid */}
+        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-ice-border shadow-soft space-y-4">
           <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-[0.2em] text-teal">
             <Layers className="w-4 h-4 shrink-0" /> Jump to a Focal Theme
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
             {FOCAL_THEMES.map((t) => (
               <a
                 key={t.number}
                 href={`#theme-${t.number}`}
-                className="inline-flex items-center gap-2 min-h-[38px] sm:min-h-[34px] rounded-full bg-ice-soft hover:bg-navy hover:text-white border border-ice-border px-3 sm:px-3.5 py-1.5 text-xs font-heading font-bold text-navy transition max-w-full"
+                className="group flex items-center gap-3 rounded-2xl bg-ice-soft hover:bg-navy hover:text-white border border-ice-border px-3.5 py-2.5 transition duration-200"
               >
                 <span
-                  className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center text-white shrink-0 ${
+                  className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white shrink-0 shadow-sm ${
                     t.accent === "teal" ? "bg-teal" : "bg-navy"
-                  }`}
+                  } group-hover:bg-gold group-hover:text-navy`}
                 >
                   {t.number}
                 </span>
-                <span className="truncate max-w-[200px] sm:max-w-xs">{t.title}</span>
+                <span className="text-xs sm:text-[13px] font-heading font-bold text-navy group-hover:text-white line-clamp-1 leading-snug">
+                  {t.title}
+                </span>
               </a>
             ))}
           </div>
@@ -130,7 +132,7 @@ export default function ThemesPage() {
             <h3 className="text-2xl sm:text-3xl font-heading font-extrabold">
               Submit Your Abstract Online
             </h3>
-            <p className="text-sm text-slate-300 max-w-xl">
+            <p className="text-sm text-slate-300 text-justify">
               Prepare an abstract of about 300 words under any of the 9 focal themes and submit
               directly through your participant dashboard.
             </p>

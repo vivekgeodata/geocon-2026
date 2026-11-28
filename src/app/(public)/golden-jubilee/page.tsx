@@ -2,134 +2,135 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Camera, Sparkles } from "lucide-react";
 import { GOLDEN_JUBILEE_COPY } from "@/data/conference";
-import { BrandLogo } from "@/components/ui/BrandLogo";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 export const metadata: Metadata = {
   title: "Golden Jubilee",
   description:
-    "50 Years of Marine Geology at CUSAT (1976–2026), Patrons, and the GEOCON-2026 Advisory Committee.",
+    "50 Years of Marine Geology at CUSAT (1976–2026) — celebrating five decades of academic excellence, research accomplishments, and Golden Jubilee curtain raiser moments.",
 };
+
+const GOLDEN_JUBILEE_GALLERY = [
+  {
+    src: "/images/golden_jubilee/Photo_2.jpg.jpeg",
+    alt: "Dignitaries addressing the MG @ 50 Golden Jubilee Inaugural and Curtain Raiser Ceremony at CUSAT",
+    caption: "Inaugural & Keynote Addresses — MG @ 50 Curtain Raiser Ceremony",
+  },
+  {
+    src: "/images/golden_jubilee/Photo_3.jpg.jpeg",
+    alt: "Felicitation of founding faculty and gathering of alumni, faculty, and students at the Golden Jubilee Ceremony",
+    caption: "Felicitation of Founding Faculty & Gathering of Alumni, Scholars, and Guests",
+  },
+];
 
 export default function GoldenJubileePage() {
   return (
-    <div className="bg-navy text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-14">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-10">
-            <div className="text-7xl sm:text-9xl font-heading font-extrabold text-gold-gradient leading-none">
-              50
-            </div>
-            <div className="space-y-2">
-              <h1 className="text-xl sm:text-3xl font-heading font-extrabold tracking-wide uppercase text-white leading-tight max-w-md">
-                {GOLDEN_JUBILEE_COPY.yearsText}
-              </h1>
-              <p className="text-base sm:text-lg font-heading font-semibold text-slate-300 tracking-widest">
-                {GOLDEN_JUBILEE_COPY.span}
-              </p>
-            </div>
-          </div>
+    <div className="bg-ice-soft/50">
+      <PageHeader
+        kicker={`Golden Jubilee · ${GOLDEN_JUBILEE_COPY.span}`}
+        title="50 Years of Marine Geology at CUSAT"
+        subtitle="Celebrating five decades of academic excellence, pioneering marine geoscience research, and contributions to society."
+      />
 
-          <div className="flex items-center justify-start md:justify-end shrink-0">
-            <div className="rounded-full bg-white/5 p-2 border border-gold/35 shadow-2xl">
-              <BrandLogo variant="dept" size="md" surface="dark" shine subtleGlow className="sm:hidden" displayWidth={96} displayHeight={96} />
-              <BrandLogo variant="dept" size="lg" surface="dark" shine subtleGlow className="hidden sm:inline-flex" displayWidth={132} displayHeight={132} />
-            </div>
-          </div>
-        </div>
-
-        {/* Golden Jubilee Curtain Raiser Photo */}
-        <figure className="rounded-3xl overflow-hidden border border-gold/40 shadow-card bg-navy-dark/60">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-10 sm:space-y-14">
+        {/* Featured Curtain Raiser Photo */}
+        <figure className="rounded-3xl overflow-hidden border border-ice-border shadow-card bg-white">
           <Image
             src={GOLDEN_JUBILEE_COPY.bannerSrc}
             alt={GOLDEN_JUBILEE_COPY.bannerAlt}
             width={1280}
             height={720}
-            quality={82}
-            sizes="(max-width: 768px) 100vw, 1152px"
+            quality={85}
+            priority
+            sizes="(max-width: 768px) 100vw, 1280px"
             className="w-full h-auto max-h-[540px] object-cover object-center"
           />
         </figure>
 
-        <div className="space-y-5 max-w-4xl">
-          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-white">
+        {/* Golden Jubilee Story */}
+        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-ice-border shadow-soft space-y-4">
+          <div className="inline-flex items-center gap-2 text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">
+            <Sparkles className="w-4 h-4 text-gold-dark shrink-0" />
+            Golden Jubilee Milestone · {GOLDEN_JUBILEE_COPY.span}
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
             {GOLDEN_JUBILEE_COPY.heading}
           </h2>
-          <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-700 leading-relaxed text-justify">
             {GOLDEN_JUBILEE_COPY.story}
           </p>
-        </div>
+        </section>
 
-        {/* Patrons & Advisory Committee */}
-        <div className="bg-white text-navy rounded-3xl p-8 sm:p-10 shadow-2xl space-y-8">
-          <div className="space-y-5">
-            <p className="text-xs sm:text-sm font-heading font-extrabold tracking-[0.28em] uppercase text-teal">
-              Patrons
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {GOLDEN_JUBILEE_COPY.patrons.map((patron) => (
-                <div key={patron.name} className="flex items-start gap-4">
-                  <span className="mt-1.5 w-5 h-5 rounded-full bg-gold shrink-0" />
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-heading font-extrabold text-navy">
-                      {patron.name}
-                    </h3>
-                    <p className="text-sm sm:text-base text-slate-600 mt-0.5">
-                      {patron.designation}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="h-px bg-ice-border" />
-
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs sm:text-sm font-heading font-extrabold tracking-[0.28em] uppercase text-teal">
-                Advisory Committee ({GOLDEN_JUBILEE_COPY.advisoryCommittee.length} Members)
+        {/* Golden Jubilee Photo Gallery */}
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ice-border pb-4">
+            <div>
+              <p className="text-xs font-heading font-bold uppercase tracking-[0.22em] text-teal">
+                30 January 2026 · School of Marine Sciences, CUSAT
               </p>
-              <Link
-                href="/committees"
-                className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-teal hover:text-navy transition"
-              >
-                View Full Committee <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {GOLDEN_JUBILEE_COPY.advisoryCommittee.slice(0, 6).map((member) => (
-                <div key={member.name} className="flex items-start gap-3">
-                  <span className="mt-1.5 w-3.5 h-3.5 rounded-full bg-teal shrink-0" />
-                  <div>
-                    <h3 className="text-sm sm:text-base font-heading font-extrabold text-navy">
-                      {member.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                      {member.designation}
-                    </p>
-                  </div>
-                </div>
-              ))}
+              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy mt-1 flex items-center gap-2.5">
+                <Camera className="w-6 h-6 text-gold-dark shrink-0" />
+                Curtain Raiser Ceremony Gallery
+              </h2>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-wrap gap-4 pt-2">
-          <Link
-            href="/themes"
-            className="inline-flex items-center gap-2 rounded-full bg-gold-gradient text-navy px-6 py-3 font-heading font-bold text-sm transition"
-          >
-            Explore the 9 Focal Themes <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-full border border-white/30 text-white px-6 py-3 font-heading font-bold text-sm hover:bg-white/10 transition"
-          >
-            Register for GEOCON-2026
-          </Link>
-        </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            {GOLDEN_JUBILEE_GALLERY.map((photo) => (
+              <figure
+                key={photo.src}
+                className="rounded-3xl overflow-hidden border border-ice-border shadow-card bg-white flex flex-col"
+              >
+                <div className="bg-ice-soft/60">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={1600}
+                    height={800}
+                    quality={85}
+                    sizes="(max-width: 1024px) 100vw, 600px"
+                    className="w-full h-auto object-contain"
+                  />
+                </div>
+                <figcaption className="px-5 py-3.5 border-t border-ice-border text-xs sm:text-sm font-heading font-semibold text-navy">
+                  {photo.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* Bottom Callout */}
+        <section className="bg-navy text-white rounded-3xl p-7 sm:p-10 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-gold-light">
+              Join the Golden Jubilee Conference
+            </p>
+            <h3 className="text-2xl sm:text-3xl font-heading font-extrabold">
+              Be Part of GEOCON-2026 at CUSAT
+            </h3>
+            <p className="text-sm text-slate-300 text-justify">
+              Explore our nine interdisciplinary focal themes and submit your abstract online to
+              join researchers, academicians, and industry leaders in Kochi.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0 w-full md:w-auto">
+            <Link
+              href="/themes"
+              className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient text-navy px-6 py-3.5 font-heading font-bold text-sm transition"
+            >
+              Explore the 9 Focal Themes <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/register"
+              className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 rounded-full border border-white/30 text-white px-6 py-3.5 font-heading font-bold text-sm hover:bg-white/10 transition"
+            >
+              Register for GEOCON-2026
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );
