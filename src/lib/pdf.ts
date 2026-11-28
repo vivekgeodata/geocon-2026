@@ -3,7 +3,10 @@ import path from "path";
 import { PDFDocument, StandardFonts, rgb, PDFFont } from "pdf-lib";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 import { BRAND_ASSETS } from "@/config/brand";
-import { formatAuthorsWithSuperscripts } from "@/lib/abstract-format";
+import {
+  formatAffiliationsLines,
+  formatAuthorsWithSuperscripts,
+} from "@/lib/abstract-format";
 
 const NAVY = rgb(11 / 255, 42 / 255, 74 / 255);
 const GOLD = rgb(200 / 255, 150 / 255, 46 / 255);
@@ -65,6 +68,8 @@ export async function generateConfirmationPdf(data: {
   abstract?: {
     title: string;
     authors: unknown;
+    affiliations?: unknown;
+    keywords?: string[];
     legacyAuthorsText?: string | null;
     mode: string;
     submittedAt: Date;
@@ -219,6 +224,13 @@ export async function generateConfirmationPdf(data: {
       "Authors",
       formatAuthorsWithSuperscripts(data.abstract.authors, data.abstract.legacyAuthorsText)
     );
+    const affLines = formatAffiliationsLines(data.abstract.affiliations);
+    if (affLines.length > 0) {
+      drawRow("Affiliations", affLines.join("; "));
+    }
+    if (Array.isArray(data.abstract.keywords) && data.abstract.keywords.length > 0) {
+      drawRow("Keywords", data.abstract.keywords.join(", "));
+    }
     drawRow("Preferred Mode", data.abstract.mode);
     drawRow("Submitted Date", data.abstract.submittedAt.toISOString().slice(0, 10));
   } else {

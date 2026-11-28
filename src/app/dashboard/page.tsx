@@ -38,6 +38,7 @@ interface DashboardPayload {
   } | null;
   settings: {
     qrImageUrl: string;
+    deadline: string;
     importantDates: {
       abstractDeadlineLabel: string;
       venueAddress?: string;
@@ -198,14 +199,16 @@ export default function DashboardPage() {
         />
 
         <AbstractForm
-          initialAbstract={data.abstract}
-          defaultEmail={data.user.email}
-          defaultName={data.user.name}
-          defaultInstitution={data.user.institution}
-          deadlinePassed={data.deadlinePassed}
-          isApproved={isApproved}
-          registrationLocked={registrationLocked}
-          hasActivePayment={Boolean(data.payment) && !isRejected}
+          profile={{
+            userId: data.user.id,
+            name: data.user.name,
+            email: data.user.email,
+            institution: data.user.institution,
+            cityCountry: data.user.cityCountry,
+          }}
+          abstract={data.abstract}
+          locked={registrationLocked || isApproved}
+          deadlineIso={data.settings.deadline}
           onSaved={loadDashboard}
         />
 

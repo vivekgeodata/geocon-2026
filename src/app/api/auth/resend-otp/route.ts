@@ -3,20 +3,28 @@ import { prisma } from "@/lib/prisma";
 import { verifySameOrigin } from "@/lib/csrf";
 import { generateNumericOtp, hashOtp } from "@/lib/crypto";
 import { sendOtpEmail } from "@/lib/email";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDbRateLimit, getClientIp } from "@/lib/rate-limit";
 import { resendOtpSchema } from "@/lib/validators";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+    return NextResponse.json(
+      { error: "Invalid request origin" },
+      { status: 403, headers: NO_STORE }
+    );
   }
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`resend-otp:${ip}`, 10, 15 * 60 * 1000);
-  if (!limit.allowed) {
+  const ipLimit = await checkDbRateLimit(`resend-otp-ip:${ip}`, 10, 15 * 60 * 1000);
+  if (!ipLimit.allowed) {
     return NextResponse.json(
-      { error: `Too many requests. Retry in ${limit.retryAfterSeconds}s.` },
-      { status: 429 }
+      { error: `Too many requests. Retry in ${ipLimit.retryAfterSeconds}s.` },
+      {
+        status: 429,
+        headers: { ...NO_STORE, "Retry-After": String(ipLimit.retryAfterSeconds) },
+      }
     );
   }
 
@@ -25,57 +33,65 @@ export async function POST(request: NextRequest) {
     const parsed = resendOtpSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message || "Invalid request" },
-        { status: 400 }
+        { error: parsed.error.issues[0]?.message || "Invalid request" },
+        { status: 400, headers: NO_STORE }
       );
     }
 
     const { email, purpose } = parsed.data;
+
+    // Keyed by email (not user.id) so non-existent emails cannot be probed via 429
+    const cooldown = await checkDbRateLimit(
+      `otp-cooldown:${purpose}:${email}`,
+      1,
+      60 * 1000
+    );
+    if (!cooldown.allowed) {
+      return NextResponse.json(
+        {
+          error: `Please wait ${cooldown.retryAfterSeconds} seconds before requesting another OTP.`,
+          retryAfterSeconds: cooldown.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { ...NO_STORE, "Retry-After": String(cooldown.retryAfterSeconds) },
+        }
+      );
+    }
+
+    const hourly = await checkDbRateLimit(
+      `otp-hourly:${purpose}:${email}`,
+      5,
+      60 * 60 * 1000
+    );
+    if (!hourly.allowed) {
+      return NextResponse.json(
+        {
+          error: "Maximum 5 OTP requests per hour reached. Please try again later.",
+          retryAfterSeconds: hourly.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { ...NO_STORE, "Retry-After": String(hourly.retryAfterSeconds) },
+        }
+      );
+    }
+
     const user = await prisma.user.findUnique({ where: { email } });
 
-    if (!user || user.role === "ADMIN") {
+    if (!user) {
+      // Constant-work dummy hash so unknown email timing matches existing email path
+      await hashOtp("000000");
       return NextResponse.json(
         { message: "If an eligible account exists, a new OTP has been dispatched." },
-        { status: 200 }
+        { status: 200, headers: NO_STORE }
       );
     }
 
-    if (purpose === "VERIFY_EMAIL" && user.isVerified) {
+    if (purpose === "SIGNUP_VERIFY" && user.isVerified) {
       return NextResponse.json(
         { error: "This account is already verified. Please log in." },
-        { status: 400 }
-      );
-    }
-
-    const latest = await prisma.otpToken.findFirst({
-      where: { userId: user.id, purpose },
-      orderBy: { createdAt: "desc" },
-    });
-
-    if (latest) {
-      const elapsedSeconds = Math.floor((Date.now() - latest.createdAt.getTime()) / 1000);
-      if (elapsedSeconds < 60) {
-        const wait = 60 - elapsedSeconds;
-        return NextResponse.json(
-          { error: `Please wait ${wait} seconds before requesting another OTP.`, retryAfterSeconds: wait },
-          { status: 429 }
-        );
-      }
-    }
-
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-    const hourlyCount = await prisma.otpToken.count({
-      where: {
-        userId: user.id,
-        purpose,
-        createdAt: { gte: oneHourAgo },
-      },
-    });
-
-    if (hourlyCount >= 5) {
-      return NextResponse.json(
-        { error: "Maximum 5 OTP attempts per hour reached. Please try again later." },
-        { status: 429 }
+        { status: 400, headers: NO_STORE }
       );
     }
 
@@ -87,7 +103,7 @@ export async function POST(request: NextRequest) {
     const otp = generateNumericOtp(6);
     const otpHash = await hashOtp(otp);
 
-    await prisma.otpToken.create({
+    const created = await prisma.otpToken.create({
       data: {
         userId: user.id,
         otpHash,
@@ -96,14 +112,29 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    await sendOtpEmail(user.email, user.name, otp, purpose);
+    try {
+      await sendOtpEmail(user.email, user.name, otp, purpose);
+    } catch (mailErr) {
+      await prisma.otpToken.update({ where: { id: created.id }, data: { used: true } });
+      console.error("Resend OTP email delivery failed:", mailErr);
+      if (purpose === "SIGNUP_VERIFY") {
+        return NextResponse.json(
+          { error: "Unable to send OTP email right now. Please try again shortly." },
+          { status: 500, headers: NO_STORE }
+        );
+      }
+      // For PASSWORD_RESET, still return generic non-enumerating message
+    }
 
-    return NextResponse.json({
-      message: "A new 6-digit OTP has been sent to your email.",
-      cooldownSeconds: 60,
-    });
+    return NextResponse.json(
+      { message: "If an eligible account exists, a new OTP has been dispatched." },
+      { status: 200, headers: NO_STORE }
+    );
   } catch (error) {
     console.error("Resend OTP error:", error);
-    return NextResponse.json({ error: "Failed to resend OTP" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to process OTP request" },
+      { status: 500, headers: NO_STORE }
+    );
   }
 }

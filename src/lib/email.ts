@@ -135,14 +135,14 @@ export async function sendOtpEmail(
   to: string,
   name: string,
   otp: string,
-  purpose: "VERIFY_EMAIL" | "RESET_PASSWORD"
+  purpose: "SIGNUP_VERIFY" | "PASSWORD_RESET" | "VERIFY_EMAIL" | "RESET_PASSWORD"
 ): Promise<void> {
-  const isReset = purpose === "RESET_PASSWORD";
+  const isReset = purpose === "RESET_PASSWORD" || purpose === "PASSWORD_RESET";
   const subject = isReset
-    ? `${SITE_CONFIG.shortName} — Password Reset OTP`
+    ? `Reset your ${SITE_CONFIG.shortName} password`
     : `${SITE_CONFIG.shortName} — Verify Your Email Address`;
   const title = isReset
-    ? "Password Reset Verification"
+    ? `Reset Your ${SITE_CONFIG.shortName} Password`
     : `Verify Your ${SITE_CONFIG.shortName} Account`;
 
   const bodyHtml = `
@@ -150,20 +150,24 @@ export async function sendOtpEmail(
     <p style="margin:0 0 18px;line-height:1.6;">
       ${
         isReset
-          ? `Use the one-time password (OTP) below to reset your ${escapeHtml(SITE_CONFIG.shortName)} portal password.`
+          ? `Use the 6-digit verification code below to reset your ${escapeHtml(SITE_CONFIG.shortName)} portal password. This code expires in <strong>10 minutes</strong>.`
           : `Thank you for registering for ${escapeHtml(SITE_CONFIG.shortName)}. Please enter the 6-digit OTP below to verify your email address and activate your account.`
       }
     </p>
     <div style="margin:24px 0;padding:18px;background:#EAF3F6;border:1px solid #0F7F8C;border-radius:12px;text-align:center;">
       <div style="font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#0F7F8C;font-weight:700;">
-        One-Time Password (Valid 10 Minutes)
+        Verification Code (Valid 10 Minutes)
       </div>
       <div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#0B2A4A;margin-top:8px;">
         ${escapeHtml(otp)}
       </div>
     </div>
     <p style="margin:0 0 12px;font-size:13px;color:#64748B;line-height:1.6;">
-      For security, do not share this OTP with anyone. You have up to 5 verification attempts before a new code is required.
+      ${
+        isReset
+          ? "If you did not request this password reset, ignore this email — your password will remain unchanged. Do not share this code with anyone; you have up to 5 verification attempts."
+          : "For security, do not share this OTP with anyone. You have up to 5 verification attempts before a new code is required."
+      }
     </p>
     <p style="margin:0;padding:10px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:12px;color:#78350F;line-height:1.5;">
       ${escapeHtml(SITE_CONFIG.spamNotice)}
@@ -175,7 +179,9 @@ export async function sendOtpEmail(
     subject,
     title,
     bodyHtml,
-    textFallback: `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} OTP is: ${otp}\nValid for 10 minutes.\n\n${SITE_CONFIG.spamNotice}\n`,
+    textFallback: isReset
+      ? `Dear ${name},\n\nUse this 6-digit code to reset your ${SITE_CONFIG.shortName} password: ${otp}\nValid for 10 minutes (max 5 attempts).\n\nIf you did not request this, ignore this email.\n\n${SITE_CONFIG.spamNotice}\n`
+      : `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} verification code is: ${otp}\nValid for 10 minutes.\n\n${SITE_CONFIG.spamNotice}\n`,
   });
 }
 
@@ -184,6 +190,9 @@ export interface SubmissionReceivedEmailPayload {
   name: string;
   regId: string;
   abstractTitle: string;
+  authorsLine?: string;
+  affiliationsLines?: string[];
+  keywords?: string[];
   mode: string;
   category: string;
   amount: number;
@@ -227,6 +236,22 @@ export async function sendSubmissionReceivedEmail(
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Abstract Title</td>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.abstractTitle)}</td>
       </tr>
+      ${
+        payload.authorsLine
+          ? `<tr>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Authors</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.authorsLine)}</td>
+      </tr>`
+          : ""
+      }
+      ${
+        payload.keywords && payload.keywords.length > 0
+          ? `<tr>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Keywords</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.keywords.join(", "))}</td>
+      </tr>`
+          : ""
+      }
       <tr>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Presentation Mode</td>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(modeLabel)}</td>
@@ -279,6 +304,13 @@ export async function sendSubmissionReceivedEmail(
     "",
     `Registration ID: ${payload.regId}`,
     `Abstract Title: ${payload.abstractTitle}`,
+    ...(payload.authorsLine ? [`Authors: ${payload.authorsLine}`] : []),
+    ...(payload.affiliationsLines && payload.affiliationsLines.length > 0
+      ? [`Affiliations: ${payload.affiliationsLines.join("; ")}`]
+      : []),
+    ...(payload.keywords && payload.keywords.length > 0
+      ? [`Keywords: ${payload.keywords.join(", ")}`]
+      : []),
     `Presentation Mode: ${modeLabel}`,
     `Category & Amount Paid: ${categoryLabel} — INR ${payload.amount}/-`,
     `Transaction ID: ${payload.transactionId}`,

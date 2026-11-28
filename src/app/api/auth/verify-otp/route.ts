@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     const token = await prisma.otpToken.findFirst({
       where: {
         userId: user.id,
-        purpose: "VERIFY_EMAIL",
+        purpose: "SIGNUP_VERIFY",
         used: false,
       },
       orderBy: { createdAt: "desc" },
@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       email: user.email,
       role: "USER",
+      tokenVersion: user.tokenVersion,
     });
 
     const response = NextResponse.json({

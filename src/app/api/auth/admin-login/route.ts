@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       email: user.email,
       role: "ADMIN",
+      tokenVersion: user.tokenVersion,
     });
 
     const response = NextResponse.json({

@@ -3,20 +3,34 @@ import { prisma } from "@/lib/prisma";
 import { verifySameOrigin } from "@/lib/csrf";
 import { generateNumericOtp, hashOtp } from "@/lib/crypto";
 import { sendOtpEmail } from "@/lib/email";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDbRateLimit, getClientIp } from "@/lib/rate-limit";
 import { forgotPasswordSchema } from "@/lib/validators";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+const GENERIC_DISPATCH_MESSAGE =
+  "If an account exists for this email, a 6-digit verification code has been sent. Please check your inbox and spam folder.";
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+    return NextResponse.json(
+      { error: "Invalid request origin" },
+      { status: 403, headers: NO_STORE }
+    );
   }
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`forgot-pw:${ip}`, 8, 15 * 60 * 1000);
-  if (!limit.allowed) {
+  const ipHourly = await checkDbRateLimit(`forgot-pw-ip:${ip}`, 5, 60 * 60 * 1000);
+  if (!ipHourly.allowed) {
     return NextResponse.json(
-      { error: `Too many requests. Retry in ${limit.retryAfterSeconds}s.` },
-      { status: 429 }
+      {
+        error: `Too many password reset requests from this network. Retry in ${ipHourly.retryAfterSeconds}s.`,
+        retryAfterSeconds: ipHourly.retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: { ...NO_STORE, "Retry-After": String(ipHourly.retryAfterSeconds) },
+      }
     );
   }
 
@@ -25,71 +39,95 @@ export async function POST(request: NextRequest) {
     const parsed = forgotPasswordSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message || "Valid email is required" },
-        { status: 400 }
+        { error: parsed.error.issues[0]?.message || "Valid email is required" },
+        { status: 400, headers: NO_STORE }
       );
     }
 
     const { email } = parsed.data;
-    const user = await prisma.user.findUnique({ where: { email } });
 
-    if (user && user.role === "USER") {
-      const latest = await prisma.otpToken.findFirst({
-        where: { userId: user.id, purpose: "RESET_PASSWORD" },
-        orderBy: { createdAt: "desc" },
-      });
-
-      if (latest) {
-        const elapsed = Math.floor((Date.now() - latest.createdAt.getTime()) / 1000);
-        if (elapsed < 60) {
-          return NextResponse.json(
-            { error: `Please wait ${60 - elapsed} seconds before requesting another OTP.` },
-            { status: 429 }
-          );
+    // Rate limit by email BEFORE DB lookup so timing & 429 responses never leak account existence
+    const emailCooldown = await checkDbRateLimit(
+      `otp-cooldown:PASSWORD_RESET:${email}`,
+      1,
+      60 * 1000
+    );
+    if (!emailCooldown.allowed) {
+      return NextResponse.json(
+        {
+          error: `Please wait ${emailCooldown.retryAfterSeconds} seconds before requesting another code.`,
+          retryAfterSeconds: emailCooldown.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { ...NO_STORE, "Retry-After": String(emailCooldown.retryAfterSeconds) },
         }
-      }
-
-      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-      const hourlyCount = await prisma.otpToken.count({
-        where: {
-          userId: user.id,
-          purpose: "RESET_PASSWORD",
-          createdAt: { gte: oneHourAgo },
-        },
-      });
-
-      if (hourlyCount >= 5) {
-        return NextResponse.json(
-          { error: "Maximum 5 password reset OTPs per hour reached. Try again later." },
-          { status: 429 }
-        );
-      }
-
-      await prisma.otpToken.updateMany({
-        where: { userId: user.id, purpose: "RESET_PASSWORD", used: false },
-        data: { used: true },
-      });
-
-      const otp = generateNumericOtp(6);
-      const otpHash = await hashOtp(otp);
-
-      await prisma.otpToken.create({
-        data: {
-          userId: user.id,
-          otpHash,
-          purpose: "RESET_PASSWORD",
-          expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-        },
-      });
-
-      await sendOtpEmail(user.email, user.name, otp, "RESET_PASSWORD");
+      );
     }
 
-    return NextResponse.json({
-      message: "If an account exists for this email, a 6-digit password reset OTP has been sent.",
+    const emailHourly = await checkDbRateLimit(
+      `otp-hourly:PASSWORD_RESET:${email}`,
+      5,
+      60 * 60 * 1000
+    );
+    if (!emailHourly.allowed) {
+      return NextResponse.json(
+        {
+          error: "Maximum 5 password reset requests per hour reached. Please try again later.",
+          retryAfterSeconds: emailHourly.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { ...NO_STORE, "Retry-After": String(emailHourly.retryAfterSeconds) },
+        }
+      );
+    }
+
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (!user) {
+      // Dummy hash keeps timing comparable to registered accounts
+      await hashOtp("000000");
+      return NextResponse.json(
+        { message: GENERIC_DISPATCH_MESSAGE },
+        { status: 200, headers: NO_STORE }
+      );
+    }
+
+    await prisma.otpToken.updateMany({
+      where: { userId: user.id, purpose: "PASSWORD_RESET", used: false },
+      data: { used: true },
     });
+
+    const otp = generateNumericOtp(6);
+    const otpHash = await hashOtp(otp);
+
+    const created = await prisma.otpToken.create({
+      data: {
+        userId: user.id,
+        otpHash,
+        purpose: "PASSWORD_RESET",
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+    });
+
+    try {
+      await sendOtpEmail(user.email, user.name, otp, "PASSWORD_RESET");
+    } catch (mailErr) {
+      await prisma.otpToken.update({ where: { id: created.id }, data: { used: true } });
+      console.error("Forgot password OTP delivery failed:", mailErr);
+      // Do not return 500 specifically on existing email (would reveal account existence)
+    }
+
+    return NextResponse.json(
+      { message: GENERIC_DISPATCH_MESSAGE },
+      { status: 200, headers: NO_STORE }
+    );
   } catch (error) {
     console.error("Forgot password error:", error);
-    return NextResponse.json({ error: "Request failed" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to process password reset request right now." },
+      { status: 500, headers: NO_STORE }
+    );
   }
 }

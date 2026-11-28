@@ -38,7 +38,6 @@ import {
   normalizeAffiliations,
   normalizeAuthors,
   sanitizePlainText,
-  toSuperscript,
   type AbstractAffiliation,
   type AbstractAuthor,
 } from "@/lib/abstract-format";

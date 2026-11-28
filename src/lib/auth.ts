@@ -1,15 +1,26 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
+  PASSWORD_RESET_COOKIE_NAME,
+  PasswordResetPayload,
   SESSION_COOKIE_NAME,
   SessionPayload,
+  signPasswordResetToken,
   signSessionToken,
+  verifyPasswordResetToken,
   verifySessionToken,
 } from "./jwt";
 import { prisma } from "./prisma";
 
-export { SESSION_COOKIE_NAME, signSessionToken, verifySessionToken };
-export type { SessionPayload };
+export {
+  PASSWORD_RESET_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+  signPasswordResetToken,
+  signSessionToken,
+  verifyPasswordResetToken,
+  verifySessionToken,
+};
+export type { PasswordResetPayload, SessionPayload };
 
 function shouldUseSecureCookie(): boolean {
   const url = process.env.NEXT_PUBLIC_APP_URL || "";
@@ -43,6 +54,31 @@ export function clearSessionCookie(response: NextResponse): NextResponse {
   return response;
 }
 
+export function attachPasswordResetCookie(
+  response: NextResponse,
+  token: string
+): NextResponse {
+  response.cookies.set(PASSWORD_RESET_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: shouldUseSecureCookie(),
+    path: "/",
+    maxAge: 60 * 10,
+  });
+  return response;
+}
+
+export function clearPasswordResetCookie(response: NextResponse): NextResponse {
+  response.cookies.set(PASSWORD_RESET_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: shouldUseSecureCookie(),
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
+}
+
 export async function getSessionPayload(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
@@ -67,11 +103,17 @@ export async function getAuthenticatedUser() {
       role: true,
       isVerified: true,
       registrationCode: true,
+      tokenVersion: true,
       createdAt: true,
     },
   });
 
-  if (!user || !user.isVerified || user.role !== session.role) {
+  if (
+    !user ||
+    !user.isVerified ||
+    user.role !== session.role ||
+    (session.tokenVersion ?? 0) !== user.tokenVersion
+  ) {
     return null;
   }
   return user;

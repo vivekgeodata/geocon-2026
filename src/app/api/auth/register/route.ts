@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
     const recentCount = await prisma.otpToken.count({
       where: {
         userId: user.id,
-        purpose: "VERIFY_EMAIL",
+        purpose: "SIGNUP_VERIFY",
         createdAt: { gte: oneHourAgo },
       },
     });
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
     }
 
     await prisma.otpToken.updateMany({
-      where: { userId: user.id, purpose: "VERIFY_EMAIL", used: false },
+      where: { userId: user.id, purpose: "SIGNUP_VERIFY", used: false },
       data: { used: true },
     });
 
@@ -99,12 +99,12 @@ export async function POST(request: NextRequest) {
       data: {
         userId: user.id,
         otpHash,
-        purpose: "VERIFY_EMAIL",
+        purpose: "SIGNUP_VERIFY",
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       },
     });
 
-    await sendOtpEmail(user.email, user.name, otp, "VERIFY_EMAIL");
+    await sendOtpEmail(user.email, user.name, otp, "SIGNUP_VERIFY");
 
     return NextResponse.json(
       {

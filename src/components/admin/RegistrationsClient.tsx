@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   FileText,
   Loader2,
+  Pencil,
   Search,
   Users,
   XCircle,
@@ -22,6 +23,7 @@ import {
   formatAffiliationsLines,
   formatAuthorsWithSuperscripts,
 } from "@/lib/abstract-format";
+import { StructuredAbstractForm } from "@/components/dashboard/StructuredAbstractForm";
 import { Modal } from "@/components/ui/Modal";
 import { StatusBadge, deriveRegistrationStage } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -60,6 +62,7 @@ interface RegistrationRow {
     body: string;
     wordCount: number;
     submittedAt: string;
+    editedByAdminAt?: string | null;
   } | null;
   payment: {
     id: string;
@@ -89,6 +92,7 @@ export function RegistrationsClient() {
   const [page, setPage] = useState(1);
 
   const [selected, setSelected] = useState<RegistrationRow | null>(null);
+  const [editingAbstract, setEditingAbstract] = useState(false);
   const [remark, setRemark] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [copiedTx, setCopiedTx] = useState(false);
@@ -164,6 +168,7 @@ export function RegistrationsClient() {
 
   const openDetail = (row: RegistrationRow) => {
     setSelected(row);
+    setEditingAbstract(false);
     setRemark(row.payment?.adminRemark || "");
     setCopiedTx(false);
   };
@@ -734,14 +739,29 @@ export function RegistrationsClient() {
             {/* Abstract Block */}
             <div className="bg-white rounded-2xl border border-ice-border p-5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-heading font-extrabold text-navy text-sm uppercase tracking-wider">
-                  Submitted Abstract
-                </h4>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h4 className="font-heading font-extrabold text-navy text-sm uppercase tracking-wider">
+                    Submitted Abstract
+                  </h4>
+                  {selected.abstract?.editedByAdminAt && (
+                    <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 text-[10px] font-heading font-bold uppercase">
+                      Edited by Secretariat
+                    </span>
+                  )}
+                </div>
                 {selected.abstract && (
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="text-xs font-bold text-teal">
                       {selected.abstract.mode} &middot; {selected.abstract.wordCount} words
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => setEditingAbstract((v) => !v)}
+                      className="btn-touch h-9 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-ice-border bg-ice hover:bg-navy hover:text-white text-navy px-3.5 text-xs font-heading font-bold transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5 shrink-0" />
+                      {editingAbstract ? "Close Editor" : "Edit Abstract"}
+                    </button>
                     <a
                       href={`/api/admin/abstracts/download?format=pdf&userId=${encodeURIComponent(selected.id)}`}
                       className="btn-touch h-9 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-gold text-navy px-3.5 text-xs font-heading font-bold hover:bg-gold-light transition"
@@ -752,7 +772,42 @@ export function RegistrationsClient() {
                 )}
               </div>
               {selected.abstract ? (
-                <div className="space-y-2 text-sm">
+                editingAbstract ? (
+                  <div className="pt-2 border-t border-ice-border">
+                    <StructuredAbstractForm
+                      formMode="admin"
+                      targetUserId={selected.id}
+                      profile={{
+                        userId: selected.id,
+                        name: selected.name,
+                        email: selected.email,
+                        institution: selected.institution,
+                        cityCountry: selected.cityCountry,
+                      }}
+                      abstract={selected.abstract}
+                      submitUrl={`/api/admin/registrations/${encodeURIComponent(selected.id)}/abstract`}
+                      submitMethod="PATCH"
+                      onCancel={() => setEditingAbstract(false)}
+                      onSaved={async () => {
+                        setEditingAbstract(false);
+                        const detailRes = await fetch(
+                          `/api/admin/registrations/${encodeURIComponent(selected.id)}`,
+                          { cache: "no-store" }
+                        );
+                        if (detailRes.ok) {
+                          const d = await detailRes.json();
+                          if (d.user) {
+                            setSelected((prev) =>
+                              prev ? { ...prev, abstract: d.user.abstract } : prev
+                            );
+                          }
+                        }
+                        await fetchRows();
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="space-y-2 text-sm">
                   <div className="font-heading font-bold text-navy text-base">
                     {selected.abstract.title}
                   </div>
@@ -785,6 +840,7 @@ export function RegistrationsClient() {
                     {selected.abstract.body}
                   </div>
                 </div>
+                )
               ) : (
                 <p className="text-xs text-slate-500">No abstract submitted yet.</p>
               )}

@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
 
     if (!user.isVerified) {
       const latest = await prisma.otpToken.findFirst({
-        where: { userId: user.id, purpose: "VERIFY_EMAIL" },
+        where: { userId: user.id, purpose: "SIGNUP_VERIFY" },
         orderBy: { createdAt: "desc" },
       });
       const canSendFresh =
@@ -61,11 +61,11 @@ export async function POST(request: NextRequest) {
       if (canSendFresh) {
         const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
         const hourlyCount = await prisma.otpToken.count({
-          where: { userId: user.id, purpose: "VERIFY_EMAIL", createdAt: { gte: oneHourAgo } },
+          where: { userId: user.id, purpose: "SIGNUP_VERIFY", createdAt: { gte: oneHourAgo } },
         });
         if (hourlyCount < 5) {
           await prisma.otpToken.updateMany({
-            where: { userId: user.id, purpose: "VERIFY_EMAIL", used: false },
+            where: { userId: user.id, purpose: "SIGNUP_VERIFY", used: false },
             data: { used: true },
           });
           const otp = generateNumericOtp(6);
@@ -74,11 +74,11 @@ export async function POST(request: NextRequest) {
             data: {
               userId: user.id,
               otpHash,
-              purpose: "VERIFY_EMAIL",
+              purpose: "SIGNUP_VERIFY",
               expiresAt: new Date(Date.now() + 10 * 60 * 1000),
             },
           });
-          await sendOtpEmail(user.email, user.name, otp, "VERIFY_EMAIL");
+          await sendOtpEmail(user.email, user.name, otp, "SIGNUP_VERIFY");
         }
       }
 
@@ -96,6 +96,7 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       email: user.email,
       role: "USER",
+      tokenVersion: user.tokenVersion,
     });
 
     const response = NextResponse.json({

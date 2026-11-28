@@ -3,7 +3,11 @@ import path from "path";
 import PDFDocument from "pdfkit";
 import { BRAND_ASSETS } from "@/config/brand";
 import { SITE_CONFIG } from "@/config/site";
-import { normalizeAffiliations, normalizeAuthors } from "@/lib/abstract-format";
+import {
+  formatAffiliationParts,
+  normalizeAffiliations,
+  normalizeAuthors,
+} from "@/lib/abstract-format";
 import {
   PDF_COLORS,
   PDF_FONT_PATHS,
@@ -550,18 +554,25 @@ export function createAbstractVolumePdfDocument(
       });
     }
 
-    // 3. Affiliations (Centered, each prefixed with its superscript ID)
+    // 3. Affiliations (Centered, each prefixed with its superscript ID on its first line)
     const affiliations = normalizeAffiliations(abs.affiliations);
     if (affiliations.length > 0) {
       y += PDF_TYPOGRAPHY.authors.gapAfterToAffil;
       affiliations.forEach((aff, affIdx) => {
         if (affIdx > 0) y += PDF_TYPOGRAPHY.affiliations.lineStep;
-        const segments = sanitizeText(aff.text)
-          .split(/\n+/)
-          .map((s) => s.trim())
-          .filter(Boolean);
+        const parts = formatAffiliationParts(aff);
+        const rawSegments =
+          parts.lines.length > 0
+            ? parts.lines
+            : aff.text
+              ? sanitizeText(aff.text)
+                  .split(/\n+/)
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              : [];
+
         const wrapped: string[] = [];
-        segments.forEach((seg) => {
+        rawSegments.forEach((seg) => {
           wrapped.push(
             ...wrapTextToLines(
               doc,
@@ -572,7 +583,8 @@ export function createAbstractVolumePdfDocument(
             )
           );
         });
-        const linesToDraw = wrapped.length > 0 ? wrapped : [aff.text];
+
+        const linesToDraw = wrapped.length > 0 ? wrapped : rawSegments;
         linesToDraw.forEach((line, lIdx) => {
           if (lIdx > 0) y += PDF_TYPOGRAPHY.affiliations.lineStep;
           ensureSpace();

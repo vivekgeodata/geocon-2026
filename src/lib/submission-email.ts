@@ -1,3 +1,7 @@
+import {
+  formatAffiliationsLines,
+  formatAuthorsWithSuperscripts,
+} from "./abstract-format";
 import { generateRegistrationCode } from "./crypto";
 import { sendSubmissionReceivedEmail } from "./email";
 import { prisma } from "./prisma";
@@ -65,6 +69,12 @@ export async function trySendSubmissionReceivedEmail(userId: string): Promise<bo
       name: user.name,
       regId,
       abstractTitle: user.abstract.title,
+      authorsLine: formatAuthorsWithSuperscripts(
+        user.abstract.authors,
+        user.abstract.legacyAuthorsText
+      ),
+      affiliationsLines: formatAffiliationsLines(user.abstract.affiliations),
+      keywords: user.abstract.keywords,
       mode: user.abstract.mode,
       category: user.category,
       amount: user.payment.amount,

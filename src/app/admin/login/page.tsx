@@ -87,9 +87,17 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy mb-1.5">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy">
+                Password
+              </label>
+              <Link
+                href="/forgot-password?from=admin"
+                className="text-xs font-semibold text-teal hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <input
                 type={showPw ? "text" : "password"}

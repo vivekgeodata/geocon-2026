@@ -1,9 +1,10 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, Loader2, RefreshCw } from "lucide-react";
+import { OtpCodeInput } from "@/components/auth/OtpCodeInput";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SpamNotice } from "@/components/ui/SpamNotice";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -19,36 +20,6 @@ function VerifyOtpInner() {
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(60);
   const [error, setError] = useState<string | null>(null);
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  const handleOtpDigit = (index: number, raw: string) => {
-    const cleaned = raw.replace(/\D/g, "");
-    if (!cleaned) {
-      const chars = otp.padEnd(6, " ").split("");
-      chars[index] = " ";
-      setOtp(chars.join("").replace(/\s+$/g, "").replace(/\s/g, ""));
-      return;
-    }
-    if (cleaned.length > 1) {
-      const nextOtp = cleaned.slice(0, 6);
-      setOtp(nextOtp);
-      const focusIdx = Math.min(5, nextOtp.length - 1);
-      otpRefs.current[focusIdx]?.focus();
-      return;
-    }
-    const chars = Array.from({ length: 6 }, (_, i) => otp[i] || "");
-    chars[index] = cleaned;
-    setOtp(chars.join(""));
-    if (index < 5) {
-      otpRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
-    }
-  };
 
   useEffect(() => {
     const paramEmail = searchParams.get("email");
@@ -100,7 +71,7 @@ function VerifyOtpInner() {
       const res = await fetch("/api/auth/resend-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, purpose: "VERIFY_EMAIL" }),
+        body: JSON.stringify({ email, purpose: "SIGNUP_VERIFY" }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -162,33 +133,7 @@ function VerifyOtpInner() {
           <label className="block text-xs font-heading font-bold uppercase tracking-wider text-navy mb-2">
             6-Digit OTP Code
           </label>
-          <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <input
-                key={idx}
-                ref={(el) => {
-                  otpRefs.current[idx] = el;
-                }}
-                type="text"
-                inputMode="numeric"
-                autoComplete={idx === 0 ? "one-time-code" : "off"}
-                maxLength={6}
-                aria-label={`OTP digit ${idx + 1}`}
-                value={otp[idx] || ""}
-                onChange={(e) => handleOtpDigit(idx, e.target.value)}
-                onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                onPaste={(e) => {
-                  const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-                  if (pasted) {
-                    e.preventDefault();
-                    setOtp(pasted);
-                    otpRefs.current[Math.min(5, pasted.length - 1)]?.focus();
-                  }
-                }}
-                className="h-12 sm:h-14 w-full rounded-xl border border-ice-border text-center font-heading font-extrabold text-xl sm:text-2xl text-navy focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
-              />
-            ))}
-          </div>
+          <OtpCodeInput value={otp} onChange={setOtp} autoFocus />
         </div>
 
         <button

@@ -1,99 +1,173 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import {
+  clearPasswordResetCookie,
+  clearSessionCookie,
+  PASSWORD_RESET_COOKIE_NAME,
+  verifyPasswordResetToken,
+} from "@/lib/auth";
 import { verifySameOrigin } from "@/lib/csrf";
-import { hashPassword, verifyOtpHash } from "@/lib/crypto";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { resetPasswordSchema } from "@/lib/validators";
+import { hashPassword, verifyPassword } from "@/lib/crypto";
+import { prisma } from "@/lib/prisma";
+import { checkDbRateLimit, getClientIp } from "@/lib/rate-limit";
+import { resetPasswordConfirmSchema } from "@/lib/validators";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+    return NextResponse.json(
+      { error: "Invalid request origin" },
+      { status: 403, headers: NO_STORE }
+    );
   }
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`reset-pw:${ip}`, 10, 15 * 60 * 1000);
-  if (!limit.allowed) {
+  const ipLimit = await checkDbRateLimit(`reset-pw-ip:${ip}`, 10, 15 * 60 * 1000);
+  if (!ipLimit.allowed) {
     return NextResponse.json(
-      { error: `Too many attempts. Retry in ${limit.retryAfterSeconds}s.` },
-      { status: 429 }
+      {
+        error: `Too many password reset attempts. Retry in ${ipLimit.retryAfterSeconds}s.`,
+        retryAfterSeconds: ipLimit.retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: { ...NO_STORE, "Retry-After": String(ipLimit.retryAfterSeconds) },
+      }
     );
+  }
+
+  const rawResetCookie = request.cookies.get(PASSWORD_RESET_COOKIE_NAME)?.value;
+  if (!rawResetCookie) {
+    return NextResponse.json(
+      { error: "Your password reset session has expired. Please verify your code again." },
+      { status: 401, headers: NO_STORE }
+    );
+  }
+
+  const resetPayload = await verifyPasswordResetToken(rawResetCookie);
+  if (!resetPayload) {
+    const res = NextResponse.json(
+      { error: "Invalid or expired reset session. Please verify your code again." },
+      { status: 401, headers: NO_STORE }
+    );
+    return clearPasswordResetCookie(res);
   }
 
   try {
     const body = await request.json();
-    const parsed = resetPasswordSchema.safeParse(body);
+    const parsed = resetPasswordConfirmSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message || "Invalid input" },
-        { status: 400 }
+        { error: parsed.error.issues[0]?.message || "Invalid password" },
+        { status: 400, headers: NO_STORE }
       );
     }
 
-    const { email, otp, password } = parsed.data;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const { password } = parsed.data;
+    const now = new Date();
 
-    if (!user || user.role !== "USER") {
-      return NextResponse.json({ error: "Invalid email or OTP" }, { status: 400 });
-    }
-
-    const token = await prisma.otpToken.findFirst({
-      where: { userId: user.id, purpose: "RESET_PASSWORD", used: false },
-      orderBy: { createdAt: "desc" },
+    const user = await prisma.user.findUnique({
+      where: { id: resetPayload.userId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        passwordHash: true,
+      },
     });
 
-    if (!token) {
+    if (!user) {
+      const res = NextResponse.json(
+        { error: "Account not found." },
+        { status: 404, headers: NO_STORE }
+      );
+      return clearPasswordResetCookie(res);
+    }
+
+    const tokenRecord = await prisma.passwordResetToken.findUnique({
+      where: { jti: resetPayload.jti },
+    });
+
+    if (
+      !tokenRecord ||
+      tokenRecord.userId !== user.id ||
+      tokenRecord.usedAt !== null ||
+      tokenRecord.expiresAt <= now
+    ) {
+      const res = NextResponse.json(
+        { error: "This reset session has already been used or has expired. Please start again." },
+        { status: 401, headers: NO_STORE }
+      );
+      return clearPasswordResetCookie(res);
+    }
+
+    const isSameAsCurrent = await verifyPassword(password, user.passwordHash);
+    if (isSameAsCurrent) {
       return NextResponse.json(
-        { error: "No active reset OTP found. Please request a new OTP." },
-        { status: 400 }
+        { error: "New password must be different from your current password." },
+        { status: 400, headers: NO_STORE }
       );
     }
 
-    if (token.expiresAt < new Date()) {
-      await prisma.otpToken.update({ where: { id: token.id }, data: { used: true } });
-      return NextResponse.json({ error: "OTP has expired. Request a new one." }, { status: 400 });
-    }
+    const newPasswordHash = await hashPassword(password);
 
-    if (token.attempts >= 5) {
-      await prisma.otpToken.update({ where: { id: token.id }, data: { used: true } });
-      return NextResponse.json(
-        { error: "Maximum wrong attempts reached. Request a new OTP." },
-        { status: 429 }
-      );
-    }
-
-    const valid = await verifyOtpHash(otp, token.otpHash);
-    if (!valid) {
-      const nextAttempts = token.attempts + 1;
-      await prisma.otpToken.update({
-        where: { id: token.id },
-        data: { attempts: nextAttempts, used: nextAttempts >= 5 },
-      });
-      const remaining = Math.max(0, 5 - nextAttempts);
-      return NextResponse.json(
-        {
-          error:
-            remaining > 0
-              ? `Invalid OTP. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
-              : "Maximum 5 wrong attempts reached. Request a new OTP.",
+    // Atomically consume reset jti & bump tokenVersion so every active session is revoked
+    const consumed = await prisma.$transaction(async (tx) => {
+      const claim = await tx.passwordResetToken.updateMany({
+        where: {
+          jti: resetPayload.jti,
+          userId: user.id,
+          usedAt: null,
+          expiresAt: { gt: now },
         },
-        { status: 400 }
+        data: { usedAt: now },
+      });
+
+      if (claim.count !== 1) {
+        return false;
+      }
+
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash: newPasswordHash,
+          isVerified: true,
+          tokenVersion: { increment: 1 },
+        },
+      });
+
+      await tx.otpToken.updateMany({
+        where: { userId: user.id, purpose: "PASSWORD_RESET", used: false },
+        data: { used: true },
+      });
+
+      return true;
+    });
+
+    if (!consumed) {
+      const res = NextResponse.json(
+        { error: "Reset session expired or already used. Please verify a new code." },
+        { status: 401, headers: NO_STORE }
       );
+      return clearPasswordResetCookie(res);
     }
 
-    const passwordHash = await hashPassword(password);
-    await prisma.$transaction([
-      prisma.otpToken.update({ where: { id: token.id }, data: { used: true } }),
-      prisma.user.update({
-        where: { id: user.id },
-        data: { passwordHash, isVerified: true },
-      }),
-    ]);
-
-    return NextResponse.json({
-      message: "Password reset successfully. You may now log in with your new password.",
-    });
+    const loginPath = user.role === "ADMIN" ? "/admin/login" : "/login";
+    const response = NextResponse.json(
+      {
+        message: "Password updated successfully. You may now sign in with your new password.",
+        loginPath,
+      },
+      { status: 200, headers: NO_STORE }
+    );
+    clearPasswordResetCookie(response);
+    clearSessionCookie(response);
+    return response;
   } catch (error) {
     console.error("Reset password error:", error);
-    return NextResponse.json({ error: "Failed to reset password" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to reset password" },
+      { status: 500, headers: NO_STORE }
+    );
   }
 }

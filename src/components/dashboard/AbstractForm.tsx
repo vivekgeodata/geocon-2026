@@ -7,6 +7,8 @@ import {
   type ProfilePrefillData,
 } from "@/components/dashboard/StructuredAbstractForm";
 
+export type AbstractRecord = AbstractRecordInput;
+
 export function AbstractForm({
   profile,
   abstract,
