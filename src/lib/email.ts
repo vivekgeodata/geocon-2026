@@ -242,7 +242,7 @@ export async function sendSubmissionReceivedEmail(
       Dear ${escapeHtml(payload.name)},
     </p>
     <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
-      Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, jointly organised by the ${escapeHtml(SITE_CONFIG.organiserLines.department)}, ${escapeHtml(SITE_CONFIG.organiserLines.subUnits.join(" | "))}, ${escapeHtml(SITE_CONFIG.organiserLines.university)} with NCPOR, INCOIS &amp; NCESS.
+      Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, organised by the ${escapeHtml(SITE_CONFIG.organiserLines.department)}, ${escapeHtml(SITE_CONFIG.organiserLines.university)}.
     </p>
     <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
       ${escapeHtml(SITE_CONFIG.submissionLockedMessage)}
@@ -319,7 +319,7 @@ export async function sendSubmissionReceivedEmail(
   const textFallback = [
     `Dear ${payload.name},`,
     "",
-    `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, jointly organised by the ${SITE_CONFIG.organiserLines.department}, ${SITE_CONFIG.organiserLines.subUnits.join(" | ")}, ${SITE_CONFIG.organiserLines.university} with NCPOR, INCOIS & NCESS.`,
+    `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, organised by the ${SITE_CONFIG.organiserLines.department}, ${SITE_CONFIG.organiserLines.university}.`,
     "",
     SITE_CONFIG.submissionLockedMessage,
     "",

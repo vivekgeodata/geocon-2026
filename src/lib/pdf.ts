@@ -130,11 +130,11 @@ export async function generateConfirmationPdf(data: {
     if (fs.existsSync(logoPath)) {
       const logoBytes = fs.readFileSync(logoPath);
       const logoImage = await pdfDoc.embedPng(logoBytes);
-      const drawW = 160;
+      const drawW = 165;
       const drawH = drawW / BRAND_ASSETS.geocon.aspectRatio;
       page.drawImage(logoImage, {
         x: width - 42 - drawW,
-        y: height - 30 - drawH,
+        y: height - 125 + (125 - drawH) / 2,
         width: drawW,
         height: drawH,
       });
@@ -252,12 +252,16 @@ export async function generateConfirmationPdf(data: {
 
   page.drawRectangle({ x: 0, y: 0, width, height: 68, color: NAVY });
   page.drawText(
-    `${SITE_CONFIG.organisers[0]} | ${SITE_CONFIG.organisers[1]}`,
-    { x: 42, y: 40, size: 8.5, font: fontBold, color: GOLD }
+    "Department of Marine Geology and Geophysics",
+    { x: 42, y: 44, size: 9.5, font: fontBold, color: GOLD }
   );
   page.drawText(
-    sanitizePdfText(`${SITE_CONFIG.address} | Email: ${SITE_CONFIG.contactEmail}`),
-    { x: 42, y: 22, size: 8.5, font: fontRegular, color: rgb(0.85, 0.9, 0.96) }
+    "Cochin University of Science and Technology (CUSAT), Kochi, Kerala - 682016",
+    { x: 42, y: 30, size: 8.5, font: fontRegular, color: rgb(0.9, 0.95, 1) }
+  );
+  page.drawText(
+    `Email: ${SITE_CONFIG.contactEmail}  |  Website: ${SITE_CONFIG.websiteDisplay}`,
+    { x: 42, y: 16, size: 8, font: fontRegular, color: rgb(0.75, 0.85, 0.95) }
   );
 
   return pdfDoc.save();

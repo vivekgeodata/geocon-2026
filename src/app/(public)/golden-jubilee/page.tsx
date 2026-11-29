@@ -9,37 +9,27 @@ import { PageHeader } from "@/components/layout/PageHeader";
 export const metadata: Metadata = {
   title: "Golden Jubilee",
   description:
-    "50 Years of Marine Geology at CUSAT (1976–2026) — celebrating five decades of academic excellence, research accomplishments, and Golden Jubilee curtain raiser moments.",
+    "50 Years of Marine Geology at CUSAT (1976–2026) — celebrating five decades of academic excellence, research accomplishments, curtain raiser ceremony, and commemoration moments.",
 };
 
-const GOLDEN_JUBILEE_PHOTOS = [
+const COLLAGE_HIGHLIGHTS = [
   {
-    id: "featured-inaugural",
-    src: "/images/golden_jubilee/ceremony-inaugural.jpg",
-    alt: "Inaugural address at the MG @ 50 Golden Jubilee Ceremony, Department of Marine Geology & Geophysics, CUSAT",
-    caption: "Inaugural Address by Prof. (Dr.) Sunil P.S. (Convenor) & Esteemed Faculty Dignitaries on the Dais",
-    category: "Inaugural Session",
-  },
-  {
-    id: "stage-curtain-raiser",
-    src: "/images/golden_jubilee/curtain-raiser-stage.jpg",
-    alt: "Keynote lecture and curtain raiser address at the School of Marine Sciences auditorium",
-    caption: "Curtain Raiser Address & Launch of the Year-Long Golden Jubilee Celebrations",
-    category: "Keynote Address",
-  },
-  {
-    id: "moments-keynote",
+    id: "keynote-memories",
     src: "/images/golden_jubilee/photo-keynote-addresses.jpg",
-    alt: "Dignitaries and founding mentors addressing the audience at MG @ 50 Ceremony",
-    caption: "Founding Mentors & Distinguished Guests Sharing Reminiscences of Five Decades",
-    category: "Memories & Milestones",
+    alt: "Founding mentors and distinguished guests sharing reminiscences at the Golden Jubilee Inaugural Ceremony, Department of Marine Geology & Geophysics, CUSAT",
+    category: "MEMORIES & MILESTONES",
+    title: "Founding Mentors & Distinguished Guests Sharing Reminiscences of Five Decades",
+    description:
+      "Senior faculty, founding leaders, and distinguished mentors sharing historical insights and reflections from 50 years of marine geoscience excellence.",
   },
   {
-    id: "moments-felicitation",
+    id: "felicitation-alumni",
     src: "/images/golden_jubilee/photo-felicitation-audience.jpg",
-    alt: "Felicitation of founding professors and active gathering of alumni, researchers, and students",
-    caption: "Felicitation of Founding Pioneers alongside Alumni, Research Scholars, and Students",
-    category: "Felicitation & Alumni",
+    alt: "Felicitation of founding pioneers alongside alumni, research scholars, and students at the Golden Jubilee celebrations",
+    category: "FELICITATION & ALUMNI",
+    title: "Felicitation of Founding Pioneers alongside Alumni, Research Scholars, and Students",
+    description:
+      "Honouring departmental stalwarts and celebrating with multi-generational alumni serving across premier national research organizations and academia.",
   },
 ];
 
@@ -67,16 +57,16 @@ export default function GoldenJubileePage() {
           </p>
         </section>
 
-        {/* Dynamic Photo Collage & Visual Chronicle */}
-        <section className="space-y-7">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ice-border pb-4">
+        {/* Curtain Raiser Ceremony */}
+        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-ice-border shadow-soft space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ice-border pb-4">
             <div>
               <p className="text-xs font-heading font-bold uppercase tracking-[0.22em] text-teal">
-                30 January 2026 · School of Marine Sciences Auditorium, Lakeside Campus
+                School of Marine Sciences Auditorium · CUSAT Lakeside Campus
               </p>
               <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy mt-1 flex items-center gap-2.5">
                 <Camera className="w-6 h-6 text-gold-dark shrink-0" />
-                Curtain Raiser Ceremony &amp; Commemoration Moments
+                Curtain Raiser Ceremony
               </h2>
             </div>
             <span className="self-start sm:self-auto rounded-full bg-navy text-gold px-3.5 py-1 text-xs font-heading font-bold uppercase tracking-wider shadow-sm">
@@ -84,116 +74,74 @@ export default function GoldenJubileePage() {
             </span>
           </div>
 
-          {/* Editorial Collage Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-stretch">
-            {/* Left Large Showcase: Inaugural Ceremony */}
-            <figure className="lg:col-span-7 bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden flex flex-col group transition hover:shadow-xl">
-              <div className="relative aspect-[16/10.5] sm:aspect-[16/10] overflow-hidden bg-navy-dark">
-                <Image
-                  src={GOLDEN_JUBILEE_PHOTOS[0].src}
-                  alt={GOLDEN_JUBILEE_PHOTOS[0].alt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  priority
-                  className="object-cover object-center group-hover:scale-[1.02] transition duration-500"
-                />
-              </div>
-              <figcaption className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-2.5 bg-white">
-                <div>
-                  <div className="mb-2">
-                    <span className="inline-block rounded-full bg-navy text-gold-light border border-gold/30 text-[11px] font-heading font-bold px-3 py-0.5 uppercase tracking-wider">
-                      {GOLDEN_JUBILEE_PHOTOS[0].category}
-                    </span>
+          <figure className="overflow-hidden rounded-2xl sm:rounded-3xl border border-ice-border shadow-card bg-navy-dark">
+            <div className="relative aspect-[16/9] w-full overflow-hidden">
+              <Image
+                src="/images/curtain-raiser.jpg"
+                alt="Inauguration of the Curtain Raiser Ceremony of the Golden Jubilee Celebrations by Prof. (Dr.) K. T. Damodaran"
+                fill
+                priority
+                sizes="(max-width: 1280px) 100vw, 1200px"
+                className="object-cover object-center"
+              />
+            </div>
+            <figcaption className="p-5 sm:p-6 bg-white border-t border-ice-border">
+              <p className="text-sm sm:text-base font-heading font-semibold text-navy leading-relaxed text-justify">
+                Inauguration of the Curtain Raiser Ceremony of the Golden Jubilee Celebrations by Prof. (Dr.) K. T. Damodaran, the founding Head of the Department of Marine Geology and Geophysics and former Director of the School of Marine Sciences, CUSAT
+              </p>
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* Commemoration Photo Collages */}
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-ice-border pb-4">
+            <div>
+              <p className="text-xs font-heading font-bold uppercase tracking-[0.22em] text-teal">
+                MG @ 50 Commemoration Gallery
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy mt-1 flex items-center gap-2.5">
+                <Sparkles className="w-6 h-6 text-gold-dark shrink-0" />
+                Celebration Highlights &amp; Memories
+              </h2>
+            </div>
+            <span className="self-start sm:self-auto rounded-full bg-white border border-ice-border text-navy px-3.5 py-1 text-xs font-heading font-bold uppercase tracking-wider shadow-sm">
+              Photo Collages
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
+            {COLLAGE_HIGHLIGHTS.map((collage) => (
+              <figure
+                key={collage.id}
+                className="bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden flex flex-col group transition hover:shadow-xl"
+              >
+                <div className="relative aspect-[16/8.2] w-full overflow-hidden bg-slate-100">
+                  <Image
+                    src={collage.src}
+                    alt={collage.alt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover object-center group-hover:scale-[1.01] transition duration-500"
+                  />
+                </div>
+                <figcaption className="p-5 sm:p-6 bg-white border-t border-ice-border flex flex-col justify-between flex-1 gap-2.5">
+                  <div className="space-y-2">
+                    <div>
+                      <span className="inline-block rounded-full bg-navy text-gold-light border border-gold/30 text-[11px] font-heading font-extrabold px-3 py-1 uppercase tracking-wider">
+                        {collage.category}
+                      </span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-heading font-bold text-navy leading-snug">
+                      {collage.title}
+                    </h3>
                   </div>
-                  <p className="text-sm sm:text-base font-heading font-bold text-navy leading-snug">
-                    {GOLDEN_JUBILEE_PHOTOS[0].caption}
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify">
+                    {collage.description}
                   </p>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Formally inaugurated by founding leaders, faculty, and research guides commemorating 50 golden years of academic and scientific leadership.
-                </p>
-              </figcaption>
-            </figure>
-
-            {/* Right Large Showcase: Curtain Raiser Stage */}
-            <figure className="lg:col-span-5 bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden flex flex-col group transition hover:shadow-xl">
-              <div className="relative aspect-[16/10.5] sm:aspect-[16/10] overflow-hidden bg-navy-dark">
-                <Image
-                  src={GOLDEN_JUBILEE_PHOTOS[1].src}
-                  alt={GOLDEN_JUBILEE_PHOTOS[1].alt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover object-center group-hover:scale-[1.02] transition duration-500"
-                />
-              </div>
-              <figcaption className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-2.5 bg-white">
-                <div>
-                  <div className="mb-2">
-                    <span className="inline-block rounded-full bg-ice text-teal border border-teal/25 text-[11px] font-heading font-bold px-3 py-0.5 uppercase tracking-wider">
-                      {GOLDEN_JUBILEE_PHOTOS[1].category}
-                    </span>
-                  </div>
-                  <p className="text-sm sm:text-base font-heading font-bold text-navy leading-snug">
-                    {GOLDEN_JUBILEE_PHOTOS[1].caption}
-                  </p>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Address highlighting five decades of oceanic explorations, national collaborative projects, and emerging polar geoscience frontiers.
-                </p>
-              </figcaption>
-            </figure>
-
-            {/* Bottom Row - Split Highlights 1 */}
-            <figure className="lg:col-span-6 bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden flex flex-col group transition hover:shadow-xl">
-              <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
-                <Image
-                  src={GOLDEN_JUBILEE_PHOTOS[2].src}
-                  alt={GOLDEN_JUBILEE_PHOTOS[2].alt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-contain sm:object-cover object-center group-hover:scale-[1.02] transition duration-500"
-                />
-              </div>
-              <figcaption className="p-5 sm:p-6 bg-white space-y-2">
-                <div>
-                  <span className="inline-block rounded-full bg-navy text-gold-light border border-gold/30 text-[11px] font-heading font-bold px-3 py-0.5 uppercase tracking-wider mb-2">
-                    {GOLDEN_JUBILEE_PHOTOS[2].category}
-                  </span>
-                  <p className="text-sm sm:text-base font-heading font-bold text-navy leading-snug">
-                    {GOLDEN_JUBILEE_PHOTOS[2].caption}
-                  </p>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Senior faculty and department alumni recounting milestones from the division&apos;s inception in 1976 through its departmental elevation in 1996 to today.
-                </p>
-              </figcaption>
-            </figure>
-
-            {/* Bottom Row - Split Highlights 2 */}
-            <figure className="lg:col-span-6 bg-white rounded-3xl border border-ice-border shadow-card overflow-hidden flex flex-col group transition hover:shadow-xl">
-              <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
-                <Image
-                  src={GOLDEN_JUBILEE_PHOTOS[3].src}
-                  alt={GOLDEN_JUBILEE_PHOTOS[3].alt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-contain sm:object-cover object-center group-hover:scale-[1.02] transition duration-500"
-                />
-              </div>
-              <figcaption className="p-5 sm:p-6 bg-white space-y-2">
-                <div>
-                  <span className="inline-block rounded-full bg-ice text-teal border border-teal/25 text-[11px] font-heading font-bold px-3 py-0.5 uppercase tracking-wider mb-2">
-                    {GOLDEN_JUBILEE_PHOTOS[3].category}
-                  </span>
-                  <p className="text-sm sm:text-base font-heading font-bold text-navy leading-snug">
-                    {GOLDEN_JUBILEE_PHOTOS[3].caption}
-                  </p>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Honouring founding professors and celebrating with multi-generational alumni serving across premier research organizations (NCPOR, INCOIS, NCESS, NIO) and academia.
-                </p>
-              </figcaption>
-            </figure>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 
