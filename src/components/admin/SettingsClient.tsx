@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Info, Loader2, QrCode, Save } from "lucide-react";
+import { Info, Landmark, Loader2, Save } from "lucide-react";
 import { CATEGORY_LABELS, SITE_CONFIG } from "@/config/site";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -93,29 +93,39 @@ export function SettingsClient({ initial }: { initial: SettingsData }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Static Payment QR Preview & Instructions */}
+      {/* Bank Transfer Details Preview */}
       <div className="lg:col-span-4 bg-white rounded-3xl p-6 border border-ice-border shadow-soft space-y-5">
         <div className="flex items-center gap-2.5">
-          <QrCode className="w-5 h-5 text-teal" />
+          <Landmark className="w-5 h-5 text-teal" />
           <h2 className="text-lg font-heading font-extrabold text-navy">
-            Payment QR Image
+            Bank Payment Details
           </h2>
         </div>
 
-        <div className="bg-ice-soft rounded-2xl p-4 border border-ice-border text-center">
-          <img
-            src={SITE_CONFIG.qrImagePath}
-            alt="Current Payment QR Code"
-            className="max-h-64 mx-auto object-contain rounded-xl bg-white p-2"
-          />
+        <div className="bg-navy text-white rounded-2xl p-5 space-y-3 border border-gold/30">
+          <div className="text-xs font-bold text-gold-light uppercase tracking-wider">
+            {SITE_CONFIG.bankDetails.bankName}
+          </div>
+          <div className="space-y-1.5 text-xs border-t border-white/10 pt-2.5">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-300">Account Name:</span>
+              <span className="font-bold text-white">{SITE_CONFIG.bankDetails.accountName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-300">Account No:</span>
+              <span className="font-mono font-bold text-white">{SITE_CONFIG.bankDetails.accountNumber}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-300">IFSC:</span>
+              <span className="font-mono font-bold text-gold-light">{SITE_CONFIG.bankDetails.ifsc}</span>
+            </div>
+          </div>
         </div>
 
         <div className="rounded-2xl bg-ice-soft border border-ice-border p-4 flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
           <Info className="w-4 h-4 text-teal shrink-0 mt-0.5" />
           <p>
-            The payment QR image is served statically from{" "}
-            <code className="font-mono text-navy font-semibold">/public/payment-qr.png</code>.
-            To change it, replace that file in the repository and redeploy.
+            Participants pay via bank transfer using these details and submit their Transaction / UTR ID on the dashboard.
           </p>
         </div>
       </div>

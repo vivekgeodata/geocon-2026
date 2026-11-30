@@ -31,7 +31,7 @@ export default async function FaqPage() {
     },
     {
       q: "How do I pay the registration fees?",
-      a: "After logging in to your dashboard, view the exact fees for your category, scan the displayed payment QR code, and enter your Transaction/UTR ID (8–30 alphanumeric characters) along with the payment date.",
+      a: "After logging in to your dashboard, view the exact fees for your category, transfer the amount to the official GEOCON 2026 Punjab National Bank account (Account No: 4273000109034898, IFSC: PUNB0427300), and enter your Transaction/UTR ID (8–30 alphanumeric characters) along with the payment date.",
     },
     {
       q: "What happens if my payment verification is rejected?",
@@ -52,7 +52,7 @@ export default async function FaqPage() {
       <PageHeader
         kicker="Support"
         title="Frequently Asked Questions"
-        subtitle="Quick answers about abstracts, category fees, QR payment verification, and participation."
+        subtitle="Quick answers about abstracts, category fees, bank payment verification, and participation."
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-4">

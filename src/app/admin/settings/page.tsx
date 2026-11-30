@@ -24,7 +24,7 @@ export default async function AdminSettingsPage() {
             Conference Configuration
           </p>
           <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy mt-1">
-            Site Settings, Fees &amp; Payment QR
+            Site Settings, Fees &amp; Payment Details
           </h1>
         </div>
 

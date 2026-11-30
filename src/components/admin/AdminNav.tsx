@@ -51,7 +51,7 @@ export function AdminNav({ adminEmail }: { adminEmail: string }) {
               }`}
             >
               <Settings className="w-4 h-4" />
-              Settings &amp; QR
+              Settings
             </Link>
           </nav>
         </div>
@@ -90,7 +90,7 @@ export function AdminNav({ adminEmail }: { adminEmail: string }) {
             pathname === "/admin/settings" ? "bg-white/15 text-gold" : "text-slate-200 hover:bg-white/5"
           }`}
         >
-          Settings &amp; QR
+          Settings
         </Link>
       </div>
     </header>

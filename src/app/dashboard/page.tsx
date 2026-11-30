@@ -216,7 +216,6 @@ export default function DashboardPage() {
           registrationCode={data.user.registrationCode}
           category={data.user.category}
           expectedFee={data.expectedFee}
-          qrImageUrl={data.settings.qrImageUrl}
           paymentInstructions={data.settings.importantDates.paymentInstructions}
           hasAbstract={Boolean(data.abstract)}
           registrationLocked={registrationLocked}

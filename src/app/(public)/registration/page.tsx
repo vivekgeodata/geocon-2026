@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, QrCode, FileCheck2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileCheck2, Landmark } from "lucide-react";
 import { CATEGORY_LABELS, SITE_CONFIG } from "@/config/site";
 import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -54,6 +54,47 @@ export default async function RegistrationPage() {
           </div>
         </section>
 
+        <section className="space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
+            Payment Details
+          </h2>
+          <div className="bg-navy text-white rounded-3xl p-6 sm:p-8 border border-gold/40 shadow-card space-y-5">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm font-heading font-bold uppercase tracking-[0.2em] text-gold-light">
+              <Landmark className="w-5 h-5 text-gold shrink-0" />
+              Bank Transfer to {SITE_CONFIG.bankDetails.bankName}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+              <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4 space-y-1">
+                <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-slate-300">
+                  Account Name
+                </div>
+                <div className="text-base sm:text-lg font-heading font-extrabold text-white">
+                  {SITE_CONFIG.bankDetails.accountName}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4 space-y-1">
+                <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-slate-300">
+                  Account Number
+                </div>
+                <div className="text-base sm:text-lg font-mono font-extrabold text-white tracking-wide">
+                  {SITE_CONFIG.bankDetails.accountNumber}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4 space-y-1">
+                <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-slate-300">
+                  IFSC
+                </div>
+                <div className="text-base sm:text-lg font-mono font-extrabold text-gold-light tracking-wide">
+                  {SITE_CONFIG.bankDetails.ifsc}
+                </div>
+              </div>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {SITE_CONFIG.bankDetails.note}
+            </p>
+          </div>
+        </section>
+
         <section className="bg-white rounded-3xl p-8 border border-ice-border shadow-card space-y-6">
           <h3 className="text-xl font-heading font-extrabold text-navy">
             Online Registration Workflow
@@ -81,13 +122,12 @@ export default async function RegistrationPage() {
               </p>
             </div>
             <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
-              <QrCode className="w-6 h-6 text-teal" />
+              <Landmark className="w-6 h-6 text-teal" />
               <h4 className="font-heading font-bold text-navy text-sm">
-                3. Pay via QR &amp; Enter Transaction ID
+                3. Pay via Bank Transfer &amp; Enter Transaction ID
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed text-justify">
-                Pay your category fees using the dashboard QR code, then enter your Transaction/UTR
-                ID and payment date for verification.
+                Transfer your category fees to the PNB bank account above (Account: 4273000109034898, IFSC: PUNB0427300), then enter your Transaction/UTR ID and payment date in your dashboard for verification.
               </p>
             </div>
           </div>

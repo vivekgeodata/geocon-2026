@@ -57,6 +57,13 @@ export const SITE_CONFIG = {
   adminNameDefault: "GEOCON-2026 Secretariat",
   dashboardPath: "/dashboard",
   qrImagePath: "/payment-qr.png",
+  bankDetails: {
+    bankName: "Punjab National Bank, DH Road, Ernakulam",
+    accountName: "GEOCON 2026",
+    accountNumber: "4273000109034898",
+    ifsc: "PUNB0427300",
+    note: "Please note the transaction ID (UTR) and enter it when you register on the website.",
+  },
   location: "Kochi, Keralam – 682016",
   address:
     "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
@@ -98,7 +105,7 @@ export const SITE_CONFIG = {
     venueAddress:
       "Department of Marine Geology and Geophysics, School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam – 682016",
     paymentInstructions:
-      "Pay using the QR code, then enter your transaction details below. Your registration will be verified by the Local Organising Committee.",
+      "Transfer the registration fees to the official bank account above, then enter your Transaction/UTR ID and payment date below. Your registration will be verified by the Local Organising Committee.",
   } satisfies ImportantDatesConfig,
   abstractSubmissionNote:
     "Abstracts must be submitted strictly through the official GEOCON-2026 website portal. Submissions via email or any other format are not accepted.",

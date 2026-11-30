@@ -21,30 +21,28 @@ export const PATRONS: CommitteeMember[] = [
     designation: "Secretary, MoES, New Delhi",
   },
   {
-    name: "Sr. Prof. (Dr.) M. Junaid Bushiri",
+    name: "Prof. (Dr.) M. Junaid Bushiri",
     designation: "Vice Chancellor, CUSAT, Kochi",
   },
 ];
 
 export const ADVISORY_MEMBERS: CommitteeMember[] = [
-  { name: "Dr. Thamban Meloth", designation: "Director, NCPOR, Goa" },
-  { name: "Dr. T. M. Balakrishnan Nair", designation: "Director, INCOIS, Hyderabad" },
-  { name: "Prof. (Dr.) N.V. Chalapathi Rao", designation: "Director, NCESS, Trivandrum" },
-  { name: "Prof. (Dr.) Sunil Kumar Singh", designation: "Director, NIO, Goa" },
-  { name: "Dr. Prakash Kumar", designation: "Director, NGRI, Hyderabad" },
-  { name: "Dr. V. M. Tiwari", designation: "Director, NEIST, Jorhat" },
-  { name: "Dr. M. Ram Mohan", designation: "Director, WIHG, Dehradun" },
-  { name: "Prof. (Dr.) A. P. Dimri", designation: "Director, IIG, Mumbai" },
-  { name: "Prof. Dr. A. Biju Kumar", designation: "Vice Chancellor, KUFOS, Kochi" },
-  { name: "Prof. (Dr.) M. Radhakrishna", designation: "IIT-Bombay, Mumbai" },
-  { name: "Prof. (Dr.) A. D. Singh", designation: "BHU, Varanasi" },
-  { name: "Dr. Jagvir Singh", designation: "Scientist G, MoES, New Delhi" },
-  { name: "Dr. R. S. Maheskumar", designation: "Director, CMLRE, Kochi" },
+  { name: "Dr. Thamban Meloth", designation: "Director, NCPOR, MoES, Goa" },
+  { name: "Dr. T. M. Balakrishnan Nair", designation: "Director, INCOIS, MoES, Hyderabad" },
+  { name: "Prof. (Dr.) N.V. Chalapathi Rao", designation: "Director, NCESS, MoES, Trivandrum" },
+  { name: "Prof. (Dr.) Sunil Kumar Singh", designation: "Director, CSIR-NIO, Goa" },
+  { name: "Dr. Prakash Kumar", designation: "Director, CSIR-NGRI, Hyderabad" },
+  { name: "Dr. V. M. Tiwari", designation: "Director, CSIR-NEIST, Jorhat" },
+  { name: "Prof. (Dr.) A. P. Dimri", designation: "Director, IIG, DST, Mumbai" },
+  { name: "Prof. (Dr.) M. Ram Mohan", designation: "Director, WIHG, DST, Dehradun" },
   { name: "Dr. K. K. Ramachandran", designation: "Executive Vice President, KSCSTE, Trivandrum" },
   { name: "Dr. P. Harinarayanan", designation: "Member Secretary, KSCSTE, Trivandrum" },
+  { name: "Dr. Jagvir Singh", designation: "Scientist G, MoES, New Delhi" },
+  { name: "Dr. R. S. Maheskumar", designation: "Director, CMLRE, MoES, Kochi" },
+  { name: "Dr. V. Ambili", designation: "Dy. Director General, GSI, Trivandrum" },
   { name: "Prof. (Dr.) C. P. Rajendran", designation: "NIAS, Bangalore" },
   { name: "Prof. (Dr.) Kusala Rajendran", designation: "IISc, Bangalore" },
-  { name: "Dr. Ambili", designation: "DDG, GSI, Trivandrum" },
+  { name: "Prof. (Dr.) A. Biju Kumar", designation: "Vice Chancellor, KUFOS, Kochi" },
   { name: "Dr. Harigovind P. C.", designation: "Registrar, CUSAT, Kochi" },
   {
     name: "Prof. (Dr.) S. Bijoy Nandan",
@@ -60,27 +58,43 @@ export const ADVISORY_MEMBERS: CommitteeMember[] = [
   },
   {
     name: "Prof. (Dr.) K. T. Damodaran",
-    designation: "Former Director, School of Marine Sciences, CUSAT",
+    designation: "Former Director & HoD, School of Marine Sciences & DoMG&G, CUSAT",
   },
   {
     name: "Prof. (Dr.) P. Seralathan",
-    designation: "Former Director, School of Marine Sciences, CUSAT",
-  },
-  {
-    name: "Prof. (Dr.) K Sajan",
-    designation: "Former Director, School of Marine Sciences, CUSAT",
+    designation: "Former Director & HoD, School of Marine Sciences & DoMG&G, CUSAT",
   },
   {
     name: "Prof. (Dr.) S. Rajendran",
-    designation: "Former Professor, Dept. of Marine Geology & Geophysics, CUSAT",
+    designation: "Former Faculty, Dept. of Marine Geology & Geophysics, CUSAT",
+  },
+  {
+    name: "Prof. (Dr.) K Sajan",
+    designation: "Former Director & HoD, School of Marine Sciences & DoMG&G, CUSAT",
   },
   {
     name: "Prof. (Dr.) A. C. Narayana",
-    designation: "Former Professor, Dept. of Marine Geology & Geophysics, CUSAT",
+    designation: "UoH & Former Faculty, Dept. of Marine Geology & Geophysics, CUSAT",
   },
   {
     name: "Prof. (Dr.) C. G. Nambiar",
-    designation: "Former Professor, Dept. of Marine Geology & Geophysics, CUSAT",
+    designation: "Former HoD, Dept. of Marine Geology & Geophysics, CUSAT",
+  },
+  {
+    name: "Prof. (Dr.) M. Radhakrishna",
+    designation: "IIT-B & Former Faculty, Dept. of Marine Geology & Geophysics, CUSAT",
+  },
+  {
+    name: "Prof. (Dr.) A. D. Singh",
+    designation: "BHU & Former Faculty, Dept. of Marine Geology & Geophysics, CUSAT",
+  },
+  {
+    name: "Prof. (Dr.) Ravisankar M.",
+    designation: "AVV & Former HoD, Dept. of Marine Geology & Geophysics, CUSAT",
+  },
+  {
+    name: "Prof. (Dr.) Baiju K. R.",
+    designation: "MGU & Former Faculty, Dept. of Marine Geology & Geophysics, CUSAT",
   },
 ];
 

@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, LogIn, MapPin, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, Calendar, LogIn, MapPin, UserPlus } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { CONFERENCE_INFO } from "@/data/conference";
 import { GoldenJubileeBadge } from "@/components/home/GoldenJubileeBadge";
@@ -55,19 +55,10 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-10 sm:pb-20 lg:pb-24 space-y-6 sm:space-y-12">
         {/* Main Hero Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-6 items-center">
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left animate-fade-up">
-            {/* Golden Jubilee Conference on Geosciences Pill & GEOCON Logo Stack */}
-            <div className="flex flex-col items-center lg:items-start gap-4">
-              <div className="flex justify-center sm:w-[440px] lg:w-[520px]">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-gold/35 px-4 py-1.5 backdrop-blur-sm shadow-sm">
-                  <Sparkles className="w-3.5 h-3.5 text-gold-light shrink-0" />
-                  <span className="text-[11px] sm:text-xs font-heading font-bold tracking-[0.2em] uppercase text-gold-light text-center">
-                    {CONFERENCE_INFO.fullName}
-                  </span>
-                </div>
-              </div>
-
-              <h1 className="flex justify-center lg:justify-start">
+          <div className="lg:col-span-7 flex flex-col items-center lg:items-start animate-fade-up">
+            <div className="w-full max-w-[320px] sm:max-w-[440px] lg:max-w-[520px] space-y-4 sm:space-y-5 text-center lg:text-left">
+              {/* GEOCON Logo */}
+              <h1 className="flex justify-center lg:justify-start w-full">
                 <span className="sr-only">
                   {SITE_CONFIG.brandLeft}{SITE_CONFIG.brandRight}
                 </span>
@@ -76,9 +67,9 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
                   size="lg"
                   onDark
                   priority
-                  displayWidth={290}
-                  displayHeight={54}
-                  className="sm:hidden"
+                  displayWidth={320}
+                  displayHeight={59}
+                  className="sm:hidden w-full h-auto"
                 />
                 <BrandLogo
                   variant="geocon-white"
@@ -87,7 +78,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
                   priority
                   displayWidth={440}
                   displayHeight={81}
-                  className="hidden sm:inline-flex lg:hidden"
+                  className="hidden sm:inline-flex lg:hidden w-full h-auto"
                 />
                 <BrandLogo
                   variant="geocon-white"
@@ -96,64 +87,65 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
                   priority
                   displayWidth={520}
                   displayHeight={96}
-                  className="hidden lg:inline-flex"
+                  className="hidden lg:inline-flex w-full h-auto"
                 />
               </h1>
-            </div>
 
-            <div className="space-y-2 max-w-2xl mx-auto lg:mx-0">
-              <p className="text-xl sm:text-3xl font-heading font-bold text-white leading-snug">
-                {CONFERENCE_INFO.heroHeadline}
-              </p>
-              <p className="text-base sm:text-xl font-normal text-slate-200/95 leading-relaxed">
-                {CONFERENCE_INFO.heroSubheadline}
-              </p>
-            </div>
-
-            {/* Conference Dates & Venue Meta Bar */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-4 pt-0.5">
-              <div className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3.5 py-2 backdrop-blur-sm shadow-sm">
-                <Calendar className="w-4 h-4 text-gold-light shrink-0" />
-                <span className="text-xs sm:text-sm font-semibold text-white">
-                  {SITE_CONFIG.defaultImportantDates.conferenceDates}
-                </span>
+              {/* (a) & (b) Headline and Subheadline aligned within logo width */}
+              <div className="space-y-1.5 w-full">
+                <p className="text-[19px] sm:text-[26px] lg:text-[29.5px] font-heading font-bold text-white leading-tight tracking-tight">
+                  {CONFERENCE_INFO.heroHeadline}
+                </p>
+                <p className="text-[13.5px] sm:text-[18.5px] lg:text-[21px] font-normal text-slate-200/95 leading-snug">
+                  {CONFERENCE_INFO.heroSubheadline}
+                </p>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3.5 py-2 backdrop-blur-sm shadow-sm">
-                <MapPin className="w-4 h-4 text-teal-light shrink-0" />
-                <span className="text-xs sm:text-sm font-semibold text-slate-200">
-                  Lakeside Campus (CUSAT), Kochi, Keralam
-                </span>
+
+              {/* (c) Conference Dates & Venue Meta Bar aligned to both edges */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 w-full pt-0.5">
+                <div className="sm:col-span-5 inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3 py-2 backdrop-blur-sm shadow-sm">
+                  <Calendar className="w-4 h-4 text-gold-light shrink-0" />
+                  <span className="text-xs sm:text-[13px] font-semibold text-white whitespace-nowrap">
+                    {SITE_CONFIG.defaultImportantDates.conferenceDates}
+                  </span>
+                </div>
+                <div className="sm:col-span-7 inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3 py-2 backdrop-blur-sm shadow-sm">
+                  <MapPin className="w-4 h-4 text-teal-light shrink-0" />
+                  <span className="text-xs sm:text-[13px] font-semibold text-slate-200 whitespace-nowrap">
+                    Lakeside Campus CUSAT, Kochi, Kerala
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {/* Gold Gradient Call for Abstracts Pill */}
-            <div className="pt-1 flex justify-center lg:justify-start">
-              <Link
-                href="/call-for-abstracts"
-                className="btn-touch w-full sm:w-auto max-w-sm sm:max-w-none rounded-full bg-gold-gradient px-4 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-base text-navy shadow-lg hover:scale-[1.02]"
-              >
-                <span className="sm:hidden">Abstracts &middot; Due {deadlineLabel}</span>
-                <span className="hidden sm:inline">Call for Abstracts | Deadline {deadlineLabel}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
-              </Link>
-            </div>
+              {/* (d) Gold Gradient Call for Abstracts Pill spanning full logo width */}
+              <div className="w-full pt-0.5">
+                <Link
+                  href="/call-for-abstracts"
+                  className="btn-touch w-full rounded-full bg-gold-gradient px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-base text-navy shadow-lg hover:scale-[1.01] justify-center"
+                >
+                  <span className="sm:hidden">Abstracts &middot; Due {deadlineLabel}</span>
+                  <span className="hidden sm:inline">Call for Abstracts | Deadline {deadlineLabel}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </Link>
+              </div>
 
-            {/* Action Buttons */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1 max-w-sm sm:max-w-none mx-auto lg:mx-0">
-              <Link
-                href="/register"
-                className="btn-touch rounded-full bg-white text-navy px-4 sm:px-7 py-3 text-sm shadow-md hover:bg-ice"
-              >
-                <UserPlus className="w-4 h-4 text-teal shrink-0" />
-                <span>Register<span className="hidden sm:inline"> Now</span></span>
-              </Link>
-              <Link
-                href="/login"
-                className="btn-touch rounded-full border-2 border-white/35 bg-white/5 backdrop-blur-sm text-white px-4 sm:px-7 py-3 text-sm hover:bg-white/15"
-              >
-                <LogIn className="w-4 h-4 text-gold-light shrink-0" />
-                <span><span className="hidden sm:inline">Participant </span>Login</span>
-              </Link>
+              {/* (e) Action Buttons spanning full logo width evenly */}
+              <div className="grid grid-cols-2 gap-3 w-full pt-0.5">
+                <Link
+                  href="/register"
+                  className="btn-touch w-full rounded-full bg-white text-navy px-3 sm:px-6 py-3 text-xs sm:text-sm shadow-md hover:bg-ice justify-center"
+                >
+                  <UserPlus className="w-4 h-4 text-teal shrink-0" />
+                  <span>Register<span className="hidden sm:inline"> Now</span></span>
+                </Link>
+                <Link
+                  href="/login"
+                  className="btn-touch w-full rounded-full border-2 border-white/35 bg-white/5 backdrop-blur-sm text-white px-3 sm:px-6 py-3 text-xs sm:text-sm hover:bg-white/15 justify-center"
+                >
+                  <LogIn className="w-4 h-4 text-gold-light shrink-0" />
+                  <span><span className="hidden sm:inline">Participant </span>Login</span>
+                </Link>
+              </div>
             </div>
           </div>
 

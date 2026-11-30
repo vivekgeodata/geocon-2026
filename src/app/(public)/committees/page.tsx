@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 export const metadata: Metadata = {
   title: "Committees",
   description:
-    "Patrons, Advisory Committee (28 distinguished leaders), Local Organising Committee, and Technical Committee for GEOCON-2026.",
+    "Patrons, Advisory Committee (30 distinguished leaders), Local Organising Committee, and Technical Committee for GEOCON-2026.",
 };
 
 export default function CommitteesPage() {

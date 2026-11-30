@@ -5,9 +5,9 @@ import {
   AlertCircle,
   CheckCircle2,
   CreditCard,
+  Landmark,
   Loader2,
   Lock,
-  QrCode,
   Send,
   ShieldAlert,
   X,
@@ -42,7 +42,6 @@ export function PaymentSection({
   registrationCode,
   category,
   expectedFee,
-  qrImageUrl,
   paymentInstructions,
   hasAbstract,
   registrationLocked = false,
@@ -52,7 +51,6 @@ export function PaymentSection({
   registrationCode?: string | null;
   category: string;
   expectedFee: number;
-  qrImageUrl: string;
   paymentInstructions?: string;
   hasAbstract: boolean;
   registrationLocked?: boolean;
@@ -271,17 +269,32 @@ export function PaymentSection({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Static/Admin-Replaceable QR Display + Official Instructions */}
-        <div className="lg:col-span-5 bg-ice-soft rounded-2xl p-6 border border-ice-border space-y-4 text-center">
+        {/* Bank Transfer Details + Official Instructions */}
+        <div className="lg:col-span-5 bg-ice-soft rounded-2xl p-6 border border-ice-border space-y-4">
           <div className="inline-flex items-center gap-1.5 text-xs font-heading font-bold uppercase tracking-wider text-teal">
-            <QrCode className="w-4 h-4" /> Official Payment QR
+            <Landmark className="w-4 h-4" /> Official Bank Payment Details
           </div>
-          <div className="mx-auto max-w-[240px] bg-white rounded-2xl p-3 border border-ice-border shadow-sm">
-            <img
-              src={qrImageUrl || SITE_CONFIG.qrImagePath}
-              alt={`${SITE_CONFIG.shortName} Payment QR Code`}
-              className="w-full h-auto object-contain rounded-lg"
-            />
+          <div className="bg-navy text-white rounded-2xl p-5 text-left space-y-3 border border-gold/35 shadow-sm">
+            <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-gold-light">
+              Bank Transfer To
+            </div>
+            <div className="text-sm text-white font-bold leading-snug">
+              {SITE_CONFIG.bankDetails.bankName}
+            </div>
+            <div className="space-y-2 text-xs sm:text-sm border-t border-white/15 pt-3">
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-300">Account Name:</span>
+                <span className="font-bold text-white text-right">{SITE_CONFIG.bankDetails.accountName}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-300">Account No:</span>
+                <span className="font-mono font-bold text-white text-right">{SITE_CONFIG.bankDetails.accountNumber}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-300">IFSC:</span>
+                <span className="font-mono font-bold text-gold-light text-right">{SITE_CONFIG.bankDetails.ifsc}</span>
+              </div>
+            </div>
           </div>
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed text-left">
             {paymentInstructions || SITE_CONFIG.defaultImportantDates.paymentInstructions}
