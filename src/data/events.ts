@@ -3,6 +3,7 @@ export type EventIconName =
   | "messages"
   | "presentation"
   | "music"
+  | "users"
   | "utensils";
 
 export interface EventHighlightItem {
@@ -24,13 +25,18 @@ export const EVENT_HIGHLIGHTS: readonly EventHighlightItem[] = [
   },
   {
     id: "oral-poster-presentations",
-    label: "Oral & Poster Presentations",
+    label: "Presentations",
     icon: "presentation",
   },
   {
     id: "cultural-events",
     label: "Cultural Events",
     icon: "music",
+  },
+  {
+    id: "alumni-meet",
+    label: "Alumni Meet",
+    icon: "users",
   },
   {
     id: "lunch-gala-dinner",

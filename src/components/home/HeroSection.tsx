@@ -92,11 +92,11 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
               </h1>
 
               {/* (a) & (b) Headline and Subheadline aligned within logo width */}
-              <div className="space-y-1.5 w-full">
-                <p className="text-[19px] sm:text-[26px] lg:text-[29.5px] font-heading font-bold text-white leading-tight tracking-tight">
+              <div className="space-y-1 w-full text-center lg:text-left">
+                <p className="text-[16px] sm:text-[22px] lg:text-[26px] font-heading font-bold text-white leading-tight tracking-tight whitespace-nowrap">
                   {CONFERENCE_INFO.heroHeadline}
                 </p>
-                <p className="text-[13.5px] sm:text-[18.5px] lg:text-[21px] font-normal text-slate-200/95 leading-snug">
+                <p className="text-[13.5px] sm:text-[18.5px] lg:text-[22px] font-normal text-slate-200/95 leading-tight tracking-tight whitespace-nowrap">
                   {CONFERENCE_INFO.heroSubheadline}
                 </p>
               </div>
