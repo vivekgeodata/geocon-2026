@@ -65,7 +65,7 @@ export function GoldenJubileeBadge() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="relative flex items-center justify-center w-52 h-52 sm:w-72 sm:h-72 lg:w-[310px] lg:h-[310px] animate-float-slow">
+      <div className="relative flex items-center justify-center w-60 h-60 sm:w-80 sm:h-80 lg:w-[360px] lg:h-[360px] animate-float-slow">
         {/* 1. Ambient Radial Golden Aura */}
         <div
           aria-hidden="true"
@@ -207,7 +207,7 @@ export function GoldenJubileeBadge() {
           type="button"
           onClick={() => setFlipped((f) => !f)}
           aria-label="Flip between 50 Years badge and M.Sc. Marine Geology Golden Jubilee crest"
-          className="relative z-10 w-36 h-36 sm:w-48 sm:h-48 lg:w-[208px] lg:h-[208px] rounded-full cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light [perspective:1000px]"
+          className="relative z-10 w-44 h-44 sm:w-56 sm:h-56 lg:w-[245px] lg:h-[245px] rounded-full cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light [perspective:1000px]"
         >
           <div
             className={`relative w-full h-full transition-transform duration-[900ms] ease-in-out [transform-style:preserve-3d] ${
@@ -229,16 +229,16 @@ export function GoldenJubileeBadge() {
                 className="absolute inset-3 rounded-full border border-white/50 pointer-events-none"
               />
               <div className="relative z-10 flex flex-col items-center justify-center text-center text-navy px-3 sm:px-4">
-                <span className="text-[8px] sm:text-[10px] font-heading font-extrabold tracking-[0.22em] sm:tracking-[0.26em] ml-[0.22em] uppercase text-navy/85">
+                <span className="text-[9px] sm:text-[11px] font-heading font-extrabold tracking-[0.22em] sm:tracking-[0.26em] ml-[0.22em] uppercase text-navy/85">
                   Golden Jubilee
                 </span>
-                <span className="mt-0.5 text-4xl sm:text-[3.5rem] lg:text-6xl font-heading font-extrabold leading-none tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
+                <span className="mt-0.5 text-5xl sm:text-[4.2rem] lg:text-[4.5rem] font-heading font-extrabold leading-none tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
                   50
                 </span>
-                <span className="mt-0.5 sm:mt-1 text-[10px] sm:text-sm font-heading font-extrabold tracking-[0.3em] sm:tracking-[0.36em] ml-[0.3em] uppercase text-navy">
+                <span className="mt-0.5 sm:mt-1 text-xs sm:text-base font-heading font-extrabold tracking-[0.3em] sm:tracking-[0.36em] ml-[0.3em] uppercase text-navy">
                   Years
                 </span>
-                <span className="mt-1.5 sm:mt-2 inline-flex items-center rounded-full bg-navy text-gold-light px-2.5 sm:px-3.5 py-0.5 text-[9px] sm:text-[11px] font-heading font-bold tracking-[0.14em] sm:tracking-[0.18em] shadow-sm">
+                <span className="mt-1.5 sm:mt-2 inline-flex items-center rounded-full bg-navy text-gold-light px-3 sm:px-4 py-0.5 text-[10px] sm:text-xs font-heading font-bold tracking-[0.14em] sm:tracking-[0.18em] shadow-sm">
                   1976 &ndash; 2026
                 </span>
               </div>
@@ -247,7 +247,7 @@ export function GoldenJubileeBadge() {
             {/* Back Face: Official Programme HD Crest with Shine */}
             <div className="absolute inset-0 flex items-center justify-center rounded-full shadow-[0_20px_50px_rgba(200,150,46,0.55)] ring-4 ring-gold/40 [transform:rotateY(180deg)] [backface-visibility:hidden] overflow-hidden bg-navy-dark">
               <ShineLogo
-                size={208}
+                size={245}
                 src="/images/brand/logo-420.webp"
                 priority
                 subtleGlow

@@ -102,7 +102,7 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
               </div>
 
               {/* (c) Conference Dates & Venue Meta Bar aligned to both edges */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 w-full pt-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 w-full pt-2 sm:pt-2.5">
                 <div className="sm:col-span-5 inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.08] border border-white/15 px-3 py-2 backdrop-blur-sm shadow-sm">
                   <Calendar className="w-4 h-4 text-gold-light shrink-0" />
                   <span className="text-xs sm:text-[13px] font-semibold text-white whitespace-nowrap">
