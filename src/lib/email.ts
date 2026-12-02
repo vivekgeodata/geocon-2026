@@ -1,6 +1,8 @@
+import fs from "fs";
+import path from "path";
 import nodemailer from "nodemailer";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
-import { BRAND_ASSETS, getBrandLogoUrl } from "@/config/brand";
+import { BRAND_ASSETS } from "@/config/brand";
 
 export interface MailDeliveryResult {
   mode: "smtp" | "dev-log";
@@ -50,7 +52,7 @@ function getTransporter() {
 }
 
 function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: string): string {
-  const logoUrl = getBrandLogoUrl("geocon-white", true);
+  const logoUrl = "cid:geocon-logo";
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -92,9 +94,9 @@ function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: s
             </tr>
             <tr>
               <td style="background-color:#F3F8FA;padding:20px 28px;border-top:1px solid #D3E4EB;font-family:'Open Sans',Arial,Helvetica,sans-serif;font-size:12px;color:#475569;line-height:1.6;">
-                <strong style="color:#0B2A4A;">${escapeHtml(SITE_CONFIG.organiserLines.department)}</strong><br/>
-                ${escapeHtml(SITE_CONFIG.organiserLines.university)}<br/>
-                ${escapeHtml(SITE_CONFIG.address)}<br/>
+                <strong style="color:#0B2A4A;">Department of Marine Geology and Geophysics</strong><br/>
+                School of Marine Sciences, Cochin University of Science and Technology (CUSAT)<br/>
+                Kochi, Keralam &ndash; 682016<br/>
                 Email: <a href="mailto:${escapeHtml(SITE_CONFIG.contactEmail)}" style="color:#0F7F8C;text-decoration:none;">${escapeHtml(SITE_CONFIG.contactEmail)}</a>
                 &nbsp;&middot;&nbsp;
                 Web: <a href="${escapeHtml(SITE_CONFIG.websiteUrl)}" style="color:#0F7F8C;text-decoration:none;">${escapeHtml(SITE_CONFIG.websiteDisplay)}</a>
@@ -140,6 +142,21 @@ async function sendMail(options: {
     return { mode: "dev-log" };
   }
 
+  const logoPath = path.join(
+    process.cwd(),
+    "public",
+    BRAND_ASSETS.geocon.darkPngPath.replace(/^\//, "")
+  );
+  const attachments = fs.existsSync(logoPath)
+    ? [
+        {
+          filename: "geocon-logo.png",
+          path: logoPath,
+          cid: "geocon-logo",
+        },
+      ]
+    : [];
+
   const transporter = getTransporter();
   await transporter.sendMail({
     from,
@@ -148,6 +165,7 @@ async function sendMail(options: {
     subject: options.subject,
     text: options.textFallback,
     html,
+    attachments,
   });
   return { mode: "smtp" };
 }

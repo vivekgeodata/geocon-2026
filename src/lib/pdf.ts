@@ -256,7 +256,7 @@ export async function generateConfirmationPdf(data: {
     { x: 42, y: 44, size: 9.5, font: fontBold, color: GOLD }
   );
   page.drawText(
-    "Cochin University of Science and Technology (CUSAT), Kochi, Kerala - 682016",
+    "School of Marine Sciences, Cochin University of Science and Technology, Kochi, Keralam - 682016",
     { x: 42, y: 30, size: 8.5, font: fontRegular, color: rgb(0.9, 0.95, 1) }
   );
   page.drawText(
