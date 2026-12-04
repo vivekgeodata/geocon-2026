@@ -1,24 +1,40 @@
+import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { ADMIN_SECURITY_LIMITS, isAdminRole, type UserRole } from "@/config/roles";
 import {
+  ADMIN_ACTIVITY_COOKIE_NAME,
+  CSRF_COOKIE_NAME,
   PASSWORD_RESET_COOKIE_NAME,
   PasswordResetPayload,
   SESSION_COOKIE_NAME,
+  STEP_UP_COOKIE_NAME,
   SessionPayload,
+  signAdminActivityToken,
   signPasswordResetToken,
   signSessionToken,
+  signStepUpToken,
+  verifyAdminActivityToken,
   verifyPasswordResetToken,
   verifySessionToken,
+  verifyStepUpToken,
 } from "./jwt";
 import { prisma } from "./prisma";
 
 export {
+  ADMIN_ACTIVITY_COOKIE_NAME,
+  CSRF_COOKIE_NAME,
   PASSWORD_RESET_COOKIE_NAME,
   SESSION_COOKIE_NAME,
+  STEP_UP_COOKIE_NAME,
+  signAdminActivityToken,
   signPasswordResetToken,
   signSessionToken,
+  signStepUpToken,
+  verifyAdminActivityToken,
   verifyPasswordResetToken,
   verifySessionToken,
+  verifyStepUpToken,
 };
 export type { PasswordResetPayload, SessionPayload };
 
@@ -27,12 +43,14 @@ function shouldUseSecureCookie(): boolean {
   return url.startsWith("https://");
 }
 
-export function attachSessionCookie(
+export async function attachSessionCookie(
   response: NextResponse,
   token: string,
-  role: "USER" | "ADMIN"
-): NextResponse {
-  const maxAge = role === "ADMIN" ? 60 * 60 * 12 : 60 * 60 * 24 * 7;
+  role: UserRole,
+  userId?: string
+): Promise<NextResponse> {
+  const isAdmin = isAdminRole(role);
+  const maxAge = isAdmin ? ADMIN_SECURITY_LIMITS.sessionMaxAgeSeconds : 60 * 60 * 24 * 7;
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -40,16 +58,52 @@ export function attachSessionCookie(
     path: "/",
     maxAge,
   });
+
+  const csrfToken = randomBytes(24).toString("hex");
+  response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: shouldUseSecureCookie(),
+    path: "/",
+    maxAge,
+  });
+
+  if (isAdmin && userId) {
+    const actToken = await signAdminActivityToken(userId);
+    response.cookies.set(ADMIN_ACTIVITY_COOKIE_NAME, actToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: shouldUseSecureCookie(),
+      path: "/",
+      maxAge: ADMIN_SECURITY_LIMITS.idleTimeoutSeconds,
+    });
+  }
+
   return response;
 }
 
 export function clearSessionCookie(response: NextResponse): NextResponse {
-  response.cookies.set(SESSION_COOKIE_NAME, "", {
+  const opts = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: shouldUseSecureCookie(),
+    path: "/",
+    maxAge: 0,
+  };
+  response.cookies.set(SESSION_COOKIE_NAME, "", opts);
+  response.cookies.set(ADMIN_ACTIVITY_COOKIE_NAME, "", opts);
+  response.cookies.set(STEP_UP_COOKIE_NAME, "", opts);
+  response.cookies.set(CSRF_COOKIE_NAME, "", { ...opts, httpOnly: false });
+  return response;
+}
+
+export function attachStepUpCookie(response: NextResponse, token: string): NextResponse {
+  response.cookies.set(STEP_UP_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: shouldUseSecureCookie(),
     path: "/",
-    maxAge: 0,
+    maxAge: ADMIN_SECURITY_LIMITS.stepUpTtlSeconds,
   });
   return response;
 }
@@ -87,7 +141,11 @@ export async function getSessionPayload(): Promise<SessionPayload | null> {
 }
 
 export async function getAuthenticatedUser() {
-  const session = await getSessionPayload();
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return null;
+
+  const session = await verifySessionToken(token);
   if (!session) return null;
 
   const user = await prisma.user.findUnique({
@@ -101,7 +159,11 @@ export async function getAuthenticatedUser() {
       category: true,
       cityCountry: true,
       role: true,
+      participationType: true,
       isVerified: true,
+      disabledAt: true,
+      deletedAt: true,
+      mustChangePassword: true,
       registrationCode: true,
       tokenVersion: true,
       createdAt: true,
@@ -111,18 +173,60 @@ export async function getAuthenticatedUser() {
   if (
     !user ||
     !user.isVerified ||
+    user.disabledAt !== null ||
+    user.deletedAt !== null ||
     user.role !== session.role ||
     (session.tokenVersion ?? 0) !== user.tokenVersion
   ) {
     return null;
   }
+
+  if (isAdminRole(user.role)) {
+    const actCookie = cookieStore.get(ADMIN_ACTIVITY_COOKIE_NAME)?.value;
+    if (!actCookie) return null;
+    const act = await verifyAdminActivityToken(actCookie);
+    if (!act || act.userId !== user.id) {
+      return null;
+    }
+  }
+
   return user;
 }
 
-export async function getAuthenticatedAdmin() {
+export async function getAuthenticatedParticipant(options?: {
+  allowMustChangePassword?: boolean;
+}) {
   const user = await getAuthenticatedUser();
-  if (!user || user.role !== "ADMIN") {
+  if (!user || user.role !== "USER") {
+    return null;
+  }
+  if (!options?.allowMustChangePassword && user.mustChangePassword) {
     return null;
   }
   return user;
+}
+
+export async function getAuthenticatedAdmin(options?: {
+  allowMustChangePassword?: boolean;
+}) {
+  const user = await getAuthenticatedUser();
+  if (!user || !isAdminRole(user.role)) {
+    return null;
+  }
+  if (!options?.allowMustChangePassword && user.mustChangePassword) {
+    return null;
+  }
+  return user;
+}
+
+export async function hasValidStepUp(admin: {
+  id: string;
+  tokenVersion: number;
+}): Promise<boolean> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(STEP_UP_COOKIE_NAME)?.value;
+  if (!raw) return false;
+  const payload = await verifyStepUpToken(raw);
+  if (!payload) return false;
+  return payload.userId === admin.id && payload.tokenVersion === admin.tokenVersion;
 }

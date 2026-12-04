@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRole } from "@/config/roles";
 import {
   clearPasswordResetCookie,
   clearSessionCookie,
@@ -132,6 +133,9 @@ export async function POST(request: NextRequest) {
         data: {
           passwordHash: newPasswordHash,
           isVerified: true,
+          mustChangePassword: false,
+          failedLoginAttempts: 0,
+          lockedUntil: null,
           tokenVersion: { increment: 1 },
         },
       });
@@ -152,7 +156,7 @@ export async function POST(request: NextRequest) {
       return clearPasswordResetCookie(res);
     }
 
-    const loginPath = user.role === "ADMIN" ? "/admin/login" : "/login";
+    const loginPath = isAdminRole(user.role) ? "/admin/login" : "/login";
     const response = NextResponse.json(
       {
         message: "Password updated successfully. You may now sign in with your new password.",

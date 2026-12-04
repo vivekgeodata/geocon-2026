@@ -321,6 +321,45 @@ export const paymentSchema = z.object({
 
 export const adminReviewSchema = z
   .object({
+    action: z.enum(["APPROVED", "REJECTED", "PENDING"]),
+    adminRemark: z.string().trim().max(1000).optional(),
+  })
+  .refine(
+    (data) =>
+      data.action !== "REJECTED" ||
+      (data.adminRemark && data.adminRemark.trim().length >= 3),
+    {
+      message: "Please provide a clear remark when rejecting a payment",
+      path: ["adminRemark"],
+    }
+  );
+
+export const participationTypeSchema = z.object({
+  participationType: z.enum(["ABSTRACT", "DELEGATE"]),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current or temporary password is required"),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "New password must be different from your temporary or current password",
+    path: ["newPassword"],
+  });
+
+export const adminStepUpSchema = z.object({
+  password: z.string().min(1, "Password is required for verification"),
+});
+
+export const adminBulkReviewSchema = z
+  .object({
+    userIds: z.array(z.string().min(1)).min(1, "Select at least one registration").max(100),
     action: z.enum(["APPROVED", "REJECTED"]),
     adminRemark: z.string().trim().max(1000).optional(),
   })
@@ -329,10 +368,102 @@ export const adminReviewSchema = z
       data.action === "APPROVED" ||
       (data.adminRemark && data.adminRemark.trim().length >= 3),
     {
-      message: "Please provide a clear remark when rejecting a payment",
+      message: "Please provide a clear remark for bulk rejection",
       path: ["adminRemark"],
     }
   );
+
+export const adminRegistrationEditSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  phone: z
+    .string()
+    .trim()
+    .min(7)
+    .max(20)
+    .regex(/^[+\d\s()-]{7,20}$/, "Invalid mobile number format"),
+  institution: z.string().trim().min(2).max(200),
+  category: z.enum(CATEGORIES),
+  cityCountry: z.string().trim().min(2).max(120),
+  participationType: z.enum(["ABSTRACT", "DELEGATE"]).nullable(),
+  adminNote: z.string().trim().max(2000).nullable().optional(),
+  payment: z
+    .object({
+      transactionId: z
+        .string()
+        .trim()
+        .regex(/^[A-Za-z0-9]{8,30}$/, "Transaction ID must be 8-30 alphanumeric characters")
+        .transform((v) => v.toUpperCase()),
+      paidDate: z
+        .string()
+        .trim()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Valid payment date required")
+        .refine((val) => !Number.isNaN(Date.parse(val)), "Valid payment date required"),
+      amount: z.coerce.number().int().min(0).max(500000),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED"]),
+      adminRemark: z.string().trim().max(1000).nullable().optional(),
+    })
+    .optional(),
+});
+
+export const adminRegistrationActionSchema = z.object({
+  action: z.enum([
+    "UNLOCK",
+    "RELOCK",
+    "RESEND_DECISION_EMAIL",
+    "SOFT_DELETE",
+    "RESTORE",
+  ]),
+});
+
+export const adminUpdateUserSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().toLowerCase().email("Valid email address is required"),
+  phone: z
+    .string()
+    .trim()
+    .min(7)
+    .max(20)
+    .regex(/^[+\d\s()-]{7,20}$/, "Invalid mobile number format"),
+  institution: z.string().trim().min(2).max(200),
+  category: z.enum(CATEGORIES),
+  cityCountry: z.string().trim().min(2).max(120),
+  isVerified: z.boolean(),
+});
+
+export const adminUserCredentialActionSchema = z.object({
+  action: z.enum([
+    "SEND_RESET_OTP",
+    "GENERATE_TEMP_PASSWORD",
+    "FORCE_LOGOUT",
+    "DISABLE",
+    "ENABLE",
+    "SOFT_DELETE",
+    "RESTORE",
+  ]),
+});
+
+export const adminCreateAccountSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().toLowerCase().email("Valid email required"),
+  role: z.enum(["ADMIN", "SUPER_ADMIN"]),
+});
+
+export const adminManageAccountSchema = z.object({
+  action: z.enum([
+    "SET_ROLE",
+    "DISABLE",
+    "ENABLE",
+    "GENERATE_TEMP_PASSWORD",
+    "FORCE_LOGOUT",
+  ]),
+  role: z.enum(["ADMIN", "SUPER_ADMIN"]).optional(),
+});
+
+export const adminDataCleanupSchema = z.object({
+  action: z.enum(["PURGE_EXPIRED_TOKENS", "DELETE_STALE_UNVERIFIED"]),
+  olderThanDays: z.coerce.number().int().min(1).max(365).optional(),
+  confirmText: z.string().trim().optional(),
+});
 
 export const feesSchema = z.object({
   FACULTY_SCIENTIST: z.coerce.number().int().min(0).max(100000),
@@ -356,5 +487,13 @@ export const siteSettingsUpdateSchema = z.object({
   deadline: z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
     message: "Valid deadline date/time is required",
   }),
+  registrationOpen: z.boolean().default(true),
+  registrationDeadline: z
+    .string()
+    .nullable()
+    .optional()
+    .refine((val) => !val || !Number.isNaN(Date.parse(val)), {
+      message: "Valid delegate registration deadline date/time is required",
+    }),
   importantDates: importantDatesSchema,
 });

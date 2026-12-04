@@ -4,13 +4,14 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { isAdminRole, type UserRole } from "@/config/roles";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface NavUser {
   id: string;
   name: string;
   email: string;
-  role: "USER" | "ADMIN";
+  role: UserRole;
 }
 
 const PRIMARY_LINKS = [
@@ -155,15 +156,15 @@ export function Navbar() {
             {user ? (
               <>
                 <Link
-                  href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
+                  href={isAdminRole(user.role) ? "/admin" : "/dashboard"}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gold text-navy font-heading font-bold text-xs uppercase tracking-wider hover:bg-gold-light transition"
                 >
-                  {user.role === "ADMIN" ? (
+                  {isAdminRole(user.role) ? (
                     <ShieldCheck className="w-4 h-4" />
                   ) : (
                     <LayoutDashboard className="w-4 h-4" />
                   )}
-                  {user.role === "ADMIN" ? "Admin Portal" : "Dashboard"}
+                  {isAdminRole(user.role) ? "Admin Portal" : "Dashboard"}
                 </Link>
                 <button
                   type="button"
@@ -228,11 +229,11 @@ export function Navbar() {
             {user ? (
               <>
                 <Link
-                  href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
+                  href={isAdminRole(user.role) ? "/admin" : "/dashboard"}
                   onClick={() => setMobileOpen(false)}
                   className="btn-touch px-4 py-2.5 rounded-full bg-gold text-navy text-sm"
                 >
-                  {user.role === "ADMIN" ? "Admin Portal" : "Dashboard"}
+                  {isAdminRole(user.role) ? "Admin Portal" : "Dashboard"}
                 </Link>
                 <button
                   type="button"

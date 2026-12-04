@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRole } from "@/config/roles";
 import {
   attachPasswordResetCookie,
   signPasswordResetToken,
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
 
     const jti = randomUUID();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    const normalizedRole = user.role === "ADMIN" ? "ADMIN" : "USER";
+    const normalizedRole = isAdminRole(user.role) ? user.role : "USER";
 
     await prisma.$transaction([
       prisma.otpToken.update({ where: { id: token.id }, data: { used: true } }),
@@ -146,7 +147,7 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json(
       {
         message: "Verification code confirmed. Please choose your new password.",
-        accountType: normalizedRole,
+        accountType: isAdminRole(normalizedRole) ? "ADMIN" : "USER",
       },
       { status: 200, headers: NO_STORE }
     );

@@ -11,7 +11,9 @@ export type { FeesConfig, ImportantDatesConfig };
 export interface ParsedSiteSettings {
   qrImageUrl: string;
   fees: FeesConfig;
-  deadline: string; // ISO
+  deadline: string; // Abstract deadline ISO
+  registrationOpen: boolean;
+  registrationDeadline: string | null; // Delegate deadline ISO (optional)
   importantDates: ImportantDatesConfig;
 }
 
@@ -28,6 +30,8 @@ export async function getSiteSettings(): Promise<ParsedSiteSettings> {
         qrImageUrl: SITE_CONFIG.qrImagePath,
         fees: DEFAULT_FEES,
         deadline: SITE_CONFIG.defaultDeadlineIso,
+        registrationOpen: true,
+        registrationDeadline: null,
         importantDates: DEFAULT_IMPORTANT_DATES,
       };
     }
@@ -50,6 +54,10 @@ export async function getSiteSettings(): Promise<ParsedSiteSettings> {
       qrImageUrl: SITE_CONFIG.qrImagePath,
       fees,
       deadline: row.deadline.toISOString(),
+      registrationOpen: row.registrationOpen,
+      registrationDeadline: row.registrationDeadline
+        ? row.registrationDeadline.toISOString()
+        : null,
       importantDates,
     };
   } catch {
@@ -57,6 +65,8 @@ export async function getSiteSettings(): Promise<ParsedSiteSettings> {
       qrImageUrl: SITE_CONFIG.qrImagePath,
       fees: DEFAULT_FEES,
       deadline: SITE_CONFIG.defaultDeadlineIso,
+      registrationOpen: true,
+      registrationDeadline: null,
       importantDates: DEFAULT_IMPORTANT_DATES,
     };
   }
@@ -81,4 +91,17 @@ export function isDeadlinePassed(deadlineIso: string): boolean {
   const ts = Date.parse(deadlineIso);
   if (Number.isNaN(ts)) return false;
   return Date.now() > ts;
+}
+
+export function getDelegateRegistrationAvailability(settings: ParsedSiteSettings): {
+  open: boolean;
+  reason?: string;
+} {
+  if (!settings.registrationOpen) {
+    return { open: false, reason: SITE_CONFIG.delegateClosedMessage };
+  }
+  if (settings.registrationDeadline && isDeadlinePassed(settings.registrationDeadline)) {
+    return { open: false, reason: SITE_CONFIG.delegateDeadlinePassedMessage };
+  }
+  return { open: true };
 }

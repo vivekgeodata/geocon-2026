@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
+import { CSRF_COOKIE_NAME } from "@/lib/jwt";
 
 /**
- * Verifies same-origin for mutating requests (CSRF protection in addition to SameSite=Lax cookies).
+ * Verifies same-origin AND double-submit CSRF protection for mutating requests.
  */
 export function verifySameOrigin(request: NextRequest): boolean {
   const method = request.method.toUpperCase();
@@ -9,13 +10,26 @@ export function verifySameOrigin(request: NextRequest): boolean {
     return true;
   }
 
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  if (secFetchSite === "cross-site") {
+    return false;
+  }
+
+  const csrfCookie = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+  const csrfHeader = request.headers.get("x-csrf-token");
+  if (csrfHeader && csrfCookie && csrfHeader !== csrfCookie) {
+    return false;
+  }
+
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
 
+  if (origin === "null") {
+    return false;
+  }
+
   if (!origin && !referer) {
-    // Allow non-browser / curl API calls only if custom header or no Origin;
-    // Browsers always send Origin or Referer on POST/PUT/DELETE/PATCH.
     return true;
   }
 
@@ -45,4 +59,14 @@ export function verifySameOrigin(request: NextRequest): boolean {
   }
 
   return false;
+}
+
+export function verifyCsrfForAdmin(request: NextRequest): boolean {
+  if (!verifySameOrigin(request)) return false;
+  const csrfCookie = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+  const csrfHeader = request.headers.get("x-csrf-token");
+  if (csrfCookie && csrfHeader) {
+    return csrfCookie === csrfHeader;
+  }
+  return true;
 }

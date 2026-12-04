@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedParticipant } from "@/lib/auth";
 import { verifySameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
+import { getLockedMessageForType, isRegistrationLocked } from "@/lib/registration";
 import { getSiteSettings, isDeadlinePassed } from "@/lib/settings";
 import { trySendSubmissionReceivedEmail } from "@/lib/submission-email";
 import { abstractSchema, countWords } from "@/lib/validators";
@@ -11,7 +12,7 @@ async function handleSaveAbstract(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
 
-  const sessionUser = await getAuthenticatedUser();
+  const sessionUser = await getAuthenticatedParticipant();
   if (!sessionUser) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
@@ -19,10 +20,23 @@ async function handleSaveAbstract(request: NextRequest) {
   try {
     const [settings, userRecord, existingPayment, existingAbstract] = await Promise.all([
       getSiteSettings(),
-      prisma.user.findUnique({ where: { id: sessionUser.id }, select: { lockedAt: true } }),
+      prisma.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { lockedAt: true, participationType: true },
+      }),
       prisma.payment.findUnique({ where: { userId: sessionUser.id } }),
       prisma.abstract.findUnique({ where: { userId: sessionUser.id } }),
     ]);
+
+    if (userRecord?.participationType === "DELEGATE") {
+      return NextResponse.json(
+        {
+          error:
+            "Your registration path is set to Register Without Abstract. Switch your registration path first to submit an abstract.",
+        },
+        { status: 403 }
+      );
+    }
 
     if (!existingAbstract && isDeadlinePassed(settings.deadline)) {
       return NextResponse.json(
@@ -32,14 +46,19 @@ async function handleSaveAbstract(request: NextRequest) {
     }
 
     if (
-      userRecord?.lockedAt ||
-      existingPayment?.status === "APPROVED" ||
-      (existingAbstract && existingPayment && existingPayment.status !== "REJECTED")
+      isRegistrationLocked({
+        participationType: userRecord?.participationType,
+        lockedAt: userRecord?.lockedAt,
+        hasAbstract: Boolean(existingAbstract),
+        paymentStatus: existingPayment?.status,
+      })
     ) {
       return NextResponse.json(
         {
-          error:
-            "Your registration is locked because both your abstract and payment details have already been submitted.",
+          error: getLockedMessageForType(
+            userRecord?.participationType,
+            Boolean(existingAbstract)
+          ),
         },
         { status: 403 }
       );
@@ -65,37 +84,43 @@ async function handleSaveAbstract(request: NextRequest) {
     const wordCount = countWords(parsed.data.body);
     const isUpdate = Boolean(existingAbstract);
 
-    const abstract = await prisma.abstract.upsert({
-      where: { userId: sessionUser.id },
-      update: {
-        title: parsed.data.title,
-        authors: parsed.data.authors,
-        affiliations: parsed.data.affiliations,
-        keywords: parsed.data.keywords,
-        legacyAuthorsText: null,
-        correspondingEmail: parsed.data.correspondingEmail,
-        mode: parsed.data.mode,
-        body: parsed.data.body,
-        wordCount,
-      },
-      create: {
-        userId: sessionUser.id,
-        title: parsed.data.title,
-        authors: parsed.data.authors,
-        affiliations: parsed.data.affiliations,
-        keywords: parsed.data.keywords,
-        legacyAuthorsText: null,
-        correspondingEmail: parsed.data.correspondingEmail,
-        mode: parsed.data.mode,
-        body: parsed.data.body,
-        wordCount,
-      },
-    });
+    const [abstract] = await prisma.$transaction([
+      prisma.abstract.upsert({
+        where: { userId: sessionUser.id },
+        update: {
+          title: parsed.data.title,
+          authors: parsed.data.authors,
+          affiliations: parsed.data.affiliations,
+          keywords: parsed.data.keywords,
+          legacyAuthorsText: null,
+          correspondingEmail: parsed.data.correspondingEmail,
+          mode: parsed.data.mode,
+          body: parsed.data.body,
+          wordCount,
+        },
+        create: {
+          userId: sessionUser.id,
+          title: parsed.data.title,
+          authors: parsed.data.authors,
+          affiliations: parsed.data.affiliations,
+          keywords: parsed.data.keywords,
+          legacyAuthorsText: null,
+          correspondingEmail: parsed.data.correspondingEmail,
+          mode: parsed.data.mode,
+          body: parsed.data.body,
+          wordCount,
+        },
+      }),
+      prisma.user.update({
+        where: { id: sessionUser.id },
+        data: { participationType: "ABSTRACT" },
+      }),
+    ]);
 
     await trySendSubmissionReceivedEmail(sessionUser.id);
     const refreshedUser = await prisma.user.findUnique({
       where: { id: sessionUser.id },
-      select: { lockedAt: true, registrationCode: true },
+      select: { lockedAt: true, registrationCode: true, participationType: true },
     });
 
     return NextResponse.json({
@@ -103,6 +128,7 @@ async function handleSaveAbstract(request: NextRequest) {
         ? "Abstract updated successfully."
         : "Abstract submitted successfully.",
       abstract,
+      participationType: refreshedUser?.participationType ?? "ABSTRACT",
       lockedAt: refreshedUser?.lockedAt ?? null,
       registrationCode: refreshedUser?.registrationCode ?? null,
     });

@@ -35,6 +35,13 @@ export default function AdminLoginPage() {
         return;
       }
 
+      if (data.mustChangePassword) {
+        showToast("Temporary password active. Please set a new password.", "info");
+        router.push("/change-password");
+        router.refresh();
+        return;
+      }
+
       showToast("Administrator session started.", "success");
       router.push("/admin");
       router.refresh();

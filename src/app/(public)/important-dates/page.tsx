@@ -19,10 +19,19 @@ export default async function ImportantDatesPage() {
   const settings = await getSiteSettings();
   const { importantDates } = settings;
 
+  const delegateDeadlineDisplay = settings.registrationDeadline
+    ? new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date(settings.registrationDeadline))
+    : importantDates.registrationDeadline;
+
   const dateItems = [
     {
       icon: Calendar,
-      title: "Last Date for Abstract Submission",
+      title: "Last Date for Abstract Submission (Abstract Presenters)",
       value: importantDates.abstractDeadlineLabel,
       highlight: true,
     },
@@ -34,8 +43,10 @@ export default async function ImportantDatesPage() {
     },
     {
       icon: CheckSquare,
-      title: "Last Date for Registration",
-      value: importantDates.registrationDeadline,
+      title: settings.registrationOpen
+        ? "Last Date for Delegate Registration (Without Abstract)"
+        : "Delegate Registration (Without Abstract)",
+      value: settings.registrationOpen ? delegateDeadlineDisplay : "Currently Closed",
       highlight: false,
     },
     {

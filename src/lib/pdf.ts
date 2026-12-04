@@ -65,6 +65,7 @@ export async function generateConfirmationPdf(data: {
   institution: string;
   category: string;
   cityCountry: string;
+  participationType?: string | null;
   abstract?: {
     title: string;
     authors: unknown;
@@ -198,12 +199,16 @@ export async function generateConfirmationPdf(data: {
     y -= Math.max(1, lines.length) * 14 + 6;
   };
 
+  const isDelegate =
+    data.participationType === "DELEGATE" && !data.abstract;
+
   drawSectionTitle("PARTICIPANT DETAILS");
   drawRow("Full Name", data.name);
   drawRow("Email Address", data.email);
   drawRow("Mobile Number", data.phone);
   drawRow("Institution", data.institution);
   drawRow("Category", CATEGORY_LABELS[data.category as ParticipantCategory] || data.category);
+  drawRow("Participation Type", isDelegate ? "Delegate Registration (No Abstract)" : "Abstract & Registration");
   drawRow("City / Country", data.cityCountry || "India");
 
   y -= 10;
@@ -216,9 +221,9 @@ export async function generateConfirmationPdf(data: {
     data.payment.reviewedAt ? data.payment.reviewedAt.toISOString().slice(0, 10) : "Confirmed"
   );
 
-  y -= 10;
-  drawSectionTitle("ABSTRACT SUBMISSION");
   if (data.abstract) {
+    y -= 10;
+    drawSectionTitle("ABSTRACT SUBMISSION");
     drawRow("Abstract Title", data.abstract.title);
     drawRow(
       "Authors",
@@ -233,14 +238,14 @@ export async function generateConfirmationPdf(data: {
     }
     drawRow("Preferred Mode", data.abstract.mode);
     drawRow("Submitted Date", data.abstract.submittedAt.toISOString().slice(0, 10));
-  } else {
-    drawRow("Abstract Status", "Registered Delegate (No abstract attached)");
   }
 
   // Note & Footer
   y -= 14;
   const noteLines = wrapText(
-    `Note: This computer-generated confirmation certifies that your registration fees payment has been verified by the ${SITE_CONFIG.shortName} Local Organising Committee. Final scientific programme scheduling (Oral/Poster) is determined by the Technical Committee.`,
+    isDelegate
+      ? `Note: This computer-generated confirmation certifies that your delegate registration and fees payment have been verified by the ${SITE_CONFIG.shortName} Local Organising Committee.`
+      : `Note: This computer-generated confirmation certifies that your registration fees payment has been verified by the ${SITE_CONFIG.shortName} Local Organising Committee. Final scientific programme scheduling (Oral/Poster) is determined by the Technical Committee.`,
     fontRegular,
     9,
     width - 84

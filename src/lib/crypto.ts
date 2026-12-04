@@ -28,3 +28,31 @@ export function generateRegistrationCode(userId: string): string {
   const rand = crypto.randomBytes(2).toString("hex").toUpperCase();
   return `GEOCON26-${suffix.slice(0, 4)}${rand}`;
 }
+
+export function generateTemporaryPassword(length = 14): string {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const special = "!@#$%^&*-_";
+  const all = upper + lower + digits + special;
+
+  const chars = [
+    upper[crypto.randomInt(upper.length)],
+    lower[crypto.randomInt(lower.length)],
+    digits[crypto.randomInt(digits.length)],
+    special[crypto.randomInt(special.length)],
+  ];
+
+  for (let i = chars.length; i < Math.max(10, length); i++) {
+    chars.push(all[crypto.randomInt(all.length)]);
+  }
+
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    const tmp = chars[i];
+    chars[i] = chars[j];
+    chars[j] = tmp;
+  }
+
+  return chars.join("");
+}

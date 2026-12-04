@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedParticipant } from "@/lib/auth";
 import { generateRegistrationCode } from "@/lib/crypto";
 import { generateConfirmationPdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const sessionUser = await getAuthenticatedUser();
+  const sessionUser = await getAuthenticatedParticipant();
   if (!sessionUser) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
@@ -44,6 +44,7 @@ export async function GET() {
     institution: user.institution,
     category: user.category,
     cityCountry: user.cityCountry,
+    participationType: user.participationType,
     abstract: user.abstract,
     payment: user.payment,
   });

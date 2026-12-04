@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CheckCircle2, Download, Loader2, LogOut } from "lucide-react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CheckCircle2, Download, KeyRound, Loader2, LogOut } from "lucide-react";
+import { isAdminRole } from "@/config/roles";
+import type { ParticipationTypeValue } from "@/config/site";
+import { getLockedMessageForType, isRegistrationLocked } from "@/lib/registration";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StatusStepper } from "@/components/dashboard/StatusStepper";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
+import { RegistrationTypeCard } from "@/components/dashboard/RegistrationTypeCard";
 import { AbstractForm, type AbstractRecord } from "@/components/dashboard/AbstractForm";
 import { PaymentSection } from "@/components/dashboard/PaymentSection";
-import { SITE_CONFIG } from "@/config/site";
+import { PosterGuidelinesCard } from "@/components/posters/PosterGuidelinesCard";
 
 interface DashboardPayload {
   user: {
@@ -22,6 +27,8 @@ interface DashboardPayload {
     category: string;
     cityCountry: string;
     role: string;
+    participationType: ParticipationTypeValue | null;
+    feeDue: number | null;
     isVerified: boolean;
     registrationCode: string | null;
     lockedAt: string | null;
@@ -39,6 +46,8 @@ interface DashboardPayload {
   settings: {
     qrImageUrl: string;
     deadline: string;
+    registrationOpen: boolean;
+    registrationDeadline: string | null;
     importantDates: {
       abstractDeadlineLabel: string;
       venueAddress?: string;
@@ -47,12 +56,29 @@ interface DashboardPayload {
   };
   expectedFee: number;
   deadlinePassed: boolean;
+  delegateAvailability: { open: boolean; reason?: string };
 }
 
-export default function DashboardPage() {
+function parseTypeHint(raw: string | null): ParticipationTypeValue | null {
+  if (!raw) return null;
+  const upper = raw.toUpperCase();
+  if (upper === "DELEGATE" || upper === "NO_ABSTRACT" || upper === "NO-ABSTRACT") {
+    return "DELEGATE";
+  }
+  if (upper === "ABSTRACT" || upper === "WITH_ABSTRACT") {
+    return "ABSTRACT";
+  }
+  return null;
+}
+
+function DashboardContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const preselectAttemptedRef = useRef(false);
+
+  const queryTypeHint = parseTypeHint(searchParams.get("type"));
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -61,8 +87,12 @@ export default function DashboardPage() {
         router.replace("/login");
         return;
       }
-      const json = (await res.json()) as DashboardPayload;
-      if (json.user?.role === "ADMIN") {
+      const json = (await res.json()) as DashboardPayload & { code?: string };
+      if (res.status === 403 && json?.code === "MUST_CHANGE_PASSWORD") {
+        router.replace("/change-password");
+        return;
+      }
+      if (isAdminRole(json.user?.role)) {
         router.replace("/admin");
         return;
       }
@@ -75,6 +105,35 @@ export default function DashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  // Honor ?type=delegate|abstract pre-selection on first dashboard visit when undecided
+  useEffect(() => {
+    if (!data || preselectAttemptedRef.current) return;
+    const storedHint =
+      typeof window !== "undefined"
+        ? parseTypeHint(sessionStorage.getItem("geocon_preferred_type"))
+        : null;
+    const hint = queryTypeHint || storedHint;
+    if (!hint || data.user.participationType !== null || data.abstract) {
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("geocon_preferred_type");
+      }
+      return;
+    }
+    preselectAttemptedRef.current = true;
+    fetch("/api/user/registration-type", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ participationType: hint }),
+    })
+      .then((res) => {
+        if (typeof window !== "undefined") {
+          sessionStorage.removeItem("geocon_preferred_type");
+        }
+        if (res.ok) return loadDashboard();
+      })
+      .catch(() => undefined);
+  }, [data, queryTypeHint, loadDashboard]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -98,12 +157,17 @@ export default function DashboardPage() {
   }
 
   const isApproved = data.payment?.status === "APPROVED";
-  const isRejected = data.payment?.status === "REJECTED";
-  const registrationLocked =
-    Boolean(data.user.lockedAt) ||
-    (Boolean(data.abstract) && Boolean(data.payment) && !isRejected);
+  const registrationLocked = isRegistrationLocked({
+    participationType: data.user.participationType,
+    lockedAt: data.user.lockedAt,
+    hasAbstract: Boolean(data.abstract),
+    paymentStatus: data.payment?.status,
+  });
   const paymentLockedCategory =
     Boolean(data.payment) && data.payment?.status !== "REJECTED";
+  const isDelegate =
+    data.user.participationType === "DELEGATE" && !data.abstract;
+  const isAbstractPath = data.user.participationType === "ABSTRACT";
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-ice-soft">
@@ -121,17 +185,36 @@ export default function DashboardPage() {
                 Welcome, {data.user.name}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                Abstract Deadline: {data.settings.importantDates.abstractDeadlineLabel}
+                {isDelegate
+                  ? data.settings.registrationDeadline
+                    ? `Delegate Registration Deadline: ${new Date(
+                        data.settings.registrationDeadline
+                      ).toLocaleDateString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}`
+                    : "Registration Without Abstract Open"
+                  : `Abstract Deadline: ${data.settings.importantDates.abstractDeadlineLabel}`}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="btn-touch self-start sm:self-auto rounded-full border border-white/25 px-4 py-2 text-xs text-white hover:bg-white/10"
-          >
-            <LogOut className="w-4 h-4 text-gold shrink-0" /> Sign Out
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <Link
+              href="/change-password"
+              className="btn-touch rounded-full border border-white/25 px-3.5 py-2 text-xs text-white hover:bg-white/10"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-teal-light shrink-0" /> Change Password
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="btn-touch rounded-full border border-white/25 px-4 py-2 text-xs text-white hover:bg-white/10"
+            >
+              <LogOut className="w-4 h-4 text-gold shrink-0" /> Sign Out
+            </button>
+          </div>
         </div>
       </section>
 
@@ -179,18 +262,40 @@ export default function DashboardPage() {
                 Registration Submitted &amp; Locked
               </span>
               <p className="text-sm sm:text-base font-semibold text-navy leading-relaxed">
-                {SITE_CONFIG.submissionLockedMessage}
+                {getLockedMessageForType(
+                  data.user.participationType,
+                  Boolean(data.abstract)
+                )}
               </p>
             </div>
           </div>
         )}
 
+        {/* Participation Path Chooser / Indicator */}
+        <RegistrationTypeCard
+          participationType={data.user.participationType}
+          hasAbstract={Boolean(data.abstract)}
+          locked={registrationLocked || isApproved}
+          delegateAvailability={data.delegateAvailability}
+          expectedFee={data.expectedFee}
+          preferredTypeHint={queryTypeHint}
+          onSelected={loadDashboard}
+        />
+
+        {/* Progress Bar & Stepper */}
         <StatusStepper
+          participationType={data.user.participationType}
           hasAbstract={Boolean(data.abstract)}
           paymentStatus={data.payment?.status}
           adminRemark={data.payment?.adminRemark}
         />
 
+        {/* Poster Presentation Guidelines Card (shown when submitted abstract is POSTER) */}
+        {data.abstract?.mode === "POSTER" && (
+          <PosterGuidelinesCard variant="compact" />
+        )}
+
+        {/* Profile Details */}
         <ProfileCard
           user={data.user}
           paymentLockedCategory={paymentLockedCategory}
@@ -198,33 +303,55 @@ export default function DashboardPage() {
           onUpdated={loadDashboard}
         />
 
-        <AbstractForm
-          profile={{
-            userId: data.user.id,
-            name: data.user.name,
-            email: data.user.email,
-            institution: data.user.institution,
-            cityCountry: data.user.cityCountry,
-          }}
-          abstract={data.abstract}
-          locked={registrationLocked || isApproved}
-          deadlineIso={data.settings.deadline}
-          onSaved={loadDashboard}
-        />
+        {/* Abstract Form (only shown when ABSTRACT path selected) */}
+        {isAbstractPath && (
+          <AbstractForm
+            profile={{
+              userId: data.user.id,
+              name: data.user.name,
+              email: data.user.email,
+              institution: data.user.institution,
+              cityCountry: data.user.cityCountry,
+            }}
+            abstract={data.abstract}
+            locked={registrationLocked || isApproved}
+            deadlineIso={data.settings.deadline}
+            onSaved={loadDashboard}
+          />
+        )}
 
-        <PaymentSection
-          registrationCode={data.user.registrationCode}
-          category={data.user.category}
-          expectedFee={data.expectedFee}
-          paymentInstructions={data.settings.importantDates.paymentInstructions}
-          hasAbstract={Boolean(data.abstract)}
-          registrationLocked={registrationLocked}
-          payment={data.payment}
-          onSubmitted={loadDashboard}
-        />
+        {/* Payment Details Form (shown once path is chosen) */}
+        {data.user.participationType && (
+          <PaymentSection
+            registrationCode={data.user.registrationCode}
+            category={data.user.category}
+            participationType={data.user.participationType}
+            delegateAvailability={data.delegateAvailability}
+            expectedFee={data.expectedFee}
+            paymentInstructions={data.settings.importantDates.paymentInstructions}
+            hasAbstract={Boolean(data.abstract)}
+            registrationLocked={registrationLocked}
+            payment={data.payment}
+            onSubmitted={loadDashboard}
+          />
+        )}
       </main>
 
       <Footer venueAddress={data.settings.importantDates.venueAddress} />
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-ice-soft">
+          <Loader2 className="w-6 h-6 animate-spin text-teal" />
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }

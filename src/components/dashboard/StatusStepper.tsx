@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, Check, Clock, XCircle } from "lucide-react";
 import {
-  PROGRESS_STEP_DEFINITIONS,
   getRegistrationProgress,
+  type ParticipationTypeValue,
 } from "@/config/site";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SpamNotice } from "@/components/ui/SpamNotice";
@@ -12,20 +12,65 @@ import { SpamNotice } from "@/components/ui/SpamNotice";
 const CONFETTI_COLORS = ["#00E676", "#00B35A", "#C8962E", "#7CFF6B", "#0F7F8C", "#FFFFFF"];
 
 export function StatusStepper({
+  participationType,
   hasAbstract,
   paymentStatus,
   adminRemark,
 }: {
+  participationType?: ParticipationTypeValue | null;
   hasAbstract: boolean;
   paymentStatus?: string | null;
   adminRemark?: string | null;
 }) {
-  const progress = getRegistrationProgress(hasAbstract, paymentStatus);
-  const { stage, percent: targetPercent, statusMessage, isApproved, isRejected } = progress;
+  const progress = getRegistrationProgress(hasAbstract, paymentStatus, participationType);
+  const {
+    stage,
+    effectiveType,
+    percent: targetPercent,
+    steps: stepDefs,
+    statusMessage,
+    isApproved,
+    isRejected,
+  } = progress;
   const hasPayment = Boolean(paymentStatus);
 
-  const steps = PROGRESS_STEP_DEFINITIONS.map((def) => {
-    if (def.number === 1) {
+  const steps = stepDefs.map((def) => {
+    if (effectiveType === "DELEGATE") {
+      if (def.key === "VERIFIED") {
+        return {
+          ...def,
+          done: true,
+          current: !hasPayment,
+          rejected: false,
+        };
+      }
+      if (def.key === "PAYMENT") {
+        return {
+          ...def,
+          done: hasPayment && !isRejected,
+          current: false,
+          rejected: isRejected,
+        };
+      }
+      if (def.key === "UNDER_REVIEW") {
+        return {
+          ...def,
+          done: isApproved,
+          current: paymentStatus === "PENDING",
+          rejected: isRejected,
+        };
+      }
+      return {
+        ...def,
+        label: isRejected ? "Rejected" : def.label,
+        done: isApproved,
+        current: isApproved || isRejected,
+        rejected: isRejected,
+      };
+    }
+
+    // ABSTRACT 5-step flow
+    if (def.key === "VERIFIED") {
       return {
         ...def,
         done: true,
@@ -33,7 +78,7 @@ export function StatusStepper({
         rejected: false,
       };
     }
-    if (def.number === 2) {
+    if (def.key === "ABSTRACT") {
       return {
         ...def,
         done: hasAbstract,
@@ -41,7 +86,7 @@ export function StatusStepper({
         rejected: false,
       };
     }
-    if (def.number === 3) {
+    if (def.key === "PAYMENT") {
       return {
         ...def,
         done: hasPayment && !isRejected,
@@ -49,7 +94,7 @@ export function StatusStepper({
         rejected: isRejected && !hasAbstract,
       };
     }
-    if (def.number === 4) {
+    if (def.key === "UNDER_REVIEW") {
       return {
         ...def,
         done: isApproved,
@@ -249,7 +294,11 @@ export function StatusStepper({
         </div>
       )}
 
-      <div className="flex flex-col md:grid md:grid-cols-5 gap-3 sm:gap-4 pt-1">
+      <div
+        className={`flex flex-col md:grid gap-3 sm:gap-4 pt-1 ${
+          steps.length === 4 ? "md:grid-cols-4" : "md:grid-cols-5"
+        }`}
+      >
         {steps.map((step, idx) => {
           const isStepCompleted = step.done && !step.rejected;
           const isStepActive = step.current && !step.done && !step.rejected;

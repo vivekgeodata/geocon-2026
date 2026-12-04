@@ -1,91 +1,100 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAdmin } from "@/lib/auth";
-import { verifySameOrigin } from "@/lib/csrf";
-import { prisma } from "@/lib/prisma";
+import { NextRequest } from "next/server";
+import { AdminMutationError, runAdminMutation } from "@/lib/audit";
 import { abstractSchema, countWords } from "@/lib/validators";
 
 /**
- * Admin Secretariat Correction Endpoint (PATCH)
- * Allows committee admins to correct abstract metadata/text even on locked registrations.
- * Records editedByAdminId and editedByAdminAt; sends NO automatic email to the participant.
+ * Admin Secretariat Abstract Correction / Entry Endpoint (PATCH)
+ * Allows admins to correct or add structured abstracts even on locked registrations.
  */
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!verifySameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
-  }
-
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
-  }
-
   const { id } = await context.params;
 
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id },
-      include: { abstract: true },
-    });
+  return runAdminMutation(
+    request,
+    {
+      permission: "registrations:edit",
+      schema: abstractSchema,
+    },
+    async ({ admin, input, tx }) => {
+      const user = await tx.user.findUnique({
+        where: { id },
+        include: { abstract: true },
+      });
 
-    if (!user || user.role !== "USER") {
-      return NextResponse.json({ error: "Participant not found" }, { status: 404 });
-    }
-
-    if (!user.abstract) {
-      return NextResponse.json(
-        { error: "Participant has not submitted an abstract yet." },
-        { status: 400 }
-      );
-    }
-
-    const body = await request.json();
-    const parsed = abstractSchema.safeParse(body);
-    if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path.join(".") || "form";
-        if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+      if (!user || user.role !== "USER" || user.deletedAt !== null) {
+        throw new AdminMutationError("Participant not found", 404);
       }
-      return NextResponse.json(
-        {
-          error: parsed.error.issues[0]?.message || "Invalid abstract fields",
-          fieldErrors,
+
+      const wordCount = countWords(input.body);
+      const before = user.abstract;
+
+      const updatedAbstract = await tx.abstract.upsert({
+        where: { userId: user.id },
+        update: {
+          title: input.title,
+          authors: input.authors,
+          affiliations: input.affiliations,
+          keywords: input.keywords,
+          legacyAuthorsText: null,
+          correspondingEmail: input.correspondingEmail,
+          mode: input.mode,
+          body: input.body,
+          wordCount,
+          editedByAdminId: admin.id,
+          editedByAdminAt: new Date(),
         },
-        { status: 400 }
-      );
+        create: {
+          userId: user.id,
+          title: input.title,
+          authors: input.authors,
+          affiliations: input.affiliations,
+          keywords: input.keywords,
+          legacyAuthorsText: null,
+          correspondingEmail: input.correspondingEmail,
+          mode: input.mode,
+          body: input.body,
+          wordCount,
+          editedByAdminId: admin.id,
+          editedByAdminAt: new Date(),
+        },
+      });
+
+      if (user.participationType !== "ABSTRACT") {
+        await tx.user.update({
+          where: { id: user.id },
+          data: { participationType: "ABSTRACT" },
+        });
+      }
+
+      return {
+        result: {
+          message: "Abstract updated by Secretariat.",
+          abstract: updatedAbstract,
+        },
+        audit: {
+          action: before ? "ABSTRACT_EDITED_BY_ADMIN" : "ABSTRACT_CREATED_BY_ADMIN",
+          entityType: "Abstract",
+          entityId: updatedAbstract.id,
+          summary: `${before ? "Edited" : "Created"} abstract for ${user.email}`,
+          before: before
+            ? {
+                title: before.title,
+                mode: before.mode,
+                wordCount: before.wordCount,
+                correspondingEmail: before.correspondingEmail,
+              }
+            : null,
+          after: {
+            title: updatedAbstract.title,
+            mode: updatedAbstract.mode,
+            wordCount: updatedAbstract.wordCount,
+            correspondingEmail: updatedAbstract.correspondingEmail,
+          },
+        },
+      };
     }
-
-    const wordCount = countWords(parsed.data.body);
-
-    const updatedAbstract = await prisma.abstract.update({
-      where: { userId: user.id },
-      data: {
-        title: parsed.data.title,
-        authors: parsed.data.authors,
-        affiliations: parsed.data.affiliations,
-        keywords: parsed.data.keywords,
-        legacyAuthorsText: null,
-        correspondingEmail: parsed.data.correspondingEmail,
-        mode: parsed.data.mode,
-        body: parsed.data.body,
-        wordCount,
-        editedByAdminId: admin.id,
-        editedByAdminAt: new Date(),
-      },
-    });
-
-    return NextResponse.json({
-      message: "Abstract updated by Secretariat.",
-      abstract: updatedAbstract,
-    });
-  } catch (error) {
-    console.error("Admin abstract update error:", error);
-    return NextResponse.json(
-      { error: "Unable to update abstract" },
-      { status: 500 }
-    );
-  }
+  );
 }

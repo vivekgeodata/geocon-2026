@@ -43,6 +43,13 @@ function LoginFormInner() {
         return;
       }
 
+      if (data.mustChangePassword) {
+        showToast("Temporary password detected. Please set a new password.", "info");
+        router.push("/change-password");
+        router.refresh();
+        return;
+      }
+
       showToast("Welcome back to GEOCON-2026!", "success");
       const nextParam = searchParams.get("next");
       const safeNext =
@@ -67,7 +74,7 @@ function LoginFormInner() {
           </p>
           <h1 className="text-2xl font-heading font-extrabold mt-1">Sign In</h1>
           <p className="text-xs text-slate-300 mt-1">
-            Access your abstract submission, payment details, and registration status.
+            Access your registration path, abstract submission, payment details, and status.
           </p>
         </div>
         <BrandLogo variant="geocon" size="xs" surface="dark" className="self-start sm:self-center shrink-0" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShieldCheck, UserPlus } from "lucide-react";
@@ -40,6 +40,14 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
 
   const strength = useMemo(() => evaluatePassword(form.password), [form.password]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const type = new URLSearchParams(window.location.search).get("type");
+    if (type === "delegate" || type === "abstract") {
+      sessionStorage.setItem("geocon_preferred_type", type);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,7 +107,7 @@ export default function RegisterPage() {
             Create Your Account
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            Register to submit your abstract and complete fees verification.
+            Create an account to register for GEOCON-2026 (with abstract or as a delegate without an abstract).
           </p>
         </div>
         <BrandLogo variant="geocon" size="sm" surface="dark" className="self-start sm:self-center shrink-0" />

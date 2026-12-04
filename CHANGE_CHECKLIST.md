@@ -40,3 +40,25 @@
 - **Final Registration Lock:** Once both abstract and payment details exist, `User.lockedAt` is set atomically inside `src/lib/submission-email.ts` and enforced on every profile/abstract/payment API mutation; admin `REJECTED` clears `lockedAt` (keeping `receivedEmailSentAt` intact) to allow resubmission; admins can still edit abstracts directly via the Secretariat Correction Tool without mailing participants.
 - **OTP & Forgot-Password Hardening:** `OtpToken.purpose` uses Postgres enum `OtpPurpose` (`SIGNUP_VERIFY | PASSWORD_RESET`); rate limiting uses serverless-safe Postgres `RateLimit` buckets; 3-step `/forgot-password` flow (accessible from both `/login` and `/admin/login`) verifies OTP into a single-use 10-minute httpOnly `pwd-reset` `jti` cookie backed by `PasswordResetToken` before resetting password, rejects same-as-old passwords, and increments `User.tokenVersion` to invalidate all active sessions globally.
 - **Official Brand Logos (`src/config/brand.ts` & `src/components/ui/BrandLogo.tsx`):** Official `GEOCON-2026` logo (`public/images/brand/geocon-*`) is the primary event brand across navigation, hero lockup, headers, auth, dashboards, emails, confirmation PDF, and abstract volume PDF (`132×24.4 pt` top-right in `src/lib/pdf/abstractVolume.ts`); Department Golden Jubilee logo (`MSc_Marine_Geology_Programme_logo_HD` / `logo-*`) remains strictly in `GoldenJubileeBadge.tsx` (untouched 3D flip), `/golden-jubilee`, `/about` (Host Department), and footer secondary attribution.
+
+
+---
+
+## Phase Additions Checklist (Delegate Path, RBAC Admin, Poster Guidelines)
+
+### Non-Abstract Delegate Path (`DELEGATE`)
+- [ ] `src/config/site.ts`: single progress definition (`ABSTRACT_PROGRESS_STEPS`, `DELEGATE_PROGRESS_STEPS`, `getRegistrationProgress`), `feesSameNote`, `delegateLockedMessage`.
+- [ ] `src/lib/registration.ts`: shared `isRegistrationLocked()` rule for `ABSTRACT` vs `DELEGATE`.
+- [ ] `src/lib/submission-email.ts`, `src/lib/email.ts`, `src/lib/pdf.ts`: no fabricated abstract fields for `DELEGATE`; only 3 email types maintained.
+- [ ] Public links & pages (`/`, `/registration`, `/call-for-abstracts`, `/important-dates`, `/faq`, `/register?type=`) reflect both paths clearly.
+
+### Safe Admin RBAC & Audit Trail
+- [ ] `src/config/roles.ts`: `USER | ADMIN | SUPER_ADMIN` permissions map + `SENSITIVE_PERMISSIONS`.
+- [ ] `src/lib/audit.ts`: `runAdminMutation()` atomic transaction + secret-redacted `AuditLog` + `ADMIN_NO_STORE_HEADERS`.
+- [ ] Step-up re-authentication (`/api/admin/step-up`, `StepUpModal`) enforced before bulk review, soft/hard delete, disable/enable, temp password/OTP reset, admin management, backup export, and cleanup.
+- [ ] Last `SUPER_ADMIN` and self-modification safeguards active on `/api/admin/admins/[id]`.
+
+### Poster Presentation Instructions
+- [ ] `content-source/POSTER_SPEC.md` and `src/config/poster.ts` match `GEOCON-2026 POSTER TEMPLATE.pptx`.
+- [ ] Official download `/downloads/GEOCON-2026-Poster-Template.pptx` and preview `/images/poster-template-preview.webp` verified.
+- [ ] Shown on Call for Abstracts, FAQ, Poster-selected `StructuredAbstractForm`, and Poster Dashboard summary.

@@ -12,7 +12,12 @@ import {
   ShieldAlert,
   X,
 } from "lucide-react";
-import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
+import {
+  CATEGORY_LABELS,
+  SITE_CONFIG,
+  type ParticipantCategory,
+  type ParticipationTypeValue,
+} from "@/config/site";
 import { SpamNotice } from "@/components/ui/SpamNotice";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -36,11 +41,14 @@ interface ReceiptModalState {
   amount: number;
   submittedAt: string;
   hasAbstract: boolean;
+  participationType?: ParticipationTypeValue | null;
 }
 
 export function PaymentSection({
   registrationCode,
   category,
+  participationType,
+  delegateAvailability,
   expectedFee,
   paymentInstructions,
   hasAbstract,
@@ -50,6 +58,8 @@ export function PaymentSection({
 }: {
   registrationCode?: string | null;
   category: string;
+  participationType?: ParticipationTypeValue | null;
+  delegateAvailability?: { open: boolean; reason?: string };
   expectedFee: number;
   paymentInstructions?: string;
   hasAbstract: boolean;
@@ -145,6 +155,7 @@ export function PaymentSection({
         amount: data.payment?.amount ?? expectedFee,
         submittedAt: data.submittedAt || new Date().toISOString(),
         hasAbstract: typeof data.hasAbstract === "boolean" ? data.hasAbstract : hasAbstract,
+        participationType: data.participationType ?? participationType,
       });
     } catch {
       setError("Network error while saving payment details.");
@@ -174,7 +185,7 @@ export function PaymentSection({
       return;
     }
 
-    if (hasAbstract) {
+    if (hasAbstract || participationType === "DELEGATE") {
       setConfirmFinalOpen(true);
       return;
     }
@@ -185,6 +196,11 @@ export function PaymentSection({
   const isApproved = payment?.status === "APPROVED";
   const isRejected = payment?.status === "REJECTED";
   const isPending = payment?.status === "PENDING";
+  const isDelegateClosed =
+    participationType === "DELEGATE" &&
+    !payment &&
+    delegateAvailability &&
+    !delegateAvailability.open;
   const isLockedReadOnly = registrationLocked && !isRejected && Boolean(payment);
 
   return (
@@ -235,7 +251,9 @@ export function PaymentSection({
       {isPending && (
         <div className="rounded-2xl bg-amber-50 border border-gold p-4 text-sm text-amber-950 space-y-1">
           <div className="font-heading font-bold">
-            {hasAbstract ? "Under Review" : "Payment Details Submitted"}
+            {hasAbstract || participationType === "DELEGATE"
+              ? "Under Review"
+              : "Payment Details Submitted"}
           </div>
           <p className="text-xs">
             Transaction / UTR ID: <strong className="font-mono">{payment.transactionId}</strong>{" "}
@@ -340,6 +358,13 @@ export function PaymentSection({
                 </div>
               </div>
               <p className="text-xs text-slate-600">{SITE_CONFIG.submissionLockedMessage}</p>
+            </div>
+          ) : isDelegateClosed ? (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950 space-y-2">
+              <div className="font-heading font-bold">Delegate Registration Closed</div>
+              <p className="text-xs sm:text-sm">
+                {delegateAvailability?.reason || SITE_CONFIG.delegateClosedMessage}
+              </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -451,7 +476,9 @@ export function PaymentSection({
             </div>
             <div className="p-5 sm:p-6 space-y-4">
               <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                {SITE_CONFIG.finalConfirmWarning}
+                {participationType === "DELEGATE" && !hasAbstract
+                  ? SITE_CONFIG.delegateConfirmWarning
+                  : SITE_CONFIG.finalConfirmWarning}
               </p>
               <div className="rounded-2xl bg-ice-soft border border-ice-border p-4 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-3">
@@ -530,7 +557,7 @@ export function PaymentSection({
             </div>
 
             <div className="p-5 sm:p-6 space-y-4">
-              {receiptModal.hasAbstract ? (
+              {receiptModal.hasAbstract || receiptModal.participationType === "DELEGATE" ? (
                 <>
                   <p className="text-sm text-slate-700 leading-relaxed">
                     Thank you! Your registration is now <strong>under review</strong> by the Local

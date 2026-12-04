@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedParticipant } from "@/lib/auth";
 import { verifySameOrigin } from "@/lib/csrf";
 import { prisma } from "@/lib/prisma";
+import { getLockedMessageForType, isRegistrationLocked } from "@/lib/registration";
 import { profileUpdateSchema } from "@/lib/validators";
 
 export async function PUT(request: NextRequest) {
@@ -9,7 +10,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
 
-  const sessionUser = await getAuthenticatedUser();
+  const sessionUser = await getAuthenticatedParticipant();
   if (!sessionUser) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
@@ -24,22 +25,35 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const [userRecord, existingPayment] = await Promise.all([
+    const [userRecord, existingPayment, existingAbstract] = await Promise.all([
       prisma.user.findUnique({
         where: { id: sessionUser.id },
-        select: { lockedAt: true },
+        select: { lockedAt: true, participationType: true },
       }),
       prisma.payment.findUnique({
         where: { userId: sessionUser.id },
         select: { status: true },
       }),
+      prisma.abstract.findUnique({
+        where: { userId: sessionUser.id },
+        select: { id: true },
+      }),
     ]);
 
-    if (userRecord?.lockedAt) {
+    if (
+      isRegistrationLocked({
+        participationType: userRecord?.participationType,
+        lockedAt: userRecord?.lockedAt,
+        hasAbstract: Boolean(existingAbstract),
+        paymentStatus: existingPayment?.status,
+      })
+    ) {
       return NextResponse.json(
         {
-          error:
-            "Your registration is locked after submitting both your abstract and payment details.",
+          error: getLockedMessageForType(
+            userRecord?.participationType,
+            Boolean(existingAbstract)
+          ),
         },
         { status: 403 }
       );
@@ -59,6 +73,8 @@ export async function PUT(request: NextRequest) {
       );
     }
 
+    const categoryChanged = parsed.data.category !== sessionUser.category;
+
     const updated = await prisma.user.update({
       where: { id: sessionUser.id },
       data: {
@@ -67,6 +83,10 @@ export async function PUT(request: NextRequest) {
         institution: parsed.data.institution,
         category: parsed.data.category,
         cityCountry: parsed.data.cityCountry,
+        // Clear any uncommitted fee snapshot if unpaid/rejected category changes
+        ...(categoryChanged && (!existingPayment || existingPayment.status === "REJECTED")
+          ? { feeDue: null }
+          : {}),
       },
       select: {
         id: true,

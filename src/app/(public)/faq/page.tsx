@@ -1,9 +1,11 @@
 import React from "react";
 import type { Metadata } from "next";
 import { HelpCircle } from "lucide-react";
+import { POSTER_SPEC } from "@/config/poster";
 import { SITE_CONFIG } from "@/config/site";
 import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { PosterGuidelinesCard } from "@/components/posters/PosterGuidelinesCard";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,14 @@ export default async function FaqPage() {
     {
       q: "What is the abstract submission deadline?",
       a: `The abstract submission deadline is ${deadlineLabel} (unless updated by the Local Organising Committee on the Important Dates page).`,
+    },
+    {
+      q: "Can I register and attend without submitting an abstract?",
+      a: `Yes. After creating and verifying your account, select "Register without abstract" (Delegate path) on your dashboard, pay the category fee via bank transfer, and enter your Transaction/UTR ID. ${SITE_CONFIG.feesSameNote}`,
+    },
+    {
+      q: "What format and dimensions are required for Poster presentations?",
+      a: `${POSTER_SPEC.primaryInstruction} Dimensions: ${POSTER_SPEC.dimensionsLabel}, ${POSTER_SPEC.orientationLabel}. Fonts: ${POSTER_SPEC.fontLabel}.`,
     },
     {
       q: "How and in what format must abstracts be submitted?",
@@ -68,6 +78,10 @@ export default async function FaqPage() {
             <p className="text-sm text-slate-600 leading-relaxed pl-7 text-justify">{item.a}</p>
           </div>
         ))}
+
+        <div className="pt-4">
+          <PosterGuidelinesCard variant="compact" />
+        </div>
       </div>
     </div>
   );

@@ -228,11 +228,12 @@ export interface SubmissionReceivedEmailPayload {
   to: string;
   name: string;
   regId: string;
-  abstractTitle: string;
+  participationType?: "ABSTRACT" | "DELEGATE";
+  abstractTitle?: string;
   authorsLine?: string;
   affiliationsLines?: string[];
   keywords?: string[];
-  mode: string;
+  mode?: string;
   category: string;
   amount: number;
   transactionId: string;
@@ -245,6 +246,7 @@ export async function sendSubmissionReceivedEmail(
   const dashboardUrl = `${SITE_CONFIG.siteUrl}${SITE_CONFIG.dashboardPath}`;
   const categoryLabel =
     CATEGORY_LABELS[payload.category as ParticipantCategory] || payload.category;
+  const isDelegate = payload.participationType === "DELEGATE" || !payload.abstractTitle;
   const modeLabel = payload.mode === "POSTER" ? "Poster" : "Oral";
 
   const istFormatted = `${new Intl.DateTimeFormat("en-IN", {
@@ -253,27 +255,30 @@ export async function sendSubmissionReceivedEmail(
     timeStyle: "short",
   }).format(payload.submittedAt)} IST`;
 
-  const subject = `${SITE_CONFIG.shortName}: Submission Received – Registration ID ${payload.regId}`;
+  const subject = isDelegate
+    ? `${SITE_CONFIG.shortName}: Registration & Payment Received – Registration ID ${payload.regId}`
+    : `${SITE_CONFIG.shortName}: Submission Received – Registration ID ${payload.regId}`;
 
-  const bodyHtml = `
-    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
-      Dear ${escapeHtml(payload.name)},
-    </p>
-    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
-      Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, organised by the ${escapeHtml(SITE_CONFIG.organiserLines.department)}, ${escapeHtml(SITE_CONFIG.organiserLines.university)}.
-    </p>
-    <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
-      ${escapeHtml(SITE_CONFIG.submissionLockedMessage)}
-    </p>
+  const introMessage = isDelegate
+    ? SITE_CONFIG.delegateLockedMessage
+    : SITE_CONFIG.submissionLockedMessage;
 
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F8FA;border:1px solid #D3E4EB;border-radius:10px;border-collapse:separate;margin-bottom:22px;">
-      <tr>
-        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;width:38%;">Registration ID</td>
-        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0F7F8C;">${escapeHtml(payload.regId)}</td>
+  const nextStepsText = isDelegate
+    ? "Your payment details will be verified by the Local Organising Committee. You will receive another email once a decision is made. You can also track your status anytime from your dashboard."
+    : "Your payment will be verified and your abstract reviewed by the Technical Committee. You will receive another email once a decision is made. You can also track your status anytime from your dashboard.";
+
+  const abstractRowsHtml = isDelegate
+    ? `<tr>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Participation Type</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">Delegate Registration (No Abstract)</td>
+      </tr>`
+    : `<tr>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Participation Type</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">Abstract &amp; Registration</td>
       </tr>
       <tr>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Abstract Title</td>
-        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.abstractTitle)}</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.abstractTitle || "")}</td>
       </tr>
       ${
         payload.authorsLine
@@ -294,7 +299,29 @@ export async function sendSubmissionReceivedEmail(
       <tr>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Presentation Mode</td>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(modeLabel)}</td>
+      </tr>`;
+
+  const bodyHtml = `
+    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
+      Dear ${escapeHtml(payload.name)},
+    </p>
+    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#1E293B;">
+      ${
+        isDelegate
+          ? `We have received your registration and payment details for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong> (${escapeHtml(SITE_CONFIG.fullName)}).`
+          : `Thank you for registering for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong>, the ${escapeHtml(SITE_CONFIG.fullName)}, organised by the ${escapeHtml(SITE_CONFIG.organiserLines.department)}, ${escapeHtml(SITE_CONFIG.organiserLines.university)}.`
+      }
+    </p>
+    <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
+      ${escapeHtml(introMessage)}
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F8FA;border:1px solid #D3E4EB;border-radius:10px;border-collapse:separate;margin-bottom:22px;">
+      <tr>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;width:38%;">Registration ID</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0F7F8C;">${escapeHtml(payload.regId)}</td>
       </tr>
+      ${abstractRowsHtml}
       <tr>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Category &amp; Amount Paid</td>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(categoryLabel)} &mdash; INR ${payload.amount}/-</td>
@@ -310,7 +337,7 @@ export async function sendSubmissionReceivedEmail(
     </table>
 
     <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#1E293B;">
-      <strong>Next steps:</strong> Your payment will be verified and your abstract reviewed by the Technical Committee. You will receive another email once a decision is made. You can also track your status anytime from your dashboard.
+      <strong>Next steps:</strong> ${escapeHtml(nextStepsText)}
     </p>
 
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px;">
@@ -337,25 +364,32 @@ export async function sendSubmissionReceivedEmail(
   const textFallback = [
     `Dear ${payload.name},`,
     "",
-    `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, organised by the ${SITE_CONFIG.organiserLines.department}, ${SITE_CONFIG.organiserLines.university}.`,
+    isDelegate
+      ? `We have received your registration and payment details for ${SITE_CONFIG.shortName} (${SITE_CONFIG.fullName}).`
+      : `Thank you for registering for ${SITE_CONFIG.shortName}, the ${SITE_CONFIG.fullName}, organised by the ${SITE_CONFIG.organiserLines.department}, ${SITE_CONFIG.organiserLines.university}.`,
     "",
-    SITE_CONFIG.submissionLockedMessage,
+    introMessage,
     "",
     `Registration ID: ${payload.regId}`,
-    `Abstract Title: ${payload.abstractTitle}`,
-    ...(payload.authorsLine ? [`Authors: ${payload.authorsLine}`] : []),
-    ...(payload.affiliationsLines && payload.affiliationsLines.length > 0
-      ? [`Affiliations: ${payload.affiliationsLines.join("; ")}`]
-      : []),
-    ...(payload.keywords && payload.keywords.length > 0
-      ? [`Keywords: ${payload.keywords.join(", ")}`]
-      : []),
-    `Presentation Mode: ${modeLabel}`,
+    `Participation Type: ${isDelegate ? "Delegate Registration (No Abstract)" : "Abstract & Registration"}`,
+    ...(isDelegate
+      ? []
+      : [
+          `Abstract Title: ${payload.abstractTitle || ""}`,
+          ...(payload.authorsLine ? [`Authors: ${payload.authorsLine}`] : []),
+          ...(payload.affiliationsLines && payload.affiliationsLines.length > 0
+            ? [`Affiliations: ${payload.affiliationsLines.join("; ")}`]
+            : []),
+          ...(payload.keywords && payload.keywords.length > 0
+            ? [`Keywords: ${payload.keywords.join(", ")}`]
+            : []),
+          `Presentation Mode: ${modeLabel}`,
+        ]),
     `Category & Amount Paid: ${categoryLabel} — INR ${payload.amount}/-`,
     `Transaction ID: ${payload.transactionId}`,
     `Submitted On: ${istFormatted}`,
     "",
-    "Next steps: Your payment will be verified and your abstract reviewed by the Technical Committee. You will receive another email once a decision is made.",
+    `Next steps: ${nextStepsText}`,
     `Track your status: ${dashboardUrl}`,
     "",
     `For any queries, contact ${SITE_CONFIG.contactEmail} | ${SITE_CONFIG.websiteDisplay}`,
@@ -370,7 +404,7 @@ export async function sendSubmissionReceivedEmail(
   await sendMail({
     to: payload.to,
     subject,
-    title: "Submission Received",
+    title: isDelegate ? "Registration & Payment Received" : "Submission Received",
     bodyHtml,
     textFallback,
     customFooterNote: `${SITE_CONFIG.spamNotice} This is an automated message.`,
@@ -382,9 +416,11 @@ export async function sendPaymentReviewEmail(
   name: string,
   status: "APPROVED" | "REJECTED",
   registrationCode: string | null,
-  remark?: string | null
+  remark?: string | null,
+  participationType?: "ABSTRACT" | "DELEGATE" | null
 ): Promise<void> {
   const isApproved = status === "APPROVED";
+  const isDelegate = participationType === "DELEGATE";
   const subject = isApproved
     ? `${SITE_CONFIG.shortName} — Registration Approved`
     : `${SITE_CONFIG.shortName} — Action Required: Payment Verification Issue`;
@@ -393,7 +429,11 @@ export async function sendPaymentReviewEmail(
     ? `
       <p style="margin:0 0 14px;line-height:1.6;">Dear ${escapeHtml(name)},</p>
       <p style="margin:0 0 16px;line-height:1.6;">
-        Congratulations! Your registration and payment for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong> have been <strong style="color:#15803D;">APPROVED</strong>.
+        ${
+          isDelegate
+            ? `Congratulations! Your delegate registration and payment for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong> have been <strong style="color:#15803D;">APPROVED</strong>.`
+            : `Congratulations! Your registration and payment for <strong>${escapeHtml(SITE_CONFIG.shortName)}</strong> have been <strong style="color:#15803D;">APPROVED</strong>.`
+        }
       </p>
       <div style="margin:18px 0;padding:16px 20px;background:#ECFDF5;border:1px solid #16A34A;border-radius:12px;">
         <div style="font-size:12px;text-transform:uppercase;color:#15803D;font-weight:700;">Confirmed Registration ID</div>
@@ -428,7 +468,7 @@ export async function sendPaymentReviewEmail(
     title: isApproved ? "Registration Approved" : "Payment Verification Update",
     bodyHtml,
     textFallback: isApproved
-      ? `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} registration is APPROVED. Registration ID: ${registrationCode}.\n\n${SITE_CONFIG.spamNotice}`
+      ? `Dear ${name},\n\nYour ${SITE_CONFIG.shortName} ${isDelegate ? "delegate registration" : "registration"} is APPROVED. Registration ID: ${registrationCode}.\n\n${SITE_CONFIG.spamNotice}`
       : `Dear ${name},\n\nYour payment submission was REJECTED. Remark: ${remark || "Please edit and resubmit."}\n\n${SITE_CONFIG.spamNotice}`,
     customFooterNote: SITE_CONFIG.spamNotice,
   });

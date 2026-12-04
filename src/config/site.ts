@@ -111,8 +111,18 @@ export const SITE_CONFIG = {
     "Abstracts must be submitted strictly through the official GEOCON-2026 website portal. Submissions via email or any other format are not accepted.",
   finalConfirmWarning:
     "Once both your abstract and payment details are submitted, you will not be able to change them. Please review before confirming.",
+  delegateConfirmWarning:
+    "Once your payment details are submitted, your delegate registration will be locked while our team verifies your payment. Please review before confirming.",
   submissionLockedMessage:
     "Your abstract and payment details have been submitted successfully. Our team will reach you shortly. Please keep checking your dashboard and your email, including the Spam/Junk folder.",
+  delegateLockedMessage:
+    "Your registration and payment details have been submitted successfully. Our team will reach you shortly. Please keep checking your dashboard and your email, including the Spam/Junk folder.",
+  feesSameNote:
+    "Registration fees are the same with or without an abstract.",
+  delegateClosedMessage:
+    "Registration without an abstract is currently closed by the Local Organising Committee.",
+  delegateDeadlinePassedMessage:
+    "The registration deadline for delegates without an abstract has passed. Registrations are closed.",
   abstractWordGuidelines: {
     target: ABSTRACT_LIMITS.softWordTarget,
     warnAbove: ABSTRACT_LIMITS.redWordAbove,
@@ -147,6 +157,30 @@ export const SITE_CONFIG = {
     },
   ],
 } as const;
+
+export type ParticipationTypeValue = "ABSTRACT" | "DELEGATE";
+
+export const PARTICIPATION_TYPE_META: Record<
+  ParticipationTypeValue,
+  {
+    label: string;
+    shortLabel: string;
+    description: string;
+  }
+> = {
+  ABSTRACT: {
+    label: "Submit an abstract and register",
+    shortLabel: "Abstract (Oral / Poster)",
+    description:
+      "Prepare and submit your scientific abstract (Oral or Poster presentation) and complete your registration fees payment.",
+  },
+  DELEGATE: {
+    label: "Register without abstract",
+    shortLabel: "Delegate (No Abstract)",
+    description:
+      "Attend the full scientific programme, plenary talks, and conference events without submitting an abstract. Fees are the same.",
+  },
+};
 
 export type RegistrationStage =
   | "NOT_SUBMITTED"
@@ -210,20 +244,38 @@ export const STATUS_FLOW_META: Record<
   },
 };
 
-export const PROGRESS_STEP_DEFINITIONS = [
-  { number: 1, label: "Account Verified", percent: 20 },
-  { number: 2, label: "Abstract Submitted", percent: 40 },
-  { number: 3, label: "Payment Details Submitted", percent: 60 },
-  { number: 4, label: "Under Review", percent: 80 },
-  { number: 5, label: "Approved", percent: 100 },
+export const ABSTRACT_PROGRESS_STEPS = [
+  { number: 1, key: "VERIFIED", label: "Account Verified", percent: 20 },
+  { number: 2, key: "ABSTRACT", label: "Abstract Submitted", percent: 40 },
+  { number: 3, key: "PAYMENT", label: "Payment Details Submitted", percent: 60 },
+  { number: 4, key: "UNDER_REVIEW", label: "Under Review", percent: 80 },
+  { number: 5, key: "APPROVED", label: "Approved", percent: 100 },
 ] as const;
+
+export const DELEGATE_PROGRESS_STEPS = [
+  { number: 1, key: "VERIFIED", label: "Account Verified", percent: 25 },
+  { number: 2, key: "PAYMENT", label: "Payment Details Submitted", percent: 50 },
+  { number: 3, key: "UNDER_REVIEW", label: "Under Review", percent: 75 },
+  { number: 4, key: "APPROVED", label: "Approved", percent: 100 },
+] as const;
+
+export const PROGRESS_STEP_DEFINITIONS = ABSTRACT_PROGRESS_STEPS;
+
+export function getProgressStepsForType(participationType?: ParticipationTypeValue | null) {
+  return participationType === "DELEGATE" ? DELEGATE_PROGRESS_STEPS : ABSTRACT_PROGRESS_STEPS;
+}
 
 export function deriveRegistrationStage(
   hasAbstract: boolean,
-  paymentStatus?: string | null
+  paymentStatus?: string | null,
+  participationType?: ParticipationTypeValue | null
 ): RegistrationStage {
   if (paymentStatus === "APPROVED") return "APPROVED";
   if (paymentStatus === "REJECTED") return "REJECTED";
+  if (participationType === "DELEGATE") {
+    if (paymentStatus === "PENDING") return "UNDER_REVIEW";
+    return "NOT_SUBMITTED";
+  }
   if (paymentStatus === "PENDING") {
     return hasAbstract ? "UNDER_REVIEW" : "PAYMENT_SUBMITTED";
   }
@@ -233,33 +285,64 @@ export function deriveRegistrationStage(
 
 export function getRegistrationProgress(
   hasAbstract: boolean,
-  paymentStatus?: string | null
+  paymentStatus?: string | null,
+  participationType?: ParticipationTypeValue | null
 ) {
-  const stage = deriveRegistrationStage(hasAbstract, paymentStatus);
+  const effectiveType: ParticipationTypeValue =
+    participationType === "DELEGATE" && !hasAbstract ? "DELEGATE" : "ABSTRACT";
+  const stage = deriveRegistrationStage(hasAbstract, paymentStatus, participationType);
   const meta = STATUS_FLOW_META[stage];
+  const isDelegate = participationType === "DELEGATE" && !hasAbstract;
 
+  let percent = meta.percent;
   let statusMessage =
     "Account verified. Please submit your abstract and payment details to complete registration.";
-  if (stage === "APPROVED") {
-    statusMessage =
-      "Your registration is approved! Download your official confirmation PDF below.";
-  } else if (stage === "REJECTED") {
-    statusMessage =
-      "Your payment verification was rejected. Please review the committee remark and resubmit your transaction details.";
-  } else if (stage === "UNDER_REVIEW") {
-    statusMessage = SITE_CONFIG.submissionLockedMessage;
-  } else if (stage === "PAYMENT_SUBMITTED") {
-    statusMessage =
-      "Payment details submitted. Submit your abstract below to complete your registration.";
-  } else if (stage === "PAYMENT_PENDING") {
-    statusMessage =
-      "Abstract submitted! Complete your fees payment and enter your transaction details below.";
+
+  if (isDelegate) {
+    if (stage === "APPROVED") {
+      percent = 100;
+      statusMessage =
+        "Your registration is approved! Download your official confirmation PDF below.";
+    } else if (stage === "REJECTED") {
+      percent = 75;
+      statusMessage =
+        "Your payment verification was rejected. Please review the committee remark and resubmit your transaction details.";
+    } else if (stage === "UNDER_REVIEW") {
+      percent = 75;
+      statusMessage = SITE_CONFIG.delegateLockedMessage;
+    } else {
+      percent = 25;
+      statusMessage =
+        "Account verified. Transfer your category fees and enter your payment transaction details below to complete registration.";
+    }
+  } else {
+    if (stage === "APPROVED") {
+      statusMessage =
+        "Your registration is approved! Download your official confirmation PDF below.";
+    } else if (stage === "REJECTED") {
+      statusMessage =
+        "Your payment verification was rejected. Please review the committee remark and resubmit your transaction details.";
+    } else if (stage === "UNDER_REVIEW") {
+      statusMessage = SITE_CONFIG.submissionLockedMessage;
+    } else if (stage === "PAYMENT_SUBMITTED") {
+      statusMessage =
+        "Payment details submitted. Submit your abstract below to complete your registration.";
+    } else if (stage === "PAYMENT_PENDING") {
+      statusMessage =
+        "Abstract submitted! Complete your fees payment and enter your transaction details below.";
+    } else if (!participationType) {
+      statusMessage =
+        "Account verified. Select whether you wish to submit an abstract or register without an abstract below.";
+    }
   }
 
   return {
+    participationType: participationType ?? null,
+    effectiveType,
     stage,
     label: meta.label,
-    percent: meta.percent,
+    percent,
+    steps: getProgressStepsForType(isDelegate ? "DELEGATE" : "ABSTRACT"),
     statusMessage,
     isApproved: stage === "APPROVED",
     isRejected: stage === "REJECTED",

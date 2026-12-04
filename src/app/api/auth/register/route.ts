@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRole } from "@/config/roles";
 import { prisma } from "@/lib/prisma";
 import { verifySameOrigin } from "@/lib/csrf";
 import { generateNumericOtp, hashOtp, hashPassword } from "@/lib/crypto";
 import { sendOtpEmail } from "@/lib/email";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDbRateLimit, getClientIp } from "@/lib/rate-limit";
 import { registerSchema } from "@/lib/validators";
 
 export async function POST(request: NextRequest) {
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest) {
   }
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
+  const limit = await checkDbRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: `Too many registration attempts. Retry in ${limit.retryAfterSeconds}s.` },
@@ -34,7 +35,13 @@ export async function POST(request: NextRequest) {
     const existing = await prisma.user.findUnique({ where: { email } });
 
     if (existing) {
-      if (existing.role === "ADMIN" || existing.isVerified) {
+      if (existing.deletedAt !== null || existing.disabledAt !== null) {
+        return NextResponse.json(
+          { error: "This email address is unavailable. Please contact the Secretariat." },
+          { status: 409 }
+        );
+      }
+      if (isAdminRole(existing.role) || existing.isVerified) {
         return NextResponse.json(
           { error: "An account with this email already exists. Please log in." },
           { status: 409 }

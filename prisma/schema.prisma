@@ -14,23 +14,44 @@ enum OtpPurpose {
   PASSWORD_RESET
 }
 
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ParticipationType {
+  ABSTRACT
+  DELEGATE
+}
+
 model User {
-  id                  String    @id @default(cuid())
+  id                  String             @id @default(cuid())
   name                String
-  email               String    @unique
+  email               String             @unique
   passwordHash        String
   phone               String
   institution         String
-  category            String    // FACULTY_SCIENTIST | POST_DOC | RESEARCH_SCHOLAR | STUDENT
-  cityCountry         String    @default("")
-  role                String    @default("USER") // USER | ADMIN
-  isVerified          Boolean   @default(false)
-  registrationCode    String?   @unique
+  category            String             // FACULTY_SCIENTIST | POST_DOC | RESEARCH_SCHOLAR | STUDENT
+  cityCountry         String             @default("")
+  role                UserRole           @default(USER)
+  participationType   ParticipationType?
+  adminNote           String?
+  feeDue              Int?
+  isVerified          Boolean            @default(false)
+  disabledAt          DateTime?
+  mustChangePassword  Boolean            @default(false)
+  lastLoginAt         DateTime?
+  failedLoginAttempts Int                @default(0)
+  lockedUntil         DateTime?
+  deletedAt           DateTime?
+  deletedBy           String?
+  registrationCode    String?            @unique
   receivedEmailSentAt DateTime?
   lockedAt            DateTime?
-  tokenVersion        Int       @default(0)
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  tokenVersion        Int                @default(0)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
   otpTokens   OtpToken[]
   resetTokens PasswordResetToken[]
@@ -40,6 +61,9 @@ model User {
   @@index([role])
   @@index([category])
   @@index([isVerified])
+  @@index([participationType])
+  @@index([deletedAt])
+  @@index([disabledAt])
 }
 
 model OtpToken {
@@ -119,10 +143,32 @@ model Payment {
 }
 
 model SiteSettings {
-  id             String   @id @default("default")
-  qrImageUrl     String   @default("/payment-qr.png")
-  fees           String   // JSON string: { FACULTY_SCIENTIST, POST_DOC, RESEARCH_SCHOLAR, STUDENT }
-  deadline       DateTime
-  importantDates String   // JSON string: conferenceDates, acceptanceNotification, registrationDeadline, venueName, venueAddress, paymentInstructions
-  updatedAt      DateTime @updatedAt
+  id                   String    @id @default("default")
+  qrImageUrl           String    @default("/payment-qr.png")
+  fees                 String    // JSON string: { FACULTY_SCIENTIST, POST_DOC, RESEARCH_SCHOLAR, STUDENT }
+  deadline             DateTime
+  registrationOpen     Boolean   @default(true)
+  registrationDeadline DateTime?
+  importantDates       String    // JSON string: conferenceDates, acceptanceNotification, registrationDeadline, venueName, venueAddress, paymentInstructions
+  updatedAt            DateTime  @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  adminEmail String?
+  action     String
+  entityType String
+  entityId   String
+  summary    String
+  before     Json?
+  after      Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }

@@ -1,38 +1,59 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedAdmin } from "@/lib/auth";
+import { ADMIN_NO_STORE_HEADERS, requireAdminApiAccess } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
-  }
+  const access = await requireAdminApiAccess("stats:read");
+  if (access.error) return access.error;
+
+  const activeUserWhere = { role: "USER" as const, deletedAt: null };
 
   const [
     totalUsers,
     verifiedUsers,
+    disabledUsers,
+    softDeletedUsers,
     totalAbstracts,
+    abstractPathCount,
+    delegatePathCount,
+    undecidedPathCount,
     pendingVerifications,
     approved,
+    approvedAbstract,
+    approvedDelegate,
     rejected,
     byCategoryRows,
   ] = await Promise.all([
-    prisma.user.count({ where: { role: "USER" } }),
-    prisma.user.count({ where: { role: "USER", isVerified: true } }),
-    prisma.abstract.count({ where: { user: { role: "USER" } } }),
+    prisma.user.count({ where: activeUserWhere }),
+    prisma.user.count({ where: { ...activeUserWhere, isVerified: true } }),
+    prisma.user.count({ where: { ...activeUserWhere, disabledAt: { not: null } } }),
+    prisma.user.count({ where: { role: "USER", deletedAt: { not: null } } }),
+    prisma.abstract.count({ where: { user: activeUserWhere } }),
+    prisma.user.count({ where: { ...activeUserWhere, participationType: "ABSTRACT" } }),
+    prisma.user.count({ where: { ...activeUserWhere, participationType: "DELEGATE" } }),
+    prisma.user.count({ where: { ...activeUserWhere, participationType: null } }),
     prisma.payment.count({
       where: {
         status: "PENDING",
-        user: { role: "USER", abstract: { isNot: null } },
+        user: {
+          ...activeUserWhere,
+          OR: [{ participationType: "DELEGATE" }, { abstract: { isNot: null } }],
+        },
       },
     }),
-    prisma.payment.count({ where: { status: "APPROVED", user: { role: "USER" } } }),
-    prisma.payment.count({ where: { status: "REJECTED", user: { role: "USER" } } }),
+    prisma.payment.count({ where: { status: "APPROVED", user: activeUserWhere } }),
+    prisma.payment.count({
+      where: { status: "APPROVED", user: { ...activeUserWhere, participationType: "ABSTRACT" } },
+    }),
+    prisma.payment.count({
+      where: { status: "APPROVED", user: { ...activeUserWhere, participationType: "DELEGATE" } },
+    }),
+    prisma.payment.count({ where: { status: "REJECTED", user: activeUserWhere } }),
     prisma.user.groupBy({
       by: ["category"],
-      where: { role: "USER" },
+      where: activeUserWhere,
       _count: { category: true },
     }),
   ]);
@@ -47,13 +68,27 @@ export async function GET() {
     byCategory[row.category] = row._count.category;
   }
 
-  return NextResponse.json({
-    totalUsers,
-    verifiedUsers,
-    totalAbstracts,
-    pendingVerifications,
-    approved,
-    rejected,
-    byCategory,
-  });
+  return NextResponse.json(
+    {
+      totalUsers,
+      verifiedUsers,
+      disabledUsers,
+      softDeletedUsers,
+      totalAbstracts,
+      byParticipationType: {
+        ABSTRACT: abstractPathCount,
+        DELEGATE: delegatePathCount,
+        UNDECIDED: undecidedPathCount,
+      },
+      approvedByType: {
+        ABSTRACT: approvedAbstract,
+        DELEGATE: approvedDelegate,
+      },
+      pendingVerifications,
+      approved,
+      rejected,
+      byCategory,
+    },
+    { headers: ADMIN_NO_STORE_HEADERS }
+  );
 }

@@ -29,14 +29,19 @@ export default async function RegistrationPage() {
       <PageHeader
         kicker="Participation & Fees Structure"
         title="Registration Fees"
-        subtitle="Complete your registration online by submitting your abstract and entering your payment transaction details through your participant dashboard."
+        subtitle="Register online either as an Abstract Presenter (Oral/Poster) or as a Conference Delegate without an abstract through your participant dashboard."
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
         <section className="space-y-5">
-          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
-            Registration Fees
-          </h2>
+          <div className="space-y-1.5">
+            <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
+              Registration Fees
+            </h2>
+            <p className="text-sm font-semibold text-teal">
+              {SITE_CONFIG.feesSameNote}
+            </p>
+          </div>
           <div className="space-y-3.5">
             {feeRows.map((row) => (
               <div
@@ -112,13 +117,10 @@ export default async function RegistrationPage() {
             <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
               <FileCheck2 className="w-6 h-6 text-teal" />
               <h4 className="font-heading font-bold text-navy text-sm">
-                2. Submit Your Abstract
+                2. Choose Participation Path (Abstract or Delegate)
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed text-justify">
-                Submit strictly through the website portal (title, structured affiliations &amp;
-                authors, corresponding author email, Oral/Poster mode, ~{SITE_CONFIG.abstractWordGuidelines.target}-word text, and 3–6 keywords).
-                You can edit your abstract until you submit your payment details. Once both are
-                submitted, your registration is locked and our team will reach you shortly.
+                Select <strong>Submit an abstract and register</strong> (title, structured affiliations &amp; authors, corresponding author email, Oral/Poster mode, ~{SITE_CONFIG.abstractWordGuidelines.target}-word text, and 3–6 keywords) <em>or</em> choose <strong>Register without abstract</strong> to attend as a Delegate.
               </p>
             </div>
             <div className="bg-ice-soft rounded-2xl p-5 space-y-2 border border-ice-border">
@@ -127,17 +129,23 @@ export default async function RegistrationPage() {
                 3. Pay via Bank Transfer &amp; Enter Transaction ID
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed text-justify">
-                Transfer your category fees to the PNB bank account above (Account: 4273000109034898, IFSC: PUNB0427300), then enter your Transaction/UTR ID and payment date in your dashboard for verification.
+                Transfer your category fees to the PNB bank account above (Account: {SITE_CONFIG.bankDetails.accountNumber}, IFSC: {SITE_CONFIG.bankDetails.ifsc}), then enter your Transaction/UTR ID and payment date in your dashboard. Registration locks upon completion.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
             <Link
-              href="/register"
+              href="/register?type=abstract"
               className="btn-touch w-full sm:w-auto rounded-full bg-gold-gradient text-navy px-6 py-3 text-sm"
             >
-              Create Participant Account <ArrowRight className="w-4 h-4 shrink-0" />
+              Submit Abstract &amp; Register <ArrowRight className="w-4 h-4 shrink-0" />
+            </Link>
+            <Link
+              href="/register?type=delegate"
+              className="btn-touch w-full sm:w-auto rounded-full bg-navy text-white px-6 py-3 text-sm hover:bg-navy-light"
+            >
+              Register Without Abstract <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
             <Link
               href="/login"

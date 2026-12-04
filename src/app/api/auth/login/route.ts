@@ -1,23 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { isAdminRole } from "@/config/roles";
 import { attachSessionCookie, signSessionToken } from "@/lib/auth";
 import { verifySameOrigin } from "@/lib/csrf";
 import { generateNumericOtp, hashOtp, verifyPassword } from "@/lib/crypto";
 import { sendOtpEmail } from "@/lib/email";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { prisma } from "@/lib/prisma";
+import { checkDbRateLimit, getClientIp } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validators";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+    return NextResponse.json(
+      { error: "Invalid request origin" },
+      { status: 403, headers: NO_STORE }
+    );
   }
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+  const limit = await checkDbRateLimit(`login:${ip}`, 15, 15 * 60 * 1000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: `Too many login attempts. Please try again in ${limit.retryAfterSeconds}s.` },
-      { status: 429 }
+      { status: 429, headers: NO_STORE }
     );
   }
 
@@ -27,26 +33,42 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.errors[0]?.message || "Invalid email or password" },
-        { status: 400 }
+        { status: 400, headers: NO_STORE }
       );
     }
 
     const { email, password } = parsed.data;
     const user = await prisma.user.findUnique({ where: { email } });
 
-    if (!user) {
-      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+    if (!user || user.deletedAt !== null) {
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401, headers: NO_STORE }
+      );
+    }
+
+    if (user.disabledAt !== null) {
+      return NextResponse.json(
+        {
+          error:
+            "Your account has been disabled. Please contact the GEOCON-2026 Secretariat.",
+        },
+        { status: 403, headers: NO_STORE }
+      );
     }
 
     const validPassword = await verifyPassword(password, user.passwordHash);
     if (!validPassword) {
-      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401, headers: NO_STORE }
+      );
     }
 
-    if (user.role === "ADMIN") {
+    if (isAdminRole(user.role)) {
       return NextResponse.json(
         { error: "Administrator accounts must log in via /admin/login." },
-        { status: 403 }
+        { status: 403, headers: NO_STORE }
       );
     }
 
@@ -95,29 +117,42 @@ export async function POST(request: NextRequest) {
           code: "UNVERIFIED",
           email: user.email,
         },
-        { status: 403 }
+        { status: 403, headers: NO_STORE }
       );
     }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
 
     const jwt = await signSessionToken({
       userId: user.id,
       email: user.email,
       role: "USER",
       tokenVersion: user.tokenVersion,
+      mustChangePassword: user.mustChangePassword,
     });
 
-    const response = NextResponse.json({
-      message: "Signed in successfully",
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
+    const response = NextResponse.json(
+      {
+        message: "Signed in successfully",
+        mustChangePassword: user.mustChangePassword,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
       },
-    });
-    return attachSessionCookie(response, jwt, "USER");
+      { headers: NO_STORE }
+    );
+    return await attachSessionCookie(response, jwt, "USER", user.id);
   } catch (error) {
     console.error("Login error:", error);
-    return NextResponse.json({ error: "Login failed" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Login failed. Please try again." },
+      { status: 500, headers: NO_STORE }
+    );
   }
 }

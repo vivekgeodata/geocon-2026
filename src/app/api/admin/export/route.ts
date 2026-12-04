@@ -1,13 +1,20 @@
 import ExcelJS from "exceljs";
 import { NextRequest, NextResponse } from "next/server";
-import { CATEGORY_LABELS, getRegistrationProgress, type ParticipantCategory } from "@/config/site";
+import { Prisma } from "@prisma/client";
+import {
+  CATEGORY_LABELS,
+  PARTICIPATION_TYPE_META,
+  getRegistrationProgress,
+  type ParticipantCategory,
+} from "@/config/site";
 import {
   formatAffiliationsLines,
   formatAuthorsWithSuperscripts,
   getCorrespondingAuthorName,
 } from "@/lib/abstract-format";
-import { getAuthenticatedAdmin } from "@/lib/auth";
+import { ADMIN_NO_STORE_HEADERS, requireAdminApiAccess } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { getClientIp } from "@/lib/rate-limit";
 import { getFeeForCategory, getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -21,16 +28,64 @@ function csvCell(value: unknown): string {
 }
 
 export async function GET(request: NextRequest) {
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
-  }
+  const access = await requireAdminApiAccess("registrations:export");
+  if (access.error) return access.error;
+  const admin = access.admin!;
 
-  const format = (new URL(request.url).searchParams.get("format") || "csv").toLowerCase();
+  const { searchParams } = new URL(request.url);
+  const format = (searchParams.get("format") || "csv").toLowerCase();
+  const status = (searchParams.get("status") || "ALL").toUpperCase();
+  const category = (searchParams.get("category") || "ALL").toUpperCase();
+  const mode = (searchParams.get("mode") || "ALL").toUpperCase();
+  const participationType = (searchParams.get("participationType") || "ALL").toUpperCase();
+  const includeDeleted = searchParams.get("includeDeleted") === "1";
+  const idsParam = (searchParams.get("ids") || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const andClauses: Prisma.UserWhereInput[] = [{ role: "USER" }];
+  if (!includeDeleted) {
+    andClauses.push({ deletedAt: null });
+  }
+  if (idsParam.length > 0) {
+    andClauses.push({ id: { in: idsParam.slice(0, 500) } });
+  }
+  if (category !== "ALL") {
+    andClauses.push({ category });
+  }
+  if (participationType === "ABSTRACT") {
+    andClauses.push({ participationType: "ABSTRACT" });
+  } else if (participationType === "DELEGATE") {
+    andClauses.push({ participationType: "DELEGATE" });
+  } else if (participationType === "UNDECIDED") {
+    andClauses.push({ participationType: null });
+  }
+  if (mode === "ORAL" || mode === "POSTER") {
+    andClauses.push({ abstract: { is: { mode } } });
+  }
+  if (status === "NOT_SUBMITTED") {
+    andClauses.push({ abstract: { is: null }, payment: { is: null } });
+  } else if (status === "PAYMENT_PENDING") {
+    andClauses.push({ abstract: { isNot: null }, payment: { is: null } });
+  } else if (status === "PAYMENT_SUBMITTED") {
+    andClauses.push({
+      participationType: { not: "DELEGATE" },
+      abstract: { is: null },
+      payment: { is: { status: "PENDING" } },
+    });
+  } else if (status === "PENDING" || status === "UNDER_REVIEW") {
+    andClauses.push({
+      payment: { is: { status: "PENDING" } },
+      OR: [{ participationType: "DELEGATE" }, { abstract: { isNot: null } }],
+    });
+  } else if (status === "APPROVED" || status === "REJECTED") {
+    andClauses.push({ payment: { is: { status } } });
+  }
 
   const [users, settings] = await Promise.all([
     prisma.user.findMany({
-      where: { role: "USER" },
+      where: { AND: andClauses },
       orderBy: { createdAt: "desc" },
       include: {
         abstract: true,
@@ -41,13 +96,18 @@ export async function GET(request: NextRequest) {
   ]);
 
   const rows = users.map((u) => {
-    const feeDue = getFeeForCategory(u.category, settings.fees);
+    const feeDue = u.feeDue ?? getFeeForCategory(u.category, settings.fees);
     const { label: statusLabel } = getRegistrationProgress(
       Boolean(u.abstract),
-      u.payment?.status
+      u.payment?.status,
+      u.participationType
     );
+    const participationLabel = u.participationType
+      ? PARTICIPATION_TYPE_META[u.participationType].shortLabel
+      : "Not Selected";
     return {
       registrationId: u.registrationCode || "-",
+      participation: participationLabel,
       name: u.name,
       email: u.email,
       phone: u.phone,
@@ -80,12 +140,27 @@ export async function GET(request: NextRequest) {
     };
   });
 
+  await prisma.auditLog.create({
+    data: {
+      adminId: admin.id,
+      adminEmail: admin.email,
+      action: "REGISTRATIONS_EXPORT",
+      entityType: "Registration",
+      entityId: "export",
+      summary: `Exported ${rows.length} registrations as ${format.toUpperCase()}`,
+      after: { format, count: rows.length, participationType, status, category },
+      ip: getClientIp(request),
+      userAgent: (request.headers.get("user-agent") || "").slice(0, 300) || null,
+    },
+  });
+
   if (format === "xlsx") {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("GEOCON-2026 Registrations");
 
     sheet.columns = [
       { header: "Registration ID", key: "registrationId", width: 18 },
+      { header: "Participation", key: "participation", width: 22 },
       { header: "Full Name", key: "name", width: 24 },
       { header: "Email", key: "email", width: 28 },
       { header: "Phone", key: "phone", width: 16 },
@@ -127,6 +202,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(Buffer.from(buffer), {
       status: 200,
       headers: {
+        ...ADMIN_NO_STORE_HEADERS,
         "Content-Type":
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": `attachment; filename="GEOCON-2026-Registrations.xlsx"`,
@@ -136,6 +212,7 @@ export async function GET(request: NextRequest) {
 
   const headers = [
     "Registration ID",
+    "Participation",
     "Full Name",
     "Email",
     "Phone",
@@ -166,6 +243,7 @@ export async function GET(request: NextRequest) {
     ...rows.map((r) =>
       [
         r.registrationId,
+        r.participation,
         r.name,
         r.email,
         r.phone,
@@ -199,6 +277,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(csvBody, {
     status: 200,
     headers: {
+      ...ADMIN_NO_STORE_HEADERS,
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="GEOCON-2026-Registrations.csv"`,
     },

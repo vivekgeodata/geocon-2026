@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
 
     const user = await prisma.user.findUnique({ where: { email } });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null || user.disabledAt !== null) {
       // Constant-work dummy hash so unknown email timing matches existing email path
       await hashOtp("000000");
       return NextResponse.json(

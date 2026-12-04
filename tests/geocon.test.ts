@@ -21,7 +21,19 @@ import {
   resolveSmtpTransportConfig,
 } from "../src/lib/email";
 import { maskEmail } from "../src/lib/rate-limit-client";
-import { abstractSchema, resetPasswordConfirmSchema } from "../src/lib/validators";
+import { hasPermission, isAdminRole, isSuperAdminRole } from "../src/config/roles";
+import { getRegistrationProgress } from "../src/config/site";
+import { POSTER_SPEC } from "../src/config/poster";
+import { generateTemporaryPassword } from "../src/lib/crypto";
+import { isRegistrationLocked } from "../src/lib/registration";
+import {
+  abstractSchema,
+  adminBulkReviewSchema,
+  adminCreateAccountSchema,
+  passwordSchema,
+  resetPasswordConfirmSchema,
+  siteSettingsUpdateSchema,
+} from "../src/lib/validators";
 
 function buildValidAbstractPayload(): {
   title: string;
@@ -245,4 +257,111 @@ test("SMTP transport config handles empty values and port 587/465 inference", ()
     process.env.SMTP_PORT = prevPort;
     process.env.SMTP_SECURE = prevSecure;
   }
+});
+
+test("RBAC roles and permissions map enforce ADMIN vs SUPER_ADMIN separation", () => {
+  assert.equal(isAdminRole("USER"), false);
+  assert.equal(isAdminRole("ADMIN"), true);
+  assert.equal(isAdminRole("SUPER_ADMIN"), true);
+  assert.equal(isSuperAdminRole("ADMIN"), false);
+  assert.equal(isSuperAdminRole("SUPER_ADMIN"), true);
+
+  assert.equal(hasPermission("ADMIN", "registrations:review"), true);
+  assert.equal(hasPermission("ADMIN", "users:reset_password"), true);
+  assert.equal(hasPermission("ADMIN", "users:hard_delete"), false);
+  assert.equal(hasPermission("ADMIN", "admins:manage"), false);
+  assert.equal(hasPermission("ADMIN", "settings:write"), false);
+  assert.equal(hasPermission("ADMIN", "backup:read_export"), false);
+  assert.equal(hasPermission("ADMIN", "data:cleanup"), false);
+
+  assert.equal(hasPermission("SUPER_ADMIN", "users:hard_delete"), true);
+  assert.equal(hasPermission("SUPER_ADMIN", "admins:manage"), true);
+  assert.equal(hasPermission("SUPER_ADMIN", "settings:write"), true);
+  assert.equal(hasPermission("SUPER_ADMIN", "backup:read_export"), true);
+  assert.equal(hasPermission("SUPER_ADMIN", "data:cleanup"), true);
+});
+
+test("DELEGATE vs ABSTRACT progress steps, lock rules, and percentages are consistent", () => {
+  const absInit = getRegistrationProgress(false, null, "ABSTRACT");
+  assert.equal(absInit.percent, 20);
+  assert.equal(absInit.steps.length, 5);
+
+  const absPaid = getRegistrationProgress(true, "PENDING", "ABSTRACT");
+  assert.equal(absPaid.percent, 80);
+
+  const delInit = getRegistrationProgress(false, null, "DELEGATE");
+  assert.equal(delInit.percent, 25);
+  assert.equal(delInit.steps.length, 4);
+  assert.equal(
+    isRegistrationLocked({ participationType: "DELEGATE", hasAbstract: false, paymentStatus: null }),
+    false
+  );
+
+  const delSubmitted = getRegistrationProgress(false, "PENDING", "DELEGATE");
+  assert.equal(delSubmitted.percent, 75);
+  assert.equal(
+    isRegistrationLocked({ participationType: "DELEGATE", hasAbstract: false, paymentStatus: "PENDING" }),
+    true
+  );
+
+  const delRejected = getRegistrationProgress(false, "REJECTED", "DELEGATE");
+  assert.equal(delRejected.stage, "REJECTED");
+  assert.equal(
+    isRegistrationLocked({ participationType: "DELEGATE", hasAbstract: false, paymentStatus: "REJECTED" }),
+    false
+  );
+
+  const delApproved = getRegistrationProgress(false, "APPROVED", "DELEGATE");
+  assert.equal(delApproved.percent, 100);
+});
+
+test("generateTemporaryPassword satisfies passwordSchema", () => {
+  for (let i = 0; i < 10; i++) {
+    const pw = generateTemporaryPassword(14);
+    assert.equal(passwordSchema.safeParse(pw).success, true);
+  }
+});
+
+test("Admin validators & Poster spec match requirements", () => {
+  assert.equal(POSTER_SPEC.orientationLabel, "Portrait (A0)");
+  assert.ok(POSTER_SPEC.dimensionsLabel.includes("84.1"));
+  assert.equal(
+    adminBulkReviewSchema.safeParse({ userIds: ["u1"], action: "REJECTED", adminRemark: "" }).success,
+    false
+  );
+  assert.equal(
+    adminBulkReviewSchema.safeParse({ userIds: ["u1"], action: "APPROVED" }).success,
+    true
+  );
+  assert.equal(
+    adminCreateAccountSchema.safeParse({
+      name: "Committee Reviewer",
+      email: "reviewer@cusat.ac.in",
+      role: "ADMIN",
+    }).success,
+    true
+  );
+  assert.equal(
+    siteSettingsUpdateSchema.safeParse({
+      fees: {
+        FACULTY_SCIENTIST: 2250,
+        POST_DOC: 1750,
+        RESEARCH_SCHOLAR: 1250,
+        STUDENT: 500,
+      },
+      deadline: "2026-12-08T18:29:59.000Z",
+      registrationOpen: true,
+      registrationDeadline: null,
+      importantDates: {
+        abstractDeadlineLabel: "8 December 2026",
+        acceptanceNotification: "12 December 2026",
+        registrationDeadline: "17 December 2026",
+        conferenceDates: "17, 18, 19 December 2026",
+        venueName: "School of Marine Sciences, Lakeside Campus, CUSAT",
+        venueAddress: "CUSAT, Kochi, Keralam - 682016",
+        paymentInstructions: "Transfer fees to bank account and submit UTR ID.",
+      },
+    }).success,
+    true
+  );
 });

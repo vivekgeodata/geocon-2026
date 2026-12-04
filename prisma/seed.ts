@@ -18,8 +18,10 @@ async function main() {
     update: {
       name: adminName,
       passwordHash,
-      role: "ADMIN",
+      role: "SUPER_ADMIN",
       isVerified: true,
+      disabledAt: null,
+      deletedAt: null,
     },
     create: {
       name: adminName,
@@ -29,7 +31,7 @@ async function main() {
       institution: "Department of Marine Geology and Geophysics, CUSAT",
       category: "FACULTY_SCIENTIST",
       cityCountry: "Kochi, India",
-      role: "ADMIN",
+      role: "SUPER_ADMIN",
       isVerified: true,
       registrationCode: "GEOCON26-ADMIN",
     },
@@ -45,6 +47,8 @@ async function main() {
       qrImageUrl: SITE_CONFIG.qrImagePath,
       fees: JSON.stringify(SITE_CONFIG.defaultFees),
       deadline: defaultDeadline,
+      registrationOpen: true,
+      registrationDeadline: null,
       importantDates: JSON.stringify(SITE_CONFIG.defaultImportantDates),
     },
   });

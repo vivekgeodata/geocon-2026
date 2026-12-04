@@ -14,7 +14,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-ice-soft flex flex-col">
-      <AdminNav adminEmail={admin.email} />
+      <AdminNav adminEmail={admin.email} adminRole={admin.role} />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div>
           <p className="text-xs font-heading font-bold tracking-[0.22em] uppercase text-teal">

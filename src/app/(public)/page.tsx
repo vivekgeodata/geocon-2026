@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Compass, FileText, GraduationCap, MapPin } from "lucide-react";
 import { ABOUT_COPY, CATEGORY_LABELS, FOCAL_THEMES, GOLDEN_JUBILEE_COPY } from "@/data/conference";
+import { SITE_CONFIG } from "@/config/site";
 import { getSiteSettings } from "@/lib/settings";
 import { HeroSection } from "@/components/home/HeroSection";
 import { CountdownTimer } from "@/components/home/CountdownTimer";
@@ -251,14 +252,24 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 pt-2">
+            <p className="text-xs sm:text-sm font-semibold text-teal">
+              {SITE_CONFIG.feesSameNote}
+            </p>
+
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 pt-1">
               <Link
-                href="/register"
+                href="/register?type=abstract"
                 className="btn-touch w-full sm:w-auto rounded-full bg-gold text-navy px-5 sm:px-6 py-3 text-sm hover:bg-gold-light"
               >
                 <FileText className="w-4 h-4 shrink-0" />
                 <span className="sm:hidden">Register &amp; Submit Abstract</span>
                 <span className="hidden sm:inline">Submit Abstract &amp; Register</span>
+              </Link>
+              <Link
+                href="/register?type=delegate"
+                className="btn-touch w-full sm:w-auto rounded-full bg-navy text-white px-5 py-3 text-sm hover:bg-navy-light"
+              >
+                Register Without Abstract
               </Link>
               <Link
                 href="/registration"

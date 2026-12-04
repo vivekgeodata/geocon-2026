@@ -6,6 +6,7 @@ import { SITE_CONFIG } from "@/config/site";
 import { ABSTRACT_GUIDELINES, CONFERENCE_INFO } from "@/data/conference";
 import { getSiteSettings } from "@/lib/settings";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { PosterGuidelinesCard } from "@/components/posters/PosterGuidelinesCard";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,8 @@ export default async function CallForAbstractsPage() {
             <div className="bg-ice rounded-2xl p-6 border-l-4 border-teal text-slate-700 italic text-sm sm:text-base text-justify">
               {ABSTRACT_GUIDELINES.technicalNote}
             </div>
+
+            <PosterGuidelinesCard variant="full" />
           </div>
 
           <div className="lg:col-span-4 space-y-5">
@@ -96,10 +99,16 @@ export default async function CallForAbstractsPage() {
                 accepted.
               </p>
               <Link
-                href="/register"
+                href="/register?type=abstract"
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient text-navy px-5 py-3 font-heading font-bold text-sm transition"
               >
-                Register &amp; Submit <ArrowRight className="w-4 h-4" />
+                Register &amp; Submit Abstract <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/register?type=delegate"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-navy text-white px-5 py-2.5 font-heading font-semibold text-xs hover:bg-navy-light transition"
+              >
+                Attending Without Abstract? Register as Delegate <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <a
                 href={`mailto:${CONFERENCE_INFO.email}`}

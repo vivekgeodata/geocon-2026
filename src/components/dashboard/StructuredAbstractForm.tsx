@@ -23,11 +23,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import {
-  ABSTRACT_LIMITS,
-  ABSTRACT_MESSAGES,
-  GEOSCIENCE_SYMBOLS,
-} from "@/config/abstract";
+import { GEOSCIENCE_SYMBOLS, ABSTRACT_LIMITS, ABSTRACT_MESSAGES } from "@/config/abstract";
+import { PosterGuidelinesCard } from "@/components/posters/PosterGuidelinesCard";
 import { SITE_CONFIG } from "@/config/site";
 import {
   countWords,
@@ -42,6 +39,7 @@ import {
   type AbstractAuthor,
 } from "@/lib/abstract-format";
 import { abstractSchema } from "@/lib/validators";
+import { apiFetch } from "@/lib/fetch-client";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export interface AbstractRecordInput {
@@ -722,9 +720,8 @@ export function StructuredAbstractForm({
           ? { ...parsed.data, userId: targetUserId }
           : parsed.data;
 
-      const res = await fetch(submitUrl, {
+      const res = await apiFetch(submitUrl, {
         method: submitMethod,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bodyPayload),
       });
       const data = await res.json();
@@ -1368,6 +1365,7 @@ export function StructuredAbstractForm({
                 {fieldErrors.mode}
               </p>
             )}
+            {mode === "POSTER" && <PosterGuidelinesCard variant="inline" />}
           </section>
         </div>
 

@@ -1,61 +1,86 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { SITE_CONFIG } from "@/config/site";
-import { getAuthenticatedAdmin } from "@/lib/auth";
-import { verifySameOrigin } from "@/lib/csrf";
-import { prisma } from "@/lib/prisma";
+import {
+  ADMIN_NO_STORE_HEADERS,
+  requireAdminApiAccess,
+  runAdminMutation,
+} from "@/lib/audit";
 import { getSiteSettings } from "@/lib/settings";
 import { siteSettingsUpdateSchema } from "@/lib/validators";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
-  }
+  const access = await requireAdminApiAccess("settings:read");
+  if (access.error) return access.error;
   const settings = await getSiteSettings();
-  return NextResponse.json(settings);
+  return NextResponse.json(settings, { headers: ADMIN_NO_STORE_HEADERS });
 }
 
 export async function PUT(request: NextRequest) {
-  if (!verifySameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
-  }
+  const res = await runAdminMutation(
+    request,
+    {
+      permission: "settings:write",
+      schema: siteSettingsUpdateSchema,
+    },
+    async ({ input, tx }) => {
+      const before = await getSiteSettings();
+      const delegateDeadlineDate = input.registrationDeadline
+        ? new Date(input.registrationDeadline)
+        : null;
 
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
-  }
+      await tx.siteSettings.upsert({
+        where: { id: "default" },
+        update: {
+          qrImageUrl: SITE_CONFIG.qrImagePath,
+          fees: JSON.stringify(input.fees),
+          deadline: new Date(input.deadline),
+          registrationOpen: input.registrationOpen,
+          registrationDeadline: delegateDeadlineDate,
+          importantDates: JSON.stringify(input.importantDates),
+        },
+        create: {
+          id: "default",
+          qrImageUrl: SITE_CONFIG.qrImagePath,
+          fees: JSON.stringify(input.fees),
+          deadline: new Date(input.deadline),
+          registrationOpen: input.registrationOpen,
+          registrationDeadline: delegateDeadlineDate,
+          importantDates: JSON.stringify(input.importantDates),
+        },
+      });
 
-  try {
-    const body = await request.json();
-    const parsed = siteSettingsUpdateSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.errors[0]?.message || "Invalid settings values" },
-        { status: 400 }
-      );
+      const afterSettings = {
+        ...before,
+        fees: input.fees,
+        deadline: new Date(input.deadline).toISOString(),
+        registrationOpen: input.registrationOpen,
+        registrationDeadline: delegateDeadlineDate
+          ? delegateDeadlineDate.toISOString()
+          : null,
+        importantDates: input.importantDates,
+      };
+
+      return {
+        result: {
+          message: "Conference settings updated successfully.",
+          settings: afterSettings,
+        },
+        audit: {
+          action: "SETTINGS_UPDATED",
+          entityType: "SiteSettings",
+          entityId: "default",
+          summary: "Updated conference fees, deadlines, and venue settings",
+          before,
+          after: afterSettings,
+        },
+      };
     }
+  );
 
-    await prisma.siteSettings.upsert({
-      where: { id: "default" },
-      update: {
-        qrImageUrl: SITE_CONFIG.qrImagePath,
-        fees: JSON.stringify(parsed.data.fees),
-        deadline: new Date(parsed.data.deadline),
-        importantDates: JSON.stringify(parsed.data.importantDates),
-      },
-      create: {
-        id: "default",
-        qrImageUrl: SITE_CONFIG.qrImagePath,
-        fees: JSON.stringify(parsed.data.fees),
-        deadline: new Date(parsed.data.deadline),
-        importantDates: JSON.stringify(parsed.data.importantDates),
-      },
-    });
-
-    const updated = await getSiteSettings();
+  if (res.ok) {
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/important-dates");
@@ -64,13 +89,7 @@ export async function PUT(request: NextRequest) {
     revalidatePath("/faq");
     revalidatePath("/admin/settings");
     revalidatePath("/dashboard");
-
-    return NextResponse.json({
-      message: "Conference settings updated successfully.",
-      settings: updated,
-    });
-  } catch (error) {
-    console.error("Update settings error:", error);
-    return NextResponse.json({ error: "Failed to update settings" }, { status: 500 });
   }
+
+  return res;
 }

@@ -97,3 +97,34 @@ The website displays consistent spam-folder notices on the Registration, OTP, Pa
 5. **Duplicate Transaction ID (blocked):** Submit the same Transaction ID (or different casing) from a second account → blocked with `"This transaction ID has already been used. Please check and re-enter."`.
 6. **Deadline passed:** Attempting to submit a first-time abstract after the deadline returns `403` from the server.
 7. **Admin approves & exports PDF:** Sign in at `/admin/login`, inspect the registration, download single or filtered **Abstract Volume PDF** (`pdfkit` + bundled `Domitian` Palatino-series OTFs and `DejaVuSerif` fallback, US Letter `612×792 pt` matching the sample spec in `content-source/PDF_SPEC.md`), or click **Approve Registration** → decision email is sent, and the participant dashboard reaches **100% Approved**.
+
+
+---
+
+## Recent Platform Capabilities (Delegate Path, RBAC Admin & Poster Template)
+
+### 1. Participation Paths (`ABSTRACT` & `DELEGATE`)
+- Same category fee schedule applies whether presenting (`ABSTRACT`) or attending without an abstract (`DELEGATE`).
+- Verified participants choose their path on `/dashboard` (or pre-select via `/register?type=abstract` or `/register?type=delegate`), and can switch paths until final submission lock.
+- **`ABSTRACT`**: 5-step progress (`20% / 40% / 60% / 80% / 100%`), locks once both abstract and non-rejected payment exist. Uses hard abstract deadline (`SiteSettings.deadline`).
+- **`DELEGATE`**: 4-step progress (`25% / 50% / 75% / 100%`), locks immediately on payment submission. Controlled independently via `SiteSettings.registrationOpen` and optional `SiteSettings.registrationDeadline`.
+
+### 2. Official Poster Template (Instructions Only)
+- Official template: `public/downloads/GEOCON-2026-Poster-Template.pptx` (`84.1 × 118.9 cm` A0 Portrait, Times New Roman).
+- Preview image: `public/images/poster-template-preview.webp`.
+- Poster slides are **not** uploaded on the website; authors select `POSTER` mode during abstract submission and bring their printed poster to CUSAT.
+
+### 3. Role-Based Admin Panel & Database Management
+- **Roles**: `ADMIN` (Committee Admin — registrations, user support, credentials, audit log view) vs `SUPER_ADMIN` (also manages Admin accounts, fee/deadline/site settings, full sanitized backups, and safe database cleanup).
+- **Security**:
+  - Database-backed rate limiting (`RateLimit`) & per-account login lockout (`failedLoginAttempts` / `lockedUntil`).
+  - Admin sessions require both a 12h session JWT (`tokenVersion` revocation supported) and a rolling 30m idle activity cookie, plus 5m step-up password verification (`/api/admin/step-up`) for sensitive actions.
+  - Double-submit CSRF cookie (`geocon_csrf`) + same-origin validation on admin mutations.
+  - Append-only `AuditLog` capturing before/after JSON with secrets/hashes automatically redacted.
+- **Neon PostgreSQL Operations & Backup**:
+  - Deploy migrations first on Neon before deploying application code:
+    ```bash
+    npx prisma migrate deploy
+    ```
+  - Quick inspection via Prisma Studio (`npm run db:studio`) or the Neon Console SQL Editor / Branching & Point-in-Time Restore (PITR).
+  - Use **Admin -> Data & Backup** (`SUPER_ADMIN`) for full sanitized `.json` / `.xlsx` exports and safe cleanup of expired tokens or stale unverified accounts.

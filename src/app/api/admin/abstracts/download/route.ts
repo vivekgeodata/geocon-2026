@@ -7,18 +7,18 @@ import {
   getCorrespondingAuthorName,
 } from "@/lib/abstract-format";
 import { renderAbstractVolumeBuffer } from "@/lib/pdf/abstractVolume";
-import { getAuthenticatedAdmin } from "@/lib/auth";
+import { ADMIN_NO_STORE_HEADERS, requireAdminApiAccess } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { getClientIp } from "@/lib/rate-limit";
 import { getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
-  }
+  const access = await requireAdminApiAccess("registrations:export");
+  if (access.error) return access.error;
+  const admin = access.admin!;
 
   const { searchParams } = new URL(request.url);
   const format = (searchParams.get("format") || "pdf").toLowerCase();
@@ -30,14 +30,14 @@ export async function GET(request: NextRequest) {
   const countOnly = searchParams.get("countOnly") === "1";
 
   const where: Prisma.AbstractWhereInput = {
-    user: { role: "USER" },
+    user: { role: "USER", deletedAt: null },
   };
 
   if (singleUserId) {
     where.userId = singleUserId;
   } else {
     if (statusFilter === "APPROVED") {
-      where.user = { role: "USER", payment: { is: { status: "APPROVED" } } };
+      where.user = { role: "USER", deletedAt: null, payment: { is: { status: "APPROVED" } } };
     }
     if (modeFilter === "ORAL" || modeFilter === "POSTER") {
       where.mode = modeFilter;
@@ -82,16 +82,22 @@ export async function GET(request: NextRequest) {
   const totalParts = Math.max(1, Math.ceil(abstracts.length / partSize));
 
   if (countOnly) {
-    return NextResponse.json({
-      total: abstracts.length,
-      partSize,
-      parts: totalParts,
-    });
+    return NextResponse.json(
+      {
+        total: abstracts.length,
+        partSize,
+        parts: totalParts,
+      },
+      { headers: ADMIN_NO_STORE_HEADERS }
+    );
   }
+
+  const auditIp = getClientIp(request);
+  const auditUa = (request.headers.get("user-agent") || "").slice(0, 300) || null;
 
   if (format === "txt") {
     const blocks = abstracts.map((a, idx) => {
-      const progress = getRegistrationProgress(true, a.user.payment?.status);
+      const progress = getRegistrationProgress(true, a.user.payment?.status, "ABSTRACT");
       const affLines = formatAffiliationsLines(a.affiliations);
       return [
         `========================================================================`,
@@ -116,9 +122,24 @@ export async function GET(request: NextRequest) {
         ? `${SITE_CONFIG.shortName} — SUBMITTED ABSTRACTS (${abstracts.length})\n\n` + blocks.join("\n")
         : "No abstracts match the selected filters.";
 
+    await prisma.auditLog.create({
+      data: {
+        adminId: admin.id,
+        adminEmail: admin.email,
+        action: "ABSTRACT_VOLUME_EXPORT",
+        entityType: "Abstract",
+        entityId: singleUserId || "volume",
+        summary: `Exported ${abstracts.length} abstracts as TXT`,
+        after: { format: "txt", count: abstracts.length, statusFilter, modeFilter },
+        ip: auditIp,
+        userAgent: auditUa,
+      },
+    });
+
     return new NextResponse(content, {
       status: 200,
       headers: {
+        ...ADMIN_NO_STORE_HEADERS,
         "Content-Type": "text/plain; charset=utf-8",
         "Content-Disposition": `attachment; filename="${SITE_CONFIG.shortName}-Abstracts.txt"`,
       },
@@ -128,7 +149,7 @@ export async function GET(request: NextRequest) {
   if (abstracts.length === 0) {
     return NextResponse.json(
       { error: "No abstracts match the selected export criteria." },
-      { status: 404 }
+      { status: 404, headers: ADMIN_NO_STORE_HEADERS }
     );
   }
 
@@ -160,6 +181,27 @@ export async function GET(request: NextRequest) {
       startingPageNumber,
     });
 
+    await prisma.auditLog.create({
+      data: {
+        adminId: admin.id,
+        adminEmail: admin.email,
+        action: "ABSTRACT_VOLUME_EXPORT",
+        entityType: "Abstract",
+        entityId: singleUserId || "volume",
+        summary: `Exported ${mapped.length} abstracts as PDF${totalParts > 1 ? ` (Part ${partParam}/${totalParts})` : ""}`,
+        after: {
+          format: "pdf",
+          count: mapped.length,
+          statusFilter,
+          modeFilter,
+          sortBy,
+          part: partParam,
+        },
+        ip: auditIp,
+        userAgent: auditUa,
+      },
+    });
+
     const today = new Date().toISOString().slice(0, 10);
     const regId = abstracts[0]?.user.registrationCode || "Registration";
     const filename = singleUserId
@@ -171,17 +213,17 @@ export async function GET(request: NextRequest) {
     return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
+        ...ADMIN_NO_STORE_HEADERS,
         "Content-Type": "application/pdf",
         "Content-Length": String(pdfBuffer.length),
         "Content-Disposition": `attachment; filename="${filename}"`,
-        "Cache-Control": "no-store",
       },
     });
   } catch (error) {
     console.error("Admin PDF export error:", error);
     return NextResponse.json(
       { error: "Unable to generate PDF export right now. Please try again." },
-      { status: 500 }
+      { status: 500, headers: ADMIN_NO_STORE_HEADERS }
     );
   }
 }
