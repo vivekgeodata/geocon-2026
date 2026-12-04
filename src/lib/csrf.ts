@@ -63,10 +63,11 @@ export function verifySameOrigin(request: NextRequest): boolean {
 
 export function verifyCsrfForAdmin(request: NextRequest): boolean {
   if (!verifySameOrigin(request)) return false;
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+    return true;
+  }
   const csrfCookie = request.cookies.get(CSRF_COOKIE_NAME)?.value;
   const csrfHeader = request.headers.get("x-csrf-token");
-  if (csrfCookie && csrfHeader) {
-    return csrfCookie === csrfHeader;
-  }
-  return true;
+  return Boolean(csrfCookie && csrfHeader && csrfCookie === csrfHeader);
 }

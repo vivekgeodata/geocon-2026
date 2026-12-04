@@ -64,16 +64,16 @@ export function AdminNav({
 
   return (
     <header className="sticky top-0 z-40 bg-navy text-white border-b border-gold/30 shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-4 min-w-0">
-          <Link href="/admin" className="flex items-center gap-2.5 shrink-0">
-            <BrandLogo variant="geocon-white" onDark size="sm" />
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[10px] font-heading font-bold text-gold uppercase tracking-wider">
-              <ShieldCheck className="w-3 h-3" /> {ROLE_LABELS[adminRole] || "Admin"}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/admin" className="flex items-center gap-2 shrink-0">
+            <BrandLogo variant="geocon-white" onDark size="xs" />
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2 py-0.5 text-[10px] font-heading font-bold text-gold uppercase tracking-wider whitespace-nowrap">
+              <ShieldCheck className="w-3 h-3 shrink-0" /> {ROLE_LABELS[adminRole] || "Admin"}
             </span>
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1 min-w-0">
             {visibleItems.map((item) => {
               const Icon = item.icon;
               const active = isItemActive(item.href);
@@ -81,7 +81,7 @@ export function AdminNav({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-heading font-semibold transition whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-heading font-semibold transition whitespace-nowrap shrink-0 ${
                     active
                       ? "bg-teal text-white shadow-sm"
                       : "text-slate-200 hover:bg-white/10"
@@ -95,27 +95,31 @@ export function AdminNav({
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="hidden md:inline text-xs text-slate-300 truncate max-w-[180px]">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span
+            title={adminEmail}
+            className="hidden 2xl:inline text-xs text-slate-300 truncate max-w-[160px]"
+          >
             {adminEmail}
           </span>
           <Link
             href="/"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/25 px-3 py-1.5 text-xs text-slate-100 hover:bg-white/10 transition"
+            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-1.5 text-xs text-slate-100 hover:bg-white/10 transition whitespace-nowrap"
           >
             Site <ExternalLink className="w-3 h-3" />
           </Link>
           <Link
             href="/change-password"
             title="Change password"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/25 px-3 py-1.5 text-xs text-slate-100 hover:bg-white/10 transition"
+            aria-label="Change password"
+            className="hidden sm:inline-flex items-center justify-center rounded-full border border-white/25 px-2.5 py-1.5 text-xs text-slate-100 hover:bg-white/10 transition"
           >
             <KeyRound className="w-3.5 h-3.5" />
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-red-500/80 px-3.5 py-1.5 text-xs font-heading font-semibold transition"
+            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-red-500/80 px-3 py-1.5 text-xs font-heading font-semibold transition whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             Logout
