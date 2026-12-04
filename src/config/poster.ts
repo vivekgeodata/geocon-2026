@@ -8,7 +8,7 @@ export const POSTER_SPEC = {
   orientationLabel: "Portrait (A0)",
   fontLabel: "Times New Roman (Title 60 pt bold · Authors 40 pt bold · Affiliation 28 pt · Contact 32 pt bold)",
   primaryInstruction:
-    "Poster presentation: authors who select the Poster mode must prepare their poster in the official GEOCON-2026 poster template (download below) and bring the printed poster to the conference. Posters are not uploaded to this website; only the abstract is submitted here.",
+    "Use the below template for poster presentation. Any other template is not accepted.",
   placeholders: [
     "Top-left: Your Institution Logo",
     "Top-center: Official GEOCON-2026 Conference Banner",

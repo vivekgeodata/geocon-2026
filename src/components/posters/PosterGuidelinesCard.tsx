@@ -14,15 +14,12 @@ export function PosterGuidelinesCard({
           <Info className="w-4 h-4 text-teal shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs text-slate-700 leading-relaxed">
             <p className="font-heading font-bold text-navy">
-              Poster Presentation Guidelines ({POSTER_SPEC.dimensionsLabel} &middot; {POSTER_SPEC.orientationLabel})
+              Poster Presentation Template
             </p>
             <p>{POSTER_SPEC.primaryInstruction}</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span className="text-[11px] font-semibold text-slate-600">
-            Template: {POSTER_SPEC.fileFormatLabel} &middot; {POSTER_SPEC.fileSizeLabel} &middot; Times New Roman
-          </span>
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
           <a
             href={POSTER_SPEC.downloadUrl}
             download={POSTER_SPEC.templateFileName}

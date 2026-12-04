@@ -34,14 +34,9 @@ export default async function RegistrationPage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
         <section className="space-y-5">
-          <div className="space-y-1.5">
-            <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
-              Registration Fees
-            </h2>
-            <p className="text-sm font-semibold text-teal">
-              {SITE_CONFIG.feesSameNote}
-            </p>
-          </div>
+          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-navy">
+            Registration Fees
+          </h2>
           <div className="space-y-3.5">
             {feeRows.map((row) => (
               <div

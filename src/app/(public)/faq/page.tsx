@@ -25,11 +25,11 @@ export default async function FaqPage() {
     },
     {
       q: "Can I register and attend without submitting an abstract?",
-      a: `Yes. After creating and verifying your account, select "Register without abstract" (Delegate path) on your dashboard, pay the category fee via bank transfer, and enter your Transaction/UTR ID. ${SITE_CONFIG.feesSameNote}`,
+      a: `Yes. After creating and verifying your account, select "Register without abstract" (Delegate path) on your dashboard, pay the category fee via bank transfer, and enter your Transaction/UTR ID.`,
     },
     {
       q: "What format and dimensions are required for Poster presentations?",
-      a: `${POSTER_SPEC.primaryInstruction} Dimensions: ${POSTER_SPEC.dimensionsLabel}, ${POSTER_SPEC.orientationLabel}. Fonts: ${POSTER_SPEC.fontLabel}.`,
+      a: POSTER_SPEC.primaryInstruction,
     },
     {
       q: "How and in what format must abstracts be submitted?",

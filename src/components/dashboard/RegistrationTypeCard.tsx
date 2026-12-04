@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   PARTICIPATION_TYPE_META,
-  SITE_CONFIG,
   type ParticipationTypeValue,
 } from "@/config/site";
 
@@ -84,7 +83,7 @@ export function RegistrationTypeCard({
               {meta.label}
             </p>
             <p className="text-xs text-slate-600 mt-0.5">
-              Category fee: <strong>INR {expectedFee}/-</strong> &middot; {SITE_CONFIG.feesSameNote}
+              Category fee: <strong>INR {expectedFee}/-</strong>
             </p>
           </div>
         </div>
@@ -114,7 +113,7 @@ export function RegistrationTypeCard({
             Choose How You Would Like to Participate
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            {SITE_CONFIG.feesSameNote} Applicable category fee:{" "}
+            Applicable category fee:{" "}
             <strong className="text-navy">INR {expectedFee}/-</strong>.
           </p>
         </div>
@@ -198,7 +197,7 @@ export function RegistrationTypeCard({
                 <UserCheck className="w-5 h-5" />
               </div>
               <span className="rounded-full bg-amber-50 text-amber-900 border border-gold/50 px-3 py-0.5 text-[11px] font-heading font-bold">
-                INR {expectedFee}/- (Same Fee)
+                INR {expectedFee}/-
               </span>
             </div>
             <h3 className="text-lg font-heading font-extrabold text-navy">

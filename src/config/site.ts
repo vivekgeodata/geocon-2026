@@ -178,7 +178,7 @@ export const PARTICIPATION_TYPE_META: Record<
     label: "Register without abstract",
     shortLabel: "Delegate (No Abstract)",
     description:
-      "Attend the full scientific programme, plenary talks, and conference events without submitting an abstract. Fees are the same.",
+      "Attend the full scientific programme, plenary talks, and conference events without submitting an abstract",
   },
 };
 
