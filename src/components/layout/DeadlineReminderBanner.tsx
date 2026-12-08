@@ -26,7 +26,7 @@ export function DeadlineReminderBanner({
         <span className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-heading font-extrabold tracking-wide">
           <span className="inline-flex items-center gap-1 rounded-full bg-white text-red-700 px-2.5 py-0.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shadow-sm">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 animate-pulse" />
-            Deadline Approaching
+            Deadline Extended
           </span>
           <span className="drop-shadow-sm">
             Abstract submission closes on <strong className="underline decoration-amber-200 underline-offset-2">{deadlineLabel}</strong>!
