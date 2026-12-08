@@ -29,7 +29,7 @@ export function DeadlineReminderBanner({
             Deadline Extended
           </span>
           <span className="drop-shadow-sm">
-            Abstract submission closes on <strong className="underline decoration-amber-200 underline-offset-2">{deadlineLabel}</strong>!
+            Abstract submission closes on <strong className="underline decoration-amber-200 underline-offset-2">{deadlineLabel} 23:59hrs</strong>!
           </span>
         </span>
         <Link
