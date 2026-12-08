@@ -79,6 +79,7 @@ export async function trySendSubmissionReceivedEmail(userId: string): Promise<bo
       regId,
       participationType: effectiveType,
       abstractTitle: user.abstract?.title,
+      focalTheme: user.abstract?.focalTheme ?? null,
       authorsLine: user.abstract
         ? formatAuthorsWithSuperscripts(
             user.abstract.authors,

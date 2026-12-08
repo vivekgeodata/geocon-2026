@@ -117,6 +117,7 @@ export async function GET(request: NextRequest) {
       verified: u.isVerified ? "Yes" : "No",
       overallStatus: statusLabel,
       abstractTitle: u.abstract?.title || "-",
+      focalTheme: u.abstract ? u.abstract.focalTheme || "nil" : "-",
       authorsWithAffiliations: u.abstract
         ? formatAuthorsWithSuperscripts(u.abstract.authors, u.abstract.legacyAuthorsText)
         : "-",
@@ -170,6 +171,7 @@ export async function GET(request: NextRequest) {
       { header: "Email Verified", key: "verified", width: 14 },
       { header: "Status", key: "overallStatus", width: 18 },
       { header: "Abstract Title", key: "abstractTitle", width: 38 },
+      { header: "Focal Theme", key: "focalTheme", width: 36 },
       { header: "Authors", key: "authorsWithAffiliations", width: 34 },
       { header: "Affiliations", key: "affiliations", width: 42 },
       { header: "Corresponding Author", key: "correspondingAuthor", width: 24 },
@@ -222,6 +224,7 @@ export async function GET(request: NextRequest) {
     "Email Verified",
     "Status",
     "Abstract Title",
+    "Focal Theme",
     "Authors",
     "Affiliations",
     "Corresponding Author",
@@ -253,6 +256,7 @@ export async function GET(request: NextRequest) {
         r.verified,
         r.overallStatus,
         r.abstractTitle,
+        r.focalTheme,
         r.authorsWithAffiliations,
         r.affiliations,
         r.correspondingAuthor,

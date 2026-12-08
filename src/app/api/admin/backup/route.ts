@@ -64,6 +64,7 @@ export async function GET(request: NextRequest) {
         id: true,
         userId: true,
         title: true,
+        focalTheme: true,
         authors: true,
         affiliations: true,
         keywords: true,
@@ -198,6 +199,7 @@ export async function GET(request: NextRequest) {
       { header: "User ID", key: "userId", width: 26 },
       { header: "Mode", key: "mode", width: 10 },
       { header: "Title", key: "title", width: 42 },
+      { header: "Focal Theme", key: "focalThemeText", width: 36 },
       { header: "Authors JSON", key: "authorsJson", width: 42 },
       { header: "Affiliations JSON", key: "affiliationsJson", width: 42 },
       { header: "Keywords", key: "keywordsText", width: 28 },
@@ -210,6 +212,7 @@ export async function GET(request: NextRequest) {
     abstracts.forEach((a) => {
       absSheet.addRow({
         ...a,
+        focalThemeText: a.focalTheme || "nil",
         authorsJson: JSON.stringify(a.authors),
         affiliationsJson: JSON.stringify(a.affiliations),
         keywordsText: a.keywords.join(", "),

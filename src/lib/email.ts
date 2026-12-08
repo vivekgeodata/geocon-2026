@@ -230,6 +230,7 @@ export interface SubmissionReceivedEmailPayload {
   regId: string;
   participationType?: "ABSTRACT" | "DELEGATE";
   abstractTitle?: string;
+  focalTheme?: string | null;
   authorsLine?: string;
   affiliationsLines?: string[];
   keywords?: string[];
@@ -279,6 +280,10 @@ export async function sendSubmissionReceivedEmail(
       <tr>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Abstract Title</td>
         <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.abstractTitle || "")}</td>
+      </tr>
+      <tr>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;font-weight:700;color:#0B2A4A;">Focal Theme</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #D3E4EB;font-size:13px;color:#1E293B;">${escapeHtml(payload.focalTheme || "nil")}</td>
       </tr>
       ${
         payload.authorsLine
@@ -376,6 +381,7 @@ export async function sendSubmissionReceivedEmail(
       ? []
       : [
           `Abstract Title: ${payload.abstractTitle || ""}`,
+          `Focal Theme: ${payload.focalTheme || "nil"}`,
           ...(payload.authorsLine ? [`Authors: ${payload.authorsLine}`] : []),
           ...(payload.affiliationsLines && payload.affiliationsLines.length > 0
             ? [`Affiliations: ${payload.affiliationsLines.join("; ")}`]

@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { AdminMutationError, runAdminMutation } from "@/lib/audit";
-import { abstractSchema, countWords } from "@/lib/validators";
+import { adminAbstractSchema, countWords } from "@/lib/validators";
 
 /**
  * Admin Secretariat Abstract Correction / Entry Endpoint (PATCH)
@@ -16,7 +16,7 @@ export async function PATCH(
     request,
     {
       permission: "registrations:edit",
-      schema: abstractSchema,
+      schema: adminAbstractSchema,
     },
     async ({ admin, input, tx }) => {
       const user = await tx.user.findUnique({
@@ -30,11 +30,13 @@ export async function PATCH(
 
       const wordCount = countWords(input.body);
       const before = user.abstract;
+      const nextTheme = input.focalTheme === undefined ? before?.focalTheme ?? null : input.focalTheme;
 
       const updatedAbstract = await tx.abstract.upsert({
         where: { userId: user.id },
         update: {
           title: input.title,
+          focalTheme: nextTheme,
           authors: input.authors,
           affiliations: input.affiliations,
           keywords: input.keywords,
@@ -49,6 +51,7 @@ export async function PATCH(
         create: {
           userId: user.id,
           title: input.title,
+          focalTheme: nextTheme,
           authors: input.authors,
           affiliations: input.affiliations,
           keywords: input.keywords,
@@ -82,6 +85,7 @@ export async function PATCH(
           before: before
             ? {
                 title: before.title,
+                focalTheme: before.focalTheme ?? null,
                 mode: before.mode,
                 wordCount: before.wordCount,
                 correspondingEmail: before.correspondingEmail,
@@ -89,6 +93,7 @@ export async function PATCH(
             : null,
           after: {
             title: updatedAbstract.title,
+            focalTheme: updatedAbstract.focalTheme ?? null,
             mode: updatedAbstract.mode,
             wordCount: updatedAbstract.wordCount,
             correspondingEmail: updatedAbstract.correspondingEmail,

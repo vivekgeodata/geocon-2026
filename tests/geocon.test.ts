@@ -22,12 +22,15 @@ import {
 } from "../src/lib/email";
 import { maskEmail } from "../src/lib/rate-limit-client";
 import { hasPermission, isAdminRole, isSuperAdminRole } from "../src/config/roles";
+import { FOCAL_THEME_OPTIONS } from "../src/config/abstract";
+import { FOCAL_THEMES } from "../src/data/conference";
 import { getRegistrationProgress } from "../src/config/site";
 import { POSTER_SPEC } from "../src/config/poster";
 import { generateTemporaryPassword } from "../src/lib/crypto";
 import { isRegistrationLocked } from "../src/lib/registration";
 import {
   abstractSchema,
+  adminAbstractSchema,
   adminBulkReviewSchema,
   adminCreateAccountSchema,
   passwordSchema,
@@ -37,6 +40,7 @@ import {
 
 function buildValidAbstractPayload(): {
   title: string;
+  focalTheme: string;
   affiliations: Array<{
     id: number;
     department?: string;
@@ -56,6 +60,7 @@ function buildValidAbstractPayload(): {
   const words60 = Array.from({ length: 60 }, (_, i) => `geoscience${i}`).join(" ");
   return {
     title: "Tectonic Evolution of the Western Continental Margin of India",
+    focalTheme: FOCAL_THEME_OPTIONS[0],
     affiliations: [
       {
         id: 1,
@@ -364,4 +369,23 @@ test("Admin validators & Poster spec match requirements", () => {
     }).success,
     true
   );
+});
+
+test("FOCAL_THEME_OPTIONS syncs with 9 conference themes and validates participant vs admin schemas", () => {
+  assert.equal(FOCAL_THEME_OPTIONS.length, 9);
+  assert.deepEqual(
+    [...FOCAL_THEME_OPTIONS],
+    FOCAL_THEMES.map((t) => `Theme ${t.number}: ${t.title}`)
+  );
+
+  // Participant submission requires one of the 9 focal themes
+  const missingTheme = { ...buildValidAbstractPayload(), focalTheme: "" };
+  assert.equal(abstractSchema.safeParse(missingTheme).success, false);
+
+  const invalidTheme = { ...buildValidAbstractPayload(), focalTheme: "Theme 10: Unknown" };
+  assert.equal(abstractSchema.safeParse(invalidTheme).success, false);
+
+  // Admin schema permits null for previously submitted legacy abstracts
+  const legacyAdminEdit = { ...buildValidAbstractPayload(), focalTheme: null };
+  assert.equal(adminAbstractSchema.safeParse(legacyAdminEdit).success, true);
 });

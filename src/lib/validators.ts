@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ABSTRACT_LIMITS } from "@/config/abstract";
+import { ABSTRACT_LIMITS, FOCAL_THEME_OPTIONS } from "@/config/abstract";
 import { countWords, sanitizePlainText } from "@/lib/abstract-format";
 
 export { countWords };
@@ -198,96 +198,122 @@ const keywordsSchema = ABSTRACT_LIMITS.keywordsRequired
     )
   : keywordArrayBaseSchema;
 
-export const abstractSchema = z
-  .object({
-    title: z
-      .string()
-      .transform((v) => sanitizePlainText(v))
-      .pipe(
-        z
-          .string()
-          .min(
-            ABSTRACT_LIMITS.titleMin,
-            `Abstract title must be at least ${ABSTRACT_LIMITS.titleMin} characters`
-          )
-          .max(
-            ABSTRACT_LIMITS.titleMax,
-            `Abstract title max ${ABSTRACT_LIMITS.titleMax} characters`
-          )
-      ),
-    affiliations: z
-      .array(affiliationItemSchema)
-      .min(1, "At least one affiliation is required")
-      .max(
-        ABSTRACT_LIMITS.maxAffiliations,
-        `Maximum ${ABSTRACT_LIMITS.maxAffiliations} affiliations allowed`
-      ),
-    authors: z
-      .array(authorItemSchema)
-      .min(1, "At least one author is required")
-      .max(
-        ABSTRACT_LIMITS.maxAuthors,
-        `Maximum ${ABSTRACT_LIMITS.maxAuthors} authors allowed`
-      ),
-    keywords: keywordsSchema,
-    correspondingEmail: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Valid corresponding author email is required"),
-    mode: z.enum(PRESENTATION_MODES, {
-      errorMap: () => ({ message: "Select Oral or Poster presentation mode" }),
-    }),
-    body: z
-      .string()
-      .transform((v) => sanitizePlainText(v))
-      .pipe(
-        z
-          .string()
-          .min(
-            ABSTRACT_LIMITS.bodyMinChars,
-            `Abstract text is too short (target ~${ABSTRACT_LIMITS.softWordTarget} words)`
-          )
-          .max(ABSTRACT_LIMITS.bodyMaxChars, "Abstract text is too long")
-          .refine((val) => countWords(val) <= ABSTRACT_LIMITS.hardWordCap, {
-            message: `Abstract exceeds hard limit of ${ABSTRACT_LIMITS.hardWordCap} words (target ~${ABSTRACT_LIMITS.softWordTarget} words)`,
-          })
-      ),
-  })
-  .superRefine((val, ctx) => {
-    const correspondingCount = val.authors.filter((a) => a.isCorresponding).length;
-    if (correspondingCount !== 1) {
+const abstractBaseFields = {
+  title: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .min(
+          ABSTRACT_LIMITS.titleMin,
+          `Abstract title must be at least ${ABSTRACT_LIMITS.titleMin} characters`
+        )
+        .max(
+          ABSTRACT_LIMITS.titleMax,
+          `Abstract title max ${ABSTRACT_LIMITS.titleMax} characters`
+        )
+    ),
+  affiliations: z
+    .array(affiliationItemSchema)
+    .min(1, "At least one affiliation is required")
+    .max(
+      ABSTRACT_LIMITS.maxAffiliations,
+      `Maximum ${ABSTRACT_LIMITS.maxAffiliations} affiliations allowed`
+    ),
+  authors: z
+    .array(authorItemSchema)
+    .min(1, "At least one author is required")
+    .max(
+      ABSTRACT_LIMITS.maxAuthors,
+      `Maximum ${ABSTRACT_LIMITS.maxAuthors} authors allowed`
+    ),
+  keywords: keywordsSchema,
+  correspondingEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Valid corresponding author email is required"),
+  mode: z.enum(PRESENTATION_MODES, {
+    errorMap: () => ({ message: "Select Oral or Poster presentation mode" }),
+  }),
+  body: z
+    .string()
+    .transform((v) => sanitizePlainText(v))
+    .pipe(
+      z
+        .string()
+        .min(
+          ABSTRACT_LIMITS.bodyMinChars,
+          `Abstract text is too short (target ~${ABSTRACT_LIMITS.softWordTarget} words)`
+        )
+        .max(ABSTRACT_LIMITS.bodyMaxChars, "Abstract text is too long")
+        .refine((val) => countWords(val) <= ABSTRACT_LIMITS.hardWordCap, {
+          message: `Abstract exceeds hard limit of ${ABSTRACT_LIMITS.hardWordCap} words (target ~${ABSTRACT_LIMITS.softWordTarget} words)`,
+        })
+    ),
+};
+
+function validateAbstractRelations(
+  val: {
+    authors: Array<{ affiliationIds: number[]; isCorresponding: boolean }>;
+    affiliations: Array<{ id: number }>;
+  },
+  ctx: z.RefinementCtx
+) {
+  const correspondingCount = val.authors.filter((a) => a.isCorresponding).length;
+  if (correspondingCount !== 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Exactly one corresponding author must be selected",
+      path: ["authors"],
+    });
+  }
+
+  const validIds = new Set(val.affiliations.map((a) => a.id));
+  const usedIds = new Set<number>();
+
+  val.authors.forEach((author, idx) => {
+    if (author.affiliationIds.some((id) => !validIds.has(id))) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Exactly one corresponding author must be selected",
-        path: ["authors"],
+        message: "Author references a non-existent affiliation number",
+        path: ["authors", idx, "affiliationIds"],
       });
     }
-
-    const validIds = new Set(val.affiliations.map((a) => a.id));
-    const usedIds = new Set<number>();
-
-    val.authors.forEach((author, idx) => {
-      if (author.affiliationIds.some((id) => !validIds.has(id))) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Author references a non-existent affiliation number",
-          path: ["authors", idx, "affiliationIds"],
-        });
-      }
-      author.affiliationIds.forEach((id) => usedIds.add(id));
-    });
-
-    val.affiliations.forEach((aff, idx) => {
-      if (!usedIds.has(aff.id)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: `Affiliation #${aff.id} is not linked to any author. Link it to an author or remove it.`,
-          path: ["affiliations", idx],
-        });
-      }
-    });
+    author.affiliationIds.forEach((id) => usedIds.add(id));
   });
+
+  val.affiliations.forEach((aff, idx) => {
+    if (!usedIds.has(aff.id)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Affiliation #${aff.id} is not linked to any author. Link it to an author or remove it.`,
+        path: ["affiliations", idx],
+      });
+    }
+  });
+}
+
+export const abstractSchema = z
+  .object({
+    ...abstractBaseFields,
+    focalTheme: z.enum(FOCAL_THEME_OPTIONS, {
+      errorMap: () => ({ message: "Please select a Focal Theme" }),
+    }),
+  })
+  .superRefine(validateAbstractRelations);
+
+export const adminAbstractSchema = z
+  .object({
+    ...abstractBaseFields,
+    focalTheme: z
+      .union([z.enum(FOCAL_THEME_OPTIONS), z.literal("")])
+      .nullable()
+      .optional()
+      .transform((v) => (v ? v : null)),
+  })
+  .superRefine(validateAbstractRelations);
 
 export function getTodayIstDateString(): string {
   return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);

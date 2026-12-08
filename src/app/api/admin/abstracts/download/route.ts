@@ -103,6 +103,7 @@ export async function GET(request: NextRequest) {
         `========================================================================`,
         `ABSTRACT #${idx + 1} | MODE: ${a.mode} | WORDS: ${a.wordCount} | STATUS: ${progress.label}`,
         `Title: ${a.title}`,
+        `Focal Theme: ${a.focalTheme || "nil"}`,
         `Authors: ${formatAuthorsWithSuperscripts(a.authors, a.legacyAuthorsText)}`,
         affLines.length > 0 ? `Affiliations:\n${affLines.join("\n")}` : null,
         `Corresponding Author Email: ${a.correspondingEmail}`,

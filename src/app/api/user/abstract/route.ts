@@ -89,6 +89,7 @@ async function handleSaveAbstract(request: NextRequest) {
         where: { userId: sessionUser.id },
         update: {
           title: parsed.data.title,
+          focalTheme: parsed.data.focalTheme,
           authors: parsed.data.authors,
           affiliations: parsed.data.affiliations,
           keywords: parsed.data.keywords,
@@ -101,6 +102,7 @@ async function handleSaveAbstract(request: NextRequest) {
         create: {
           userId: sessionUser.id,
           title: parsed.data.title,
+          focalTheme: parsed.data.focalTheme,
           authors: parsed.data.authors,
           affiliations: parsed.data.affiliations,
           keywords: parsed.data.keywords,

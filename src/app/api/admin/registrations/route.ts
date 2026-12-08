@@ -73,6 +73,7 @@ export async function GET(request: NextRequest) {
         { institution: { contains: search, mode: "insensitive" } },
         { registrationCode: { contains: search, mode: "insensitive" } },
         { abstract: { is: { title: { contains: search, mode: "insensitive" } } } },
+        { abstract: { is: { focalTheme: { contains: search, mode: "insensitive" } } } },
         { payment: { is: { transactionId: { contains: search, mode: "insensitive" } } } },
       ],
     });

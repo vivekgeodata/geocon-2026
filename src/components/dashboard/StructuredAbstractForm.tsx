@@ -23,7 +23,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { GEOSCIENCE_SYMBOLS, ABSTRACT_LIMITS, ABSTRACT_MESSAGES } from "@/config/abstract";
+import {
+  GEOSCIENCE_SYMBOLS,
+  ABSTRACT_LIMITS,
+  ABSTRACT_MESSAGES,
+  FOCAL_THEME_OPTIONS,
+} from "@/config/abstract";
 import { PosterGuidelinesCard } from "@/components/posters/PosterGuidelinesCard";
 import { SITE_CONFIG } from "@/config/site";
 import {
@@ -38,13 +43,14 @@ import {
   type AbstractAffiliation,
   type AbstractAuthor,
 } from "@/lib/abstract-format";
-import { abstractSchema } from "@/lib/validators";
+import { abstractSchema, adminAbstractSchema } from "@/lib/validators";
 import { apiFetch } from "@/lib/fetch-client";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export interface AbstractRecordInput {
   id?: string;
   title: string;
+  focalTheme?: string | null;
   authors: unknown;
   affiliations: unknown;
   keywords: string[];
@@ -83,6 +89,7 @@ function createId(prefix: string): string {
 
 interface DraftSnapshot {
   title: string;
+  focalTheme: string;
   affiliations: AbstractAffiliation[];
   authors: AbstractAuthor[];
   keywords: string[];
@@ -172,6 +179,7 @@ export function StructuredAbstractForm({
 
     return {
       title: abstract?.title || "",
+      focalTheme: abstract?.focalTheme || "",
       affiliations,
       authors,
       keywords: Array.isArray(abstract?.keywords) ? abstract.keywords : [],
@@ -185,6 +193,7 @@ export function StructuredAbstractForm({
   const initialSnapshot = useMemo(() => buildInitialState(), [buildInitialState]);
 
   const [title, setTitle] = useState(initialSnapshot.title);
+  const [focalTheme, setFocalTheme] = useState(initialSnapshot.focalTheme);
   const [affiliations, setAffiliations] = useState<AbstractAffiliation[]>(
     initialSnapshot.affiliations
   );
@@ -217,6 +226,7 @@ export function StructuredAbstractForm({
   // Sync when saved server record updates
   useEffect(() => {
     setTitle(initialSnapshot.title);
+    setFocalTheme(initialSnapshot.focalTheme);
     setAffiliations(initialSnapshot.affiliations);
     setAuthors(initialSnapshot.authors);
     setKeywords(initialSnapshot.keywords);
@@ -238,6 +248,7 @@ export function StructuredAbstractForm({
 
       const hasUsefulDraft =
         (parsed.title && parsed.title !== initialSnapshot.title) ||
+        (parsed.focalTheme && parsed.focalTheme !== initialSnapshot.focalTheme) ||
         (parsed.body && parsed.body !== initialSnapshot.body) ||
         (Array.isArray(parsed.authors) &&
           JSON.stringify(parsed.authors) !== JSON.stringify(initialSnapshot.authors)) ||
@@ -250,6 +261,7 @@ export function StructuredAbstractForm({
       if (!hasUsefulDraft) return;
 
       if (typeof parsed.title === "string") setTitle(parsed.title);
+      if (typeof parsed.focalTheme === "string") setFocalTheme(parsed.focalTheme);
       if (Array.isArray(parsed.affiliations) && parsed.affiliations.length > 0) {
         setAffiliations(normalizeAffiliations(parsed.affiliations));
       }
@@ -277,6 +289,7 @@ export function StructuredAbstractForm({
       try {
         const snapshot: DraftSnapshot = {
           title,
+          focalTheme,
           affiliations,
           authors,
           keywords,
@@ -296,6 +309,7 @@ export function StructuredAbstractForm({
     readOnly,
     isDirty,
     title,
+    focalTheme,
     affiliations,
     authors,
     keywords,
@@ -678,6 +692,7 @@ export function StructuredAbstractForm({
 
     const payload = {
       title: sanitizePlainText(title),
+      focalTheme: focalTheme.trim() || (formMode === "admin" ? null : ""),
       affiliations: affiliations.map((a, idx) => ({
         id: idx + 1,
         department: sanitizePlainText(a.department || "") || undefined,
@@ -695,7 +710,9 @@ export function StructuredAbstractForm({
       body: sanitizePlainText(body),
     };
 
-    const parsed = abstractSchema.safeParse(payload);
+    const parsed = (
+      formMode === "admin" ? adminAbstractSchema : abstractSchema
+    ).safeParse(payload);
     if (!parsed.success) {
       const errMap: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -901,6 +918,60 @@ export function StructuredAbstractForm({
             >
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               {fieldErrors.title}
+            </p>
+          )}
+        </section>
+
+        {/* Focal Theme */}
+        <section className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor={`field-${baseId}-focalTheme`}
+              className="text-xs font-heading font-bold uppercase tracking-wider text-navy"
+            >
+              Focal Theme {formMode === "user" ? "*" : "(Optional for legacy abstracts)"}
+            </label>
+            <span className="text-[11px] text-slate-500">9 Conference Themes</span>
+          </div>
+          <select
+            id={`field-${baseId}-focalTheme`}
+            disabled={readOnly}
+            value={focalTheme}
+            aria-invalid={Boolean(fieldErrors.focalTheme)}
+            aria-describedby={
+              fieldErrors.focalTheme ? `err-${baseId}-focalTheme` : undefined
+            }
+            onChange={(e) => {
+              markDirty();
+              clearFieldError("focalTheme");
+              setFocalTheme(e.target.value);
+            }}
+            className={`w-full rounded-xl border px-4 py-3 text-sm bg-white disabled:bg-slate-100 disabled:text-slate-600 focus:outline-none ${
+              fieldErrors.focalTheme
+                ? "border-red-500 focus:border-red-600"
+                : "border-ice-border focus:border-teal"
+            }`}
+          >
+            <option value="">
+              {readOnly && abstract
+                ? "nil (Submitted before Focal Theme field was added)"
+                : formMode === "admin"
+                  ? "nil (Unassigned / keep blank for legacy abstract)"
+                  : "— Select Focal Theme (Theme 1 to Theme 9) —"}
+            </option>
+            {FOCAL_THEME_OPTIONS.map((themeOption) => (
+              <option key={themeOption} value={themeOption}>
+                {themeOption}
+              </option>
+            ))}
+          </select>
+          {fieldErrors.focalTheme && (
+            <p
+              id={`err-${baseId}-focalTheme`}
+              className="text-xs font-medium text-red-600 flex items-center gap-1"
+            >
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {fieldErrors.focalTheme}
             </p>
           )}
         </section>
@@ -1578,6 +1649,11 @@ export function StructuredAbstractForm({
           </div>
 
           <div className="rounded-xl bg-ice-soft/40 border border-ice-border/70 p-4 sm:p-6 font-serif space-y-3 text-slate-900">
+            {(focalTheme || abstract) && (
+              <div className="text-center font-sans text-[11px] font-semibold uppercase tracking-wide text-teal-dark">
+                {focalTheme || "Focal Theme: nil"}
+              </div>
+            )}
             <div className="text-center font-bold text-base sm:text-lg leading-snug text-navy">
               {title.trim() || "Abstract Title Preview"}
             </div>

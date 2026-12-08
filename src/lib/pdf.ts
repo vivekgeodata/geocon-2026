@@ -68,6 +68,7 @@ export async function generateConfirmationPdf(data: {
   participationType?: string | null;
   abstract?: {
     title: string;
+    focalTheme?: string | null;
     authors: unknown;
     affiliations?: unknown;
     keywords?: string[];
@@ -225,6 +226,7 @@ export async function generateConfirmationPdf(data: {
     y -= 10;
     drawSectionTitle("ABSTRACT SUBMISSION");
     drawRow("Abstract Title", data.abstract.title);
+    drawRow("Focal Theme", data.abstract.focalTheme || "nil");
     drawRow(
       "Authors",
       formatAuthorsWithSuperscripts(data.abstract.authors, data.abstract.legacyAuthorsText)

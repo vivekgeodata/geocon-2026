@@ -32,6 +32,20 @@ export const ABSTRACT_MESSAGES = {
     "This email will be printed in the Abstract Volume under your abstract.",
 } as const;
 
+export const FOCAL_THEME_OPTIONS = [
+  "Theme 1: Solid Earth Geosciences and Tectonic Processes",
+  "Theme 2: Marine Geological Processes, Sedimentology and Basin Evolution",
+  "Theme 3: Geophysics, Geodesy and Earth Observation",
+  "Theme 4: Ocean–Climate–Earth System Interactions",
+  "Theme 5: Marine Sciences, Oceanography and Meteorology",
+  "Theme 6: Earth and Marine Resources, Exploration and Sustainable Utilisation",
+  "Theme 7: Coastal and Environmental Geohazards",
+  "Theme 8: Polar Sciences and Emerging Frontiers",
+  "Theme 9: AI & ML Technologies in Geosciences",
+] as const;
+
+export type FocalThemeOption = (typeof FOCAL_THEME_OPTIONS)[number];
+
 export const GEOSCIENCE_SYMBOLS: ReadonlyArray<{
   symbol: string;
   label: string;

@@ -105,10 +105,11 @@ model RateLimit {
 }
 
 model Abstract {
-  id                String    @id @default(cuid())
-  userId            String    @unique
-  title             String
-  authors           Json      // AbstractAuthor[]: [{ id, name, affiliationIds: number[], isCorresponding: boolean }]
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  title              String
+  focalTheme         String?
+  authors            Json      // AbstractAuthor[]: [{ id, name, affiliationIds: number[], isCorresponding: boolean }]
   affiliations      Json      @default("[]") // AbstractAffiliation[]: [{ id, department?, institution, city, country? }]
   keywords          String[]  @default([])
   legacyAuthorsText String?

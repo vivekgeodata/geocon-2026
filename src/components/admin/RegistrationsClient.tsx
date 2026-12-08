@@ -1092,9 +1092,23 @@ export function RegistrationsClient() {
                           </span>
                         ) : row.abstract ? (
                           <div>
-                            <span className="inline-block rounded-full bg-navy/10 text-navy px-2 py-0.5 text-[10px] font-heading font-bold uppercase">
-                              {row.abstract.mode}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className="inline-block rounded-full bg-navy/10 text-navy px-2 py-0.5 text-[10px] font-heading font-bold uppercase">
+                                {row.abstract.mode}
+                              </span>
+                              <span
+                                title={row.abstract.focalTheme || "nil"}
+                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-heading font-bold ${
+                                  row.abstract.focalTheme
+                                    ? "bg-teal/10 text-teal-dark"
+                                    : "bg-slate-100 text-slate-500"
+                                }`}
+                              >
+                                {row.abstract.focalTheme
+                                  ? row.abstract.focalTheme.split(":")[0]
+                                  : "Theme: nil"}
+                              </span>
+                            </div>
                             <div className="text-xs text-slate-700 font-medium mt-1 line-clamp-1 max-w-[200px]">
                               {row.abstract.title}
                             </div>
@@ -1530,6 +1544,10 @@ export function RegistrationsClient() {
                 <div className="space-y-2 text-sm">
                   <div className="font-heading font-bold text-navy text-base">
                     {selected.abstract.title}
+                  </div>
+                  <div className="text-xs text-slate-700">
+                    <strong>Focal Theme:</strong>{" "}
+                    {selected.abstract.focalTheme || "nil"}
                   </div>
                   <div className="text-xs text-slate-700">
                     <strong>Authors:</strong>{" "}
