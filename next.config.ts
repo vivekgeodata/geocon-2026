@@ -8,11 +8,23 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["bcryptjs", "nodemailer", "exceljs", "pdfkit"],
   outputFileTracingIncludes: {
     "/api/admin/abstracts/download": [
-      "./public/fonts/**/*",
-      "./public/images/brand/**/*",
+      "./src/assets/pdf/**/*",
       "./node_modules/pdfkit/js/data/**/*",
+      "./node_modules/pdfkit/js/standard-fonts/**/*",
     ],
-    "/api/user/confirmation-pdf": ["./public/images/brand/**/*"],
+    "/api/user/confirmation-pdf": ["./src/assets/pdf/**/*"],
+  },
+  outputFileTracingExcludes: {
+    "/api/admin/abstracts/download": [
+      "./public/images/**/*",
+      "./public/downloads/**/*",
+      "./public/*.pdf",
+    ],
+    "/api/user/confirmation-pdf": [
+      "./public/images/**/*",
+      "./public/downloads/**/*",
+      "./public/*.pdf",
+    ],
   },
 };
 

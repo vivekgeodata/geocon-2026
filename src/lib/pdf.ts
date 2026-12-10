@@ -124,12 +124,12 @@ export async function generateConfirmationPdf(data: {
   });
 
   try {
-    const logoPath = path.join(
-      process.cwd(),
-      "public",
-      BRAND_ASSETS.geocon.darkPngPath.replace(/^\//, "")
-    );
-    if (fs.existsSync(logoPath)) {
+    const logoCandidates = [
+      path.join(process.cwd(), "src/assets/pdf/geocon-white-520.png"),
+      path.join(process.cwd(), "public/images/brand/geocon-white-520.png"),
+    ];
+    const logoPath = logoCandidates.find((p) => fs.existsSync(p));
+    if (logoPath) {
       const logoBytes = fs.readFileSync(logoPath);
       const logoImage = await pdfDoc.embedPng(logoBytes);
       const drawW = 165;

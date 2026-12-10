@@ -64,16 +64,20 @@ export function AdminNav({
 
   return (
     <header className="sticky top-0 z-40 bg-navy text-white border-b border-gold/30 shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <Link href="/admin" className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/admin"
+            title={`${ROLE_LABELS[adminRole] || "Admin"} (${adminEmail})`}
+            className="flex items-center gap-2 shrink-0"
+          >
             <BrandLogo variant="geocon-white" onDark size="xs" />
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-gold/20 border border-gold/40 px-2 py-0.5 text-[10px] font-heading font-bold text-gold uppercase tracking-wider whitespace-nowrap">
               <ShieldCheck className="w-3 h-3 shrink-0" /> {ROLE_LABELS[adminRole] || "Admin"}
             </span>
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-1 min-w-0">
+          <nav className="hidden xl:flex items-center gap-1">
             {visibleItems.map((item) => {
               const Icon = item.icon;
               const active = isItemActive(item.href);
@@ -96,12 +100,6 @@ export function AdminNav({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            title={adminEmail}
-            className="hidden 2xl:inline text-xs text-slate-300 truncate max-w-[160px]"
-          >
-            {adminEmail}
-          </span>
           <Link
             href="/"
             className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-1.5 text-xs text-slate-100 hover:bg-white/10 transition whitespace-nowrap"

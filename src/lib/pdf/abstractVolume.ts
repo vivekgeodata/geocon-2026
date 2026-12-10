@@ -73,13 +73,27 @@ function sanitizeText(text: string): string {
     .replace(/[\u200B-\u200D\uFEFF]/g, "");
 }
 
+function resolveAssetBuffer(candidatePaths: string[]): Buffer | null {
+  for (const candidate of candidatePaths) {
+    try {
+      if (fs.existsSync(candidate)) {
+        return fs.readFileSync(candidate);
+      }
+    } catch {
+      // Ignore unreadable path and fall back to next candidate
+    }
+  }
+  return null;
+}
+
 function splitRunsByGlyphSupport(
   doc: PDFKit.PDFDocument,
   text: string,
   primaryStyle: FontStyleKey,
-  fontSize: number
+  fontSize: number,
+  hasFallbackFont: boolean
 ): Array<{ text: string; style: FontStyleKey }> {
-  if (!/[^\x20-\x7E]/.test(text)) {
+  if (!hasFallbackFont || !/[^\x20-\x7E]/.test(text)) {
     return [{ text, style: primaryStyle }];
   }
   doc.font(primaryStyle).fontSize(fontSize);
@@ -118,10 +132,11 @@ function measureStyledWidth(
   doc: PDFKit.PDFDocument,
   text: string,
   style: FontStyleKey,
-  fontSize: number
+  fontSize: number,
+  hasFallbackFont = true
 ): number {
   if (!text) return 0;
-  const segs = splitRunsByGlyphSupport(doc, text, style, fontSize);
+  const segs = splitRunsByGlyphSupport(doc, text, style, fontSize, hasFallbackFont);
   let total = 0;
   for (const seg of segs) {
     doc.font(seg.style).fontSize(fontSize);
@@ -137,10 +152,11 @@ function drawAtBaseline(
   baselineY: number,
   style: FontStyleKey,
   fontSize: number,
-  color: string = PDF_COLORS.ink
+  color: string = PDF_COLORS.ink,
+  hasFallbackFont = true
 ): number {
   if (!text) return 0;
-  const segs = splitRunsByGlyphSupport(doc, text, style, fontSize);
+  const segs = splitRunsByGlyphSupport(doc, text, style, fontSize, hasFallbackFont);
   let cursorX = x;
   for (const seg of segs) {
     doc.font(seg.style).fontSize(fontSize).fillColor(color);
@@ -303,14 +319,21 @@ function drawChromeForPage(
 
   // Header logo or sample square placeholder
   let headerRightLimitX: number = PDF_HEADER.textRightX;
+  let drewGeoconLogo = false;
   if (logoMode === "geocon" && geoconLogoBuffer) {
-    const logoWidth = PDF_HEADER.geoconLogo.maxWidth;
-    const logoHeight = logoWidth / BRAND_ASSETS.geocon.aspectRatio;
-    const logoX = PDF_HEADER.geoconLogo.rightX - logoWidth;
-    const logoY = PDF_HEADER.geoconLogo.topY;
-    doc.image(geoconLogoBuffer, logoX, logoY, { width: logoWidth, height: logoHeight });
-    headerRightLimitX = logoX - PDF_HEADER.geoconLogo.textClearGap;
-  } else {
+    try {
+      const logoWidth = PDF_HEADER.geoconLogo.maxWidth;
+      const logoHeight = logoWidth / BRAND_ASSETS.geocon.aspectRatio;
+      const logoX = PDF_HEADER.geoconLogo.rightX - logoWidth;
+      const logoY = PDF_HEADER.geoconLogo.topY;
+      doc.image(geoconLogoBuffer, logoX, logoY, { width: logoWidth, height: logoHeight });
+      headerRightLimitX = logoX - PDF_HEADER.geoconLogo.textClearGap;
+      drewGeoconLogo = true;
+    } catch {
+      drewGeoconLogo = false;
+    }
+  }
+  if (!drewGeoconLogo && logoMode !== "geocon") {
     doc
       .save()
       .strokeColor(ruleColor)
@@ -412,31 +435,53 @@ function drawChromeForPage(
   );
 }
 
-export function createAbstractVolumePdfDocument(
-  abstracts: AbstractVolumeEntry[],
-  options?: AbstractVolumeRenderOptions & { autoEnd?: boolean }
-): PDFKit.PDFDocument {
+function initAbstractVolumeDoc(options?: AbstractVolumeRenderOptions): {
+  doc: PDFKit.PDFDocument;
+  logoMode: "geocon" | "sample-placeholder";
+  headerLine: string;
+  footerLine: string;
+  geoconLogoBuffer: Buffer | null;
+} {
   const logoMode = options?.logoMode ?? "geocon";
   const headerLine = buildHeaderLine(options);
   const footerLine = buildFooterLine(options);
 
-  let geoconLogoBuffer: Buffer | null = null;
-  if (logoMode === "geocon") {
-    const logoPath = path.join(
-      process.cwd(),
-      "public",
-      BRAND_ASSETS.geocon.pngPath.replace(/^\//, "")
-    );
-    if (fs.existsSync(logoPath)) {
-      geoconLogoBuffer = fs.readFileSync(logoPath);
-    }
-  }
+  const geoconLogoBuffer =
+    logoMode === "geocon"
+      ? resolveAssetBuffer([
+          path.join(process.cwd(), "src/assets/pdf/geocon-520.png"),
+          path.join(process.cwd(), "public/images/brand/geocon-520.png"),
+        ])
+      : null;
 
+  const romanBuf = resolveAssetBuffer([
+    path.join(process.cwd(), "src/assets/pdf/Domitian-Roman.otf"),
+    path.join(process.cwd(), PDF_FONT_PATHS.roman),
+  ]);
+  const boldBuf = resolveAssetBuffer([
+    path.join(process.cwd(), "src/assets/pdf/Domitian-Bold.otf"),
+    path.join(process.cwd(), PDF_FONT_PATHS.bold),
+  ]);
+  const italicBuf = resolveAssetBuffer([
+    path.join(process.cwd(), "src/assets/pdf/Domitian-Italic.otf"),
+    path.join(process.cwd(), PDF_FONT_PATHS.italic),
+  ]);
+  const boldItalicBuf = resolveAssetBuffer([
+    path.join(process.cwd(), "src/assets/pdf/Domitian-BoldItalic.otf"),
+    path.join(process.cwd(), PDF_FONT_PATHS.boldItalic),
+  ]);
+  const fallbackBuf = resolveAssetBuffer([
+    path.join(process.cwd(), "src/assets/pdf/DejaVuSerif.ttf"),
+    path.join(process.cwd(), PDF_FONT_PATHS.fallback),
+  ]);
+
+  // Pass font directly so PDFDocument constructor never tries to load Helvetica.cjs
   const doc = new PDFDocument({
     size: [PDF_PAGE.width, PDF_PAGE.height],
     margins: { top: 0, bottom: 0, left: 0, right: 0 },
     autoFirstPage: false,
     compress: true,
+    font: (romanBuf ?? "Times-Roman") as unknown as string,
     info: {
       Title: `${SITE_CONFIG.shortName} Abstracts Volume`,
       Author: SITE_CONFIG.shortName,
@@ -444,13 +489,39 @@ export function createAbstractVolumePdfDocument(
     },
   });
 
-  doc.registerFont("Roman", path.join(process.cwd(), PDF_FONT_PATHS.roman));
-  doc.registerFont("Bold", path.join(process.cwd(), PDF_FONT_PATHS.bold));
-  doc.registerFont("Italic", path.join(process.cwd(), PDF_FONT_PATHS.italic));
-  doc.registerFont("BoldItalic", path.join(process.cwd(), PDF_FONT_PATHS.boldItalic));
-  doc.registerFont("Fallback", path.join(process.cwd(), PDF_FONT_PATHS.fallback));
+  if (romanBuf) doc.registerFont("Roman", romanBuf);
+  else doc.registerFont("Roman", "Times-Roman");
 
-  let pageNumber = (options?.startingPageNumber ?? 1) - 1;
+  if (boldBuf) doc.registerFont("Bold", boldBuf);
+  else doc.registerFont("Bold", "Times-Bold");
+
+  if (italicBuf) doc.registerFont("Italic", italicBuf);
+  else doc.registerFont("Italic", "Times-Italic");
+
+  if (boldItalicBuf) doc.registerFont("BoldItalic", boldItalicBuf);
+  else doc.registerFont("BoldItalic", "Times-BoldItalic");
+
+  if (fallbackBuf) doc.registerFont("Fallback", fallbackBuf);
+  else if (romanBuf) doc.registerFont("Fallback", romanBuf);
+  else doc.registerFont("Fallback", "Times-Roman");
+
+  return { doc, logoMode, headerLine, footerLine, geoconLogoBuffer };
+}
+
+function writeAbstractVolumeContent(
+  doc: PDFKit.PDFDocument,
+  abstracts: AbstractVolumeEntry[],
+  ctx: {
+    logoMode: "geocon" | "sample-placeholder";
+    headerLine: string;
+    footerLine: string;
+    geoconLogoBuffer: Buffer | null;
+    startingPageNumber?: number;
+    autoEnd?: boolean;
+  }
+): void {
+  const { logoMode, headerLine, footerLine, geoconLogoBuffer } = ctx;
+  let pageNumber = (ctx.startingPageNumber ?? 1) - 1;
 
   const startFreshPage = (): number => {
     pageNumber += 1;
@@ -713,49 +784,63 @@ export function createAbstractVolumePdfDocument(
     }
 
     // 6. Keywords (BoldItalic label + Italic list, left-aligned)
-    if (abs.keywords && abs.keywords.length > 0) {
-      y += PDF_TYPOGRAPHY.body.lineStep + PDF_TYPOGRAPHY.body.gapBeforeKeywords;
-      ensureSpace();
-      const kwTokens = abs.keywords
-        .map((k) => k.trim())
+    if (Array.isArray(abs.keywords) && abs.keywords.length > 0) {
+      const kwJoined = abs.keywords
+        .map((k) => sanitizeText(String(k || "")).trim())
         .filter(Boolean)
-        .join(", ")
-        .split(/\s+/);
-      const kwAtoms: Array<{ runs: TextRun[]; trimTrailingOnLineEnd?: boolean }> = [
-        {
-          runs: [
-            {
-              text: "Keywords: ",
-              style: "BoldItalic",
-              size: PDF_TYPOGRAPHY.keywords.fontSize,
-            },
-          ],
-          trimTrailingOnLineEnd: true,
-        },
-        ...kwTokens.map((tok, idx) => ({
-          runs: [
-            {
-              text: idx < kwTokens.length - 1 ? `${tok} ` : tok,
-              style: "Italic" as FontStyleKey,
-              size: PDF_TYPOGRAPHY.keywords.fontSize,
-            },
-          ],
-          trimTrailingOnLineEnd: true,
-        })),
-      ];
-      const kwLines = wrapRunsByAtoms(doc, kwAtoms, PDF_PAGE.contentWidth);
-      kwLines.forEach((lineRuns, lIdx) => {
-        if (lIdx > 0) y += PDF_TYPOGRAPHY.keywords.lineStep;
+        .join(", ");
+      const kwTokens = kwJoined ? kwJoined.split(/\s+/).filter(Boolean) : [];
+      if (kwTokens.length > 0) {
+        y += PDF_TYPOGRAPHY.body.lineStep + PDF_TYPOGRAPHY.body.gapBeforeKeywords;
         ensureSpace();
-        drawRunsAtBaseline(doc, lineRuns, PDF_PAGE.marginLeft, y);
-      });
+        const kwAtoms: Array<{ runs: TextRun[]; trimTrailingOnLineEnd?: boolean }> = [
+          {
+            runs: [
+              {
+                text: "Keywords: ",
+                style: "BoldItalic",
+                size: PDF_TYPOGRAPHY.keywords.fontSize,
+              },
+            ],
+            trimTrailingOnLineEnd: true,
+          },
+          ...kwTokens.map((tok, idx) => ({
+            runs: [
+              {
+                text: idx < kwTokens.length - 1 ? `${tok} ` : tok,
+                style: "Italic" as FontStyleKey,
+                size: PDF_TYPOGRAPHY.keywords.fontSize,
+              },
+            ],
+            trimTrailingOnLineEnd: true,
+          })),
+        ];
+        const kwLines = wrapRunsByAtoms(doc, kwAtoms, PDF_PAGE.contentWidth);
+        kwLines.forEach((lineRuns, lIdx) => {
+          if (lIdx > 0) y += PDF_TYPOGRAPHY.keywords.lineStep;
+          ensureSpace();
+          drawRunsAtBaseline(doc, lineRuns, PDF_PAGE.marginLeft, y);
+        });
+      }
     }
   }
 
-  if (options?.autoEnd !== false) {
+  if (ctx.autoEnd !== false) {
     doc.end();
   }
-  return doc;
+}
+
+export function createAbstractVolumePdfDocument(
+  abstracts: AbstractVolumeEntry[],
+  options?: AbstractVolumeRenderOptions & { autoEnd?: boolean }
+): PDFKit.PDFDocument {
+  const ctx = initAbstractVolumeDoc(options);
+  writeAbstractVolumeContent(ctx.doc, abstracts, {
+    ...ctx,
+    startingPageNumber: options?.startingPageNumber,
+    autoEnd: options?.autoEnd,
+  });
+  return ctx.doc;
 }
 
 export async function renderAbstractVolumeStream(
@@ -774,10 +859,8 @@ export async function renderAbstractVolumeBuffer(
   abstracts: AbstractVolumeEntry[],
   options?: AbstractVolumeRenderOptions
 ): Promise<Buffer> {
-  const doc = createAbstractVolumePdfDocument(abstracts, {
-    ...options,
-    autoEnd: false,
-  });
+  const ctx = initAbstractVolumeDoc(options);
+  const { doc } = ctx;
 
   return new Promise<Buffer>((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -786,6 +869,15 @@ export async function renderAbstractVolumeBuffer(
     });
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
-    doc.end();
+
+    try {
+      writeAbstractVolumeContent(doc, abstracts, {
+        ...ctx,
+        startingPageNumber: options?.startingPageNumber,
+        autoEnd: true,
+      });
+    } catch (err) {
+      reject(err);
+    }
   });
 }

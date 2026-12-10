@@ -725,7 +725,7 @@ export function RegistrationsClient() {
             ) : (
               <button
                 type="button"
-                disabled={downloadingPdfKey !== null}
+                disabled={downloadingPdfKey !== null || volMeta?.total === 0}
                 onClick={() => {
                   const qs = new URLSearchParams({
                     format: "pdf",
@@ -746,7 +746,11 @@ export function RegistrationsClient() {
                 ) : (
                   <Download className="w-3.5 h-3.5 shrink-0" />
                 )}
-                {downloadingPdfKey === "vol-single" ? "Generating PDF..." : "Download Volume PDF"}
+                {downloadingPdfKey === "vol-single"
+                  ? "Generating PDF..."
+                  : volMeta?.total === 0
+                    ? "No Matching Abstracts"
+                    : "Download Volume PDF"}
               </button>
             )}
           </div>

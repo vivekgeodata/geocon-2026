@@ -27,6 +27,7 @@ import { FOCAL_THEMES } from "../src/data/conference";
 import { getRegistrationProgress } from "../src/config/site";
 import { POSTER_SPEC } from "../src/config/poster";
 import { generateTemporaryPassword } from "../src/lib/crypto";
+import { renderAbstractVolumeBuffer } from "../src/lib/pdf/abstractVolume";
 import { isRegistrationLocked } from "../src/lib/registration";
 import {
   abstractSchema,
@@ -388,4 +389,42 @@ test("FOCAL_THEME_OPTIONS syncs with 9 conference themes and validates participa
   // Admin schema permits null for previously submitted legacy abstracts
   const legacyAdminEdit = { ...buildValidAbstractPayload(), focalTheme: null };
   assert.equal(adminAbstractSchema.safeParse(legacyAdminEdit).success, true);
+});
+
+test("renderAbstractVolumeBuffer renders realistic & edge-case abstracts into valid PDF bytes", async () => {
+  const payload = buildValidAbstractPayload();
+  const pdfBuffer = await renderAbstractVolumeBuffer(
+    [
+      {
+        id: "vol-1",
+        registrationCode: "GEOCON26-0001",
+        title: payload.title,
+        authors: payload.authors,
+        affiliations: payload.affiliations,
+        keywords: payload.keywords,
+        correspondingEmail: payload.correspondingEmail,
+        mode: payload.mode,
+        body: payload.body,
+      },
+      {
+        id: "vol-2",
+        registrationCode: null,
+        title: "Sedimentology (δ¹⁸O ± 0.05‰ at 25°C) & Coastal Geomorphology",
+        authors: [],
+        legacyAuthorsText: "Dr. S. Nair (1)* — (1) CUSAT, Kochi",
+        affiliations: [],
+        keywords: ["", "   "],
+        correspondingEmail: "s.nair@cusat.ac.in",
+        mode: "POSTER",
+        body: "First paragraph with symbols (δ¹⁸O, ≈, ≤, ≥, μg/L).\n\nSecond paragraph.",
+      },
+    ],
+    {
+      conferenceDates: "17–19 December 2026",
+      startingPageNumber: 1,
+    }
+  );
+  assert.ok(Buffer.isBuffer(pdfBuffer));
+  assert.ok(pdfBuffer.length > 20000);
+  assert.equal(pdfBuffer.subarray(0, 5).toString("ascii"), "%PDF-");
 });
