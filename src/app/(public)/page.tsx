@@ -4,26 +4,17 @@ import { ArrowRight, Calendar, Compass, FileText, GraduationCap, MapPin } from "
 import { ABOUT_COPY, CATEGORY_LABELS, FOCAL_THEMES, GOLDEN_JUBILEE_COPY } from "@/data/conference";
 import { getSiteSettings } from "@/lib/settings";
 import { HeroSection } from "@/components/home/HeroSection";
-import { CountdownTimer } from "@/components/home/CountdownTimer";
 import { NoBreakUniversity } from "@/components/ui/NoBreakUniversity";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const settings = await getSiteSettings();
-  const { importantDates, fees, deadline } = settings;
+  const { importantDates, fees } = settings;
 
   return (
     <div>
       <HeroSection deadlineLabel={importantDates.abstractDeadlineLabel} />
-
-      {/* Live Countdown */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
-        <CountdownTimer
-          deadlineIso={deadline}
-          deadlineLabel={importantDates.abstractDeadlineLabel}
-        />
-      </section>
 
       {/* Golden Jubilee Introduction + Milestones */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8 sm:space-y-12">
@@ -168,18 +159,6 @@ export default async function HomePage() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
-                <span className="text-slate-300">Last Date for Abstract Submission</span>
-                <span className="font-heading font-bold text-gold">
-                  {importantDates.abstractDeadlineLabel}
-                </span>
-              </div>
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
-                <span className="text-slate-300">Acceptance of Abstract</span>
-                <span className="font-semibold text-white">
-                  {importantDates.acceptanceNotification}
-                </span>
-              </div>
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 border-b border-white/10 pb-3">
                 <span className="text-slate-300">Last Date for Registration</span>
                 <span className="font-semibold text-white">

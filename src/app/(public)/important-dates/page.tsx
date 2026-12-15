@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Calendar, MapPin, BellRing, CheckSquare, Compass, Plane, Train, Navigation } from "lucide-react";
+import { Calendar, MapPin, CheckSquare, Compass, Plane, Train, Navigation } from "lucide-react";
 import { getSiteSettings } from "@/lib/settings";
 import { ABOUT_KOCHI } from "@/data/conference";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -29,18 +29,6 @@ export default async function ImportantDatesPage() {
     : importantDates.registrationDeadline;
 
   const dateItems = [
-    {
-      icon: Calendar,
-      title: "Last Date for Abstract Submission (Abstract Presenters)",
-      value: importantDates.abstractDeadlineLabel,
-      highlight: true,
-    },
-    {
-      icon: BellRing,
-      title: "Acceptance of Abstract",
-      value: importantDates.acceptanceNotification,
-      highlight: false,
-    },
     {
       icon: CheckSquare,
       title: settings.registrationOpen
