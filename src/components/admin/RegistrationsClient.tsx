@@ -89,6 +89,11 @@ interface RegistrationRow {
   lastLoginAt: string | null;
   registrationCode: string | null;
   receivedEmailSentAt: string | null;
+  latestInvitation?: {
+    sentAt: string;
+    toEmail: string;
+    segment: string;
+  } | null;
   createdAt: string;
   abstract: (AbstractRecordInput & {
     id: string;
@@ -123,7 +128,13 @@ export function RegistrationsClient() {
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [modeFilter, setModeFilter] = useState("ALL");
   const [pathFilter, setPathFilter] = useState("ALL");
+  const [invitationFilter, setInvitationFilter] = useState("ALL");
   const [deletedView, setDeletedView] = useState<"ACTIVE" | "ONLY_DELETED">("ACTIVE");
+
+  // Single-recipient Invitation Resend confirmation modal
+  const [resendInvOpen, setResendInvOpen] = useState(false);
+  const [resendInvNote, setResendInvNote] = useState("");
+  const [resendingInv, setResendingInv] = useState(false);
 
   // Selection & Bulk Actions
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -241,6 +252,7 @@ export function RegistrationsClient() {
         category: categoryFilter,
         mode: modeFilter,
         participationType: pathFilter,
+        invitationStatus: invitationFilter,
         onlyDeleted: deletedView === "ONLY_DELETED" ? "1" : "0",
         search,
       });
@@ -256,7 +268,43 @@ export function RegistrationsClient() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, categoryFilter, modeFilter, pathFilter, deletedView, search]);
+  }, [page, statusFilter, categoryFilter, modeFilter, pathFilter, invitationFilter, deletedView, search]);
+
+  const handleResendSingleInvitation = async () => {
+    if (!selected) return;
+    setResendingInv(true);
+    try {
+      const res = await apiFetch("/api/admin/invitations/resend-single", {
+        method: "POST",
+        body: JSON.stringify({
+          userId: selected.id,
+          customNote: resendInvNote,
+          confirm: true,
+        }),
+      });
+      const json = await res.json();
+      if (res.status === 403 && json.code === "STEP_UP_REQUIRED") {
+        setStepUpLabel(`Send Conference Invitation to ${selected.email}`);
+        setPendingRetry(() => async () => {
+          await handleResendSingleInvitation();
+        });
+        setStepUpOpen(true);
+        return;
+      }
+      if (!res.ok) {
+        showToast(json.error || "Unable to send invitation.", "error");
+        return;
+      }
+      showToast(json.message || "Invitation sent.", "success");
+      setResendInvOpen(false);
+      setResendInvNote("");
+      await Promise.all([reloadSelected(selected.id), fetchRows()]);
+    } catch {
+      showToast("Network error while sending invitation.", "error");
+    } finally {
+      setResendingInv(false);
+    }
+  };
 
   useEffect(() => {
     fetchStats();
@@ -760,7 +808,7 @@ export function RegistrationsClient() {
       {/* Filters, Search & Bulk Actions */}
       <div className="bg-white rounded-3xl border border-ice-border shadow-soft overflow-hidden">
         <div className="p-5 border-b border-ice-border space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
             <div className="relative lg:col-span-2">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
@@ -833,6 +881,19 @@ export function RegistrationsClient() {
               <option value="ALL">All Modes</option>
               <option value="ORAL">Oral Only</option>
               <option value="POSTER">Poster Only</option>
+            </select>
+
+            <select
+              value={invitationFilter}
+              onChange={(e) => {
+                setInvitationFilter(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl border border-ice-border px-3 py-2 text-sm bg-white focus:border-teal focus:outline-none"
+            >
+              <option value="ALL">Invitation: All</option>
+              <option value="SENT">Invitation: Sent</option>
+              <option value="NOT_SENT">Invitation: Not Sent</option>
             </select>
           </div>
 
@@ -1462,6 +1523,21 @@ export function RegistrationsClient() {
                   <div className="text-slate-700 mt-1">
                     {selected.adminNote || "No internal note."}
                   </div>
+                  <div className="mt-2 pt-2 border-t border-ice-border flex flex-wrap items-center gap-1.5">
+                    {selected.latestInvitation ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-heading font-bold">
+                        <Mail className="w-3 h-3 shrink-0" />
+                        Invitation sent on{" "}
+                        {new Date(selected.latestInvitation.sentAt).toLocaleDateString("en-IN", {
+                          dateStyle: "medium",
+                        })}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-[10px] font-heading font-semibold">
+                        Invitation not yet sent
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -1678,6 +1754,24 @@ export function RegistrationsClient() {
                         <Mail className="w-3.5 h-3.5" /> Resend Decision Email
                       </button>
                     )}
+
+                    {selected.payment.status === "APPROVED" &&
+                      !selected.deletedAt &&
+                      !selected.disabledAt && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResendInvNote("");
+                            setResendInvOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-gold/25 border border-gold hover:bg-gold text-navy px-4 py-2 text-xs font-heading font-bold transition"
+                        >
+                          <Mail className="w-3.5 h-3.5 shrink-0" />
+                          {selected.latestInvitation
+                            ? "Send invitation again"
+                            : "Send Conference Invitation"}
+                        </button>
+                      )}
                   </div>
 
                   {/* Admin Remark & Decision Buttons */}
@@ -1848,6 +1942,64 @@ export function RegistrationsClient() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      {/* Confirm Individual Invitation Send / Resend Modal */}
+      <Modal
+        open={resendInvOpen && Boolean(selected)}
+        onClose={() => setResendInvOpen(false)}
+        title={
+          selected?.latestInvitation
+            ? "Send Conference Invitation Again"
+            : "Send Conference Invitation"
+        }
+        maxWidthClass="max-w-md"
+      >
+        {selected && (
+          <div className="space-y-4 text-sm">
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This will send the Conference Invitation email with{" "}
+              <strong>GEOCON-2026_Schedule.pdf</strong> attached to{" "}
+              <strong className="text-navy">{selected.email}</strong> (
+              {selected.registrationCode || selected.id}).
+            </p>
+            <div>
+              <label className="block text-xs font-heading font-bold text-navy mb-1">
+                Optional Additional Note (Plain text, max 1,000 chars)
+              </label>
+              <textarea
+                rows={3}
+                maxLength={1000}
+                value={resendInvNote}
+                onChange={(e) => setResendInvNote(e.target.value)}
+                placeholder="Optional note from Local Organising Committee..."
+                className="w-full rounded-xl border border-ice-border px-3.5 py-2 text-xs sm:text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setResendInvOpen(false)}
+                className="btn-touch h-10 whitespace-nowrap rounded-full border border-ice-border px-5 text-xs text-navy"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={resendingInv}
+                onClick={handleResendSingleInvitation}
+                className="btn-touch h-10 whitespace-nowrap rounded-full bg-gold text-navy px-5 text-xs font-heading font-extrabold hover:bg-gold-light disabled:opacity-60"
+              >
+                {resendingInv ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                )}
+                Confirm &amp; Send
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <StepUpModal

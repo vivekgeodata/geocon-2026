@@ -57,6 +57,16 @@ export async function GET(
         createdAt: true,
         abstract: true,
         payment: true,
+        emailRecipients: {
+          where: { status: "SENT", sentAt: { not: null } },
+          orderBy: { sentAt: "desc" },
+          take: 1,
+          select: {
+            sentAt: true,
+            toEmail: true,
+            campaign: { select: { segment: true, id: true } },
+          },
+        },
       },
     }),
     getSiteSettings(),
@@ -71,10 +81,20 @@ export async function GET(
 
   const currentCategoryFee = getFeeForCategory(user.category, settings.fees);
   const feeDue = user.feeDue ?? currentCategoryFee;
+  const latestSent = user.emailRecipients[0];
 
   return NextResponse.json(
     {
-      user,
+      user: {
+        ...user,
+        latestInvitation: latestSent?.sentAt
+          ? {
+              sentAt: latestSent.sentAt.toISOString(),
+              toEmail: latestSent.toEmail,
+              segment: latestSent.campaign.segment,
+            }
+          : null,
+      },
       expectedFee: feeDue,
       currentCategoryFee,
       amountMismatch: Boolean(user.payment && user.payment.amount !== feeDue),

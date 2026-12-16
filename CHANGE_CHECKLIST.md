@@ -28,10 +28,11 @@
 - **Payment Proof:** Transaction/UTR ID (8–30 alphanumeric, case-insensitive unique), payment date (not in future), and category-derived read-only amount paid. **No payment screenshot upload** anywhere.
 - **File Storage:** None. No Cloudinary, Supabase Storage, Google Drive, S3, or `/uploads` folder.
 - **Payment QR:** Static file served at `/public/payment-qr.png`. Updated only by replacing that file in the repository and redeploying (no runtime disk upload).
-- **Emails (exactly 3 types):**
+- **Emails (4 types — 3 participant-triggered + 1 admin-triggered):**
   1. OTP emails (signup email verification & forgot-password reset)
-  2. One `"Submission Received"` email sent once when **both** abstract and payment details exist (atomic check-and-set on `User.receivedEmailSentAt` inside a transaction)
+  2. One `"Submission Received"` email sent once when complete for its path (`ABSTRACT`: abstract + payment; `DELEGATE`: payment — atomic check-and-set on `User.receivedEmailSentAt` inside a transaction)
   3. Final decision email (`Approved` / `Rejected` with remark)
+  4. `"Conference Invitation"` email (`POSTER` / `ORAL` / `DELEGATE` segments, triggered strictly by an authorized Admin/Super Admin via **Admin -> Invitations** with step-up re-auth, attaching `assets/email/GEOCON-2026_Schedule.pdf`; completely independent of `receivedEmailSentAt`). Do not add any other email type.
 - **Status Flow:** `Not Submitted` → `Abstract Submitted` → `Payment Pending` → `Under Review` → `Approved` / `Rejected`, with progress percentages (`Verified 20%`, `Abstract 40%`, `Payment 60%`, `Under Review 80%`, `Approved 100%`) defined once in `src/config/site.ts`.
 - **Removed Pages:** Contact page (`/contact`) and Travel & Accommodation page (`/travel`) are permanently removed; official contact email and address remain in the shared footer across all pages.
 - **Brochure v3 Source of Truth & Governance (`content-source/V3_INVENTORY.md`):** `GEOCON-2026_Brochure_v3.pdf` governs the deadline (`8 December 2026`), structured `Jointly Organised By` hierarchy (`SITE_CONFIG.organiserLines`), official website address (`www.geoconcusat.in` / `https://www.geoconcusat.in`), `Local Organising Committee` naming across routes/UI/emails/PDFs, exact committee rosters in `src/data/committees.ts`, non-interactive 5-item `EVENT_HIGHLIGHTS` hero strip in `src/data/events.ts`, and `public/images/golden-jubilee.jpg` banner exclusively on `/golden-jubilee`.

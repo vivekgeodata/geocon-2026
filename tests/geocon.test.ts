@@ -21,12 +21,20 @@ import {
   resolveSmtpTransportConfig,
 } from "../src/lib/email";
 import { maskEmail } from "../src/lib/rate-limit-client";
-import { hasPermission, isAdminRole, isSuperAdminRole } from "../src/config/roles";
+import { hasPermission, isAdminRole, isSuperAdminRole, requiresStepUpFor } from "../src/config/roles";
+import { INVITATION_CONFIG } from "../src/config/invitations";
 import { FOCAL_THEME_OPTIONS } from "../src/config/abstract";
 import { FOCAL_THEMES } from "../src/data/conference";
 import { getRegistrationProgress } from "../src/config/site";
 import { POSTER_SPEC } from "../src/config/poster";
 import { generateTemporaryPassword } from "../src/lib/crypto";
+import { loadAndValidateScheduleAttachment } from "../src/lib/invitations/attachment";
+import {
+  evaluateParticipantForSegment,
+  resolveEligibleSegment,
+  type ParticipantEligibilityRecord,
+} from "../src/lib/invitations/eligibility";
+import { renderInvitationEmail } from "../src/lib/invitations/render";
 import { renderAbstractVolumeBuffer } from "../src/lib/pdf/abstractVolume";
 import { isRegistrationLocked } from "../src/lib/registration";
 import {
@@ -34,6 +42,7 @@ import {
   adminAbstractSchema,
   adminBulkReviewSchema,
   adminCreateAccountSchema,
+  invitationCampaignCreateSchema,
   passwordSchema,
   resetPasswordConfirmSchema,
   siteSettingsUpdateSchema,
@@ -427,4 +436,191 @@ test("renderAbstractVolumeBuffer renders realistic & edge-case abstracts into va
   assert.ok(Buffer.isBuffer(pdfBuffer));
   assert.ok(pdfBuffer.length > 20000);
   assert.equal(pdfBuffer.subarray(0, 5).toString("ascii"), "%PDF-");
+});
+
+test("Invitation eligibility separates POSTER, ORAL, DELEGATE and excludes unapproved/deleted/disabled", () => {
+  const baseUser: ParticipantEligibilityRecord = {
+    id: "u1",
+    name: "Dr. Marine Researcher",
+    email: "researcher@cusat.ac.in",
+    category: "FACULTY_SCIENTIST",
+    role: "USER",
+    participationType: "ABSTRACT",
+    registrationCode: "GEOCON26-0001",
+    disabledAt: null,
+    deletedAt: null,
+    abstract: { title: "Bathymetry Study", mode: "POSTER" },
+    payment: { status: "APPROVED", transactionId: "UTR20261201001", amount: 2250 },
+  };
+
+  assert.equal(evaluateParticipantForSegment(baseUser, "POSTER").eligible, true);
+  assert.equal(evaluateParticipantForSegment(baseUser, "ORAL").eligible, false);
+  assert.equal(evaluateParticipantForSegment(baseUser, "DELEGATE").eligible, false);
+
+  const oralUser: ParticipantEligibilityRecord = {
+    ...baseUser,
+    id: "u2",
+    abstract: { title: "Seismic Study", mode: "ORAL" },
+  };
+  assert.equal(evaluateParticipantForSegment(oralUser, "ORAL").eligible, true);
+  assert.equal(evaluateParticipantForSegment(oralUser, "POSTER").eligible, false);
+
+  const delegateUser: ParticipantEligibilityRecord = {
+    ...baseUser,
+    id: "u3",
+    participationType: "DELEGATE",
+    abstract: null,
+  };
+  assert.equal(evaluateParticipantForSegment(delegateUser, "DELEGATE").eligible, true);
+  assert.equal(evaluateParticipantForSegment(delegateUser, "ORAL").eligible, false);
+
+  // Unapproved / rejected / incomplete payment / deleted / disabled / missing mode must never be eligible
+  assert.equal(
+    resolveEligibleSegment({
+      ...baseUser,
+      payment: { status: "APPROVED", transactionId: "", amount: 2250 },
+    }).ok,
+    false
+  );
+  assert.equal(
+    resolveEligibleSegment({
+      ...baseUser,
+      payment: { status: "APPROVED", transactionId: "UTR123", amount: 0 },
+    }).ok,
+    false
+  );
+  assert.equal(
+    resolveEligibleSegment({
+      ...baseUser,
+      payment: { status: "PENDING", transactionId: "UTR123", amount: 2250 },
+    }).ok,
+    false
+  );
+  assert.equal(
+    resolveEligibleSegment({
+      ...baseUser,
+      payment: { status: "REJECTED", transactionId: "UTR123", amount: 2250 },
+    }).ok,
+    false
+  );
+  assert.equal(resolveEligibleSegment({ ...baseUser, payment: null }).ok, false);
+  assert.equal(
+    resolveEligibleSegment({ ...baseUser, deletedAt: new Date() }).ok,
+    false
+  );
+  assert.equal(
+    resolveEligibleSegment({ ...baseUser, disabledAt: new Date() }).ok,
+    false
+  );
+  const missingModeRes = resolveEligibleSegment({ ...baseUser, abstract: null });
+  assert.equal(missingModeRes.ok, false);
+  if (!missingModeRes.ok) {
+    assert.equal(missingModeRes.code, "ABSTRACT_MISSING_MODE");
+  }
+});
+
+test("Invitation templates render 3 distinct segment emails, escape HTML, and validate attachment", async () => {
+  const posterMail = renderInvitationEmail({
+    segment: "POSTER",
+    recipient: {
+      name: 'Dr. <script>alert("xss")</script> Nair',
+      regId: "GEOCON26-0042",
+      category: "POST_DOC",
+      abstractTitle: "Turbidite Systems <tag>",
+    },
+    customNote: 'Note with <b>raw</b> & "{{name}}" placeholder',
+    importantDates: {
+      conferenceDates: "17, 18, 19 December 2026",
+      venueName: "School of Marine Sciences, CUSAT",
+      venueAddress: "Kochi, Keralam - 682016",
+    },
+  });
+
+  assert.equal(
+    posterMail.subject,
+    "GEOCON-2026: Invitation to Present Your Poster (Registration ID GEOCON26-0042)"
+  );
+  assert.ok(!posterMail.html.includes("<script>"));
+  assert.ok(!posterMail.html.includes("<b>raw</b>"));
+  assert.ok(posterMail.html.includes("&lt;script&gt;"));
+  assert.ok(posterMail.html.includes("Use the below template for poster presentation."));
+  assert.ok(!posterMail.html.includes("Any other template is not accepted."));
+  assert.ok(!posterMail.html.includes("Portrait (A0)"));
+  assert.ok(posterMail.html.includes("GEOCON-2026_Schedule.pdf"));
+  assert.ok(posterMail.text.includes("GEOCON-2026_Schedule.pdf"));
+
+  const oralMail = renderInvitationEmail({
+    segment: "ORAL",
+    recipient: {
+      name: "Dr. Menon",
+      regId: "GEOCON26-0043",
+      category: "FACULTY_SCIENTIST",
+      abstractTitle: "Equatorial Dynamics",
+    },
+    isTest: true,
+    importantDates: {
+      conferenceDates: "TBD",
+      venueName: "",
+      venueAddress: "",
+    },
+  });
+  assert.ok(oralMail.subject.startsWith("[TEST] GEOCON-2026: Invitation to Present Your Oral Paper"));
+  assert.equal(oralMail.warnings.length, 2);
+  assert.ok(!oralMail.html.includes("TBD"));
+  assert.ok(!oralMail.html.includes(POSTER_SPEC.primaryInstruction));
+  assert.ok(oralMail.html.includes("12 minutes"));
+  assert.ok(oralMail.text.includes("12 minutes"));
+  assert.ok(oralMail.html.includes("presentation slot time"));
+  assert.ok(oralMail.html.includes("conference volunteers"));
+
+  const delegateMail = renderInvitationEmail({
+    segment: "DELEGATE",
+    recipient: {
+      name: "Anjali K",
+      regId: "GEOCON26-0044",
+      category: "STUDENT",
+    },
+  });
+  assert.equal(
+    delegateMail.subject,
+    "GEOCON-2026: Invitation to Attend (Registration ID GEOCON26-0044)"
+  );
+  assert.ok(!delegateMail.html.includes("Abstract Title"));
+  assert.ok(!delegateMail.html.includes("12 minutes"));
+  assert.ok(!delegateMail.html.includes("presentation slot time"));
+  assert.ok(delegateMail.html.includes("conference volunteers"));
+
+  // Private attachment validation
+  const att = await loadAndValidateScheduleAttachment();
+  assert.equal(att.meta.valid, true);
+  assert.equal(att.meta.fileName, INVITATION_CONFIG.schedulePdfAttachmentName);
+  assert.equal(att.meta.pageCount, 8);
+  assert.ok(att.meta.sizeBytes > 10000);
+
+  // RBAC & Step-up checks
+  assert.equal(hasPermission("USER", "invitations:read"), false);
+  assert.equal(hasPermission("USER", "invitations:send"), false);
+  assert.equal(hasPermission("ADMIN", "invitations:send"), true);
+  assert.equal(hasPermission("SUPER_ADMIN", "invitations:send"), true);
+  assert.equal(requiresStepUpFor("invitations:send"), true);
+
+  // Typed confirmation validation
+  assert.equal(
+    invitationCampaignCreateSchema.safeParse({
+      segment: "POSTER",
+      subject: "Subject line",
+      recipientUserIds: ["u1"],
+      confirmText: "NO",
+    }).success,
+    false
+  );
+  assert.equal(
+    invitationCampaignCreateSchema.safeParse({
+      segment: "POSTER",
+      subject: "GEOCON-2026: Invitation ({{regId}})",
+      recipientUserIds: ["u1"],
+      confirmText: "SEND",
+    }).success,
+    true
+  );
 });

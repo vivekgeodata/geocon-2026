@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ABSTRACT_LIMITS, FOCAL_THEME_OPTIONS } from "@/config/abstract";
+import { INVITATION_CONFIG, INVITATION_SEGMENTS } from "@/config/invitations";
 import { countWords, sanitizePlainText } from "@/lib/abstract-format";
 
 export { countWords };
@@ -522,4 +523,95 @@ export const siteSettingsUpdateSchema = z.object({
       message: "Valid delegate registration deadline date/time is required",
     }),
   importantDates: importantDatesSchema,
+});
+
+export const invitationPreviewSchema = z.object({
+  segment: z.enum(INVITATION_SEGMENTS),
+  subject: z
+    .string()
+    .trim()
+    .min(5, "Email subject must be at least 5 characters")
+    .max(INVITATION_CONFIG.subjectMaxLength)
+    .refine((val) => !/[\r\n]/.test(val), "Email subject must be single-line"),
+  customNote: z
+    .string()
+    .trim()
+    .max(
+      INVITATION_CONFIG.customNoteMaxLength,
+      `Additional message must not exceed ${INVITATION_CONFIG.customNoteMaxLength} characters`
+    )
+    .optional()
+    .nullable(),
+  sampleUserId: z.string().trim().max(64).optional().nullable(),
+});
+
+export const invitationTestSendSchema = z.object({
+  segment: z.enum(INVITATION_SEGMENTS),
+  subject: z
+    .string()
+    .trim()
+    .min(5, "Email subject must be at least 5 characters")
+    .max(INVITATION_CONFIG.subjectMaxLength)
+    .refine((val) => !/[\r\n]/.test(val), "Email subject must be single-line"),
+  customNote: z
+    .string()
+    .trim()
+    .max(INVITATION_CONFIG.customNoteMaxLength)
+    .optional()
+    .nullable(),
+});
+
+export const invitationCampaignCreateSchema = z.object({
+  segment: z.enum(INVITATION_SEGMENTS),
+  subject: z
+    .string()
+    .trim()
+    .min(5, "Email subject must be at least 5 characters")
+    .max(INVITATION_CONFIG.subjectMaxLength)
+    .refine((val) => !/[\r\n]/.test(val), "Email subject must be single-line"),
+  customNote: z
+    .string()
+    .trim()
+    .max(INVITATION_CONFIG.customNoteMaxLength)
+    .optional()
+    .nullable(),
+  recipientUserIds: z
+    .array(z.string().trim().min(1).max(64))
+    .min(1, "Select at least one recipient to send invitations")
+    .max(2000),
+  includeAlreadySent: z.boolean().default(false),
+  confirmText: z.literal("SEND", {
+    errorMap: () => ({ message: 'Type "SEND" in uppercase to confirm sending invitations.' }),
+  }),
+});
+
+export const invitationSingleResendSchema = z.object({
+  userId: z.string().trim().min(1).max(64),
+  customNote: z
+    .string()
+    .trim()
+    .max(INVITATION_CONFIG.customNoteMaxLength)
+    .optional()
+    .nullable(),
+  confirm: z.literal(true, {
+    errorMap: () => ({ message: "Explicit confirmation is required to resend invitation." }),
+  }),
+});
+
+export const invitationCampaignActionSchema = z.object({
+  action: z.enum(["START", "RETRY_FAILED", "CANCEL"]),
+});
+
+export const invitationSendAllSchema = z.object({
+  subjects: z
+    .object({
+      POSTER: z.string().trim().min(3).max(INVITATION_CONFIG.subjectMaxLength).optional(),
+      ORAL: z.string().trim().min(3).max(INVITATION_CONFIG.subjectMaxLength).optional(),
+      DELEGATE: z.string().trim().min(3).max(INVITATION_CONFIG.subjectMaxLength).optional(),
+    })
+    .optional(),
+  includeAlreadySent: z.boolean().default(false),
+  confirmText: z.literal("SEND", {
+    errorMap: () => ({ message: 'Type "SEND" in uppercase to confirm sending invitations.' }),
+  }),
 });

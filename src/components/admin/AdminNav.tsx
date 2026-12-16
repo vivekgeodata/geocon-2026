@@ -10,6 +10,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   Settings,
   ShieldAlert,
@@ -30,6 +31,7 @@ interface NavItem {
 
 const ADMIN_NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Registrations", icon: LayoutDashboard },
+  { href: "/admin/invitations", label: "Invitations", icon: Mail },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/admins", label: "Admins", icon: ShieldAlert, superOnly: true },
   { href: "/admin/settings", label: "Settings", icon: Settings },

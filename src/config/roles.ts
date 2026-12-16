@@ -23,7 +23,9 @@ export type PermissionKey =
   | "settings:write"
   | "backup:read_export"
   | "data:cleanup"
-  | "audit:read";
+  | "audit:read"
+  | "invitations:read"
+  | "invitations:send";
 
 const ADMIN_PERMISSIONS: readonly PermissionKey[] = [
   "stats:read",
@@ -43,6 +45,8 @@ const ADMIN_PERMISSIONS: readonly PermissionKey[] = [
   "users:soft_delete",
   "settings:read",
   "audit:read",
+  "invitations:read",
+  "invitations:send",
 ];
 
 const SUPER_ADMIN_PERMISSIONS: readonly PermissionKey[] = [
@@ -72,6 +76,7 @@ export const SENSITIVE_PERMISSIONS: ReadonlySet<PermissionKey> = new Set<Permiss
   "admins:manage",
   "backup:read_export",
   "data:cleanup",
+  "invitations:send",
 ]);
 
 export function isAdminRole(role?: string | null): role is "ADMIN" | "SUPER_ADMIN" {

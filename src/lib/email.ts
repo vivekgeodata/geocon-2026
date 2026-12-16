@@ -1,20 +1,48 @@
 import fs from "fs";
 import path from "path";
 import nodemailer from "nodemailer";
+import type Transporter from "nodemailer/lib/mailer";
 import { CATEGORY_LABELS, SITE_CONFIG, type ParticipantCategory } from "@/config/site";
 import { BRAND_ASSETS } from "@/config/brand";
+import { INVITATION_CONFIG } from "@/config/invitations";
 
 export interface MailDeliveryResult {
   mode: "smtp" | "dev-log";
 }
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+export function resolveGeoconLogoPath(): string | null {
+  const candidates = [
+    path.join(process.cwd(), "src/assets/pdf/geocon-white-520.png"),
+    path.join(process.cwd(), "public/images/brand/geocon-white-520.png"),
+  ];
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) return candidate;
+    } catch {
+      // Try next fallback
+    }
+  }
+  return null;
+}
+
+export function resolveInvitationFromAddress(): string {
+  const configured = (process.env.SMTP_FROM || "").trim();
+  const angleMatch = configured.match(/<([^>]+)>/);
+  const emailAddr =
+    angleMatch?.[1]?.trim() ||
+    (configured.includes("@") ? configured : "") ||
+    process.env.SMTP_USER?.trim() ||
+    SITE_CONFIG.contactEmail;
+  return `${INVITATION_CONFIG.fromName} <${emailAddr}>`;
 }
 
 export function hasSmtpCredentials(): boolean {
@@ -35,15 +63,22 @@ export function resolveSmtpTransportConfig() {
   };
 }
 
-function getTransporter() {
+function getTransporter(pooled = false) {
   const cfg = resolveSmtpTransportConfig();
   return nodemailer.createTransport({
     host: cfg.host,
     port: cfg.port,
     secure: cfg.secure,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
+    ...(pooled
+      ? {
+          pool: true,
+          maxConnections: 1,
+          maxMessages: 100,
+        }
+      : {}),
+    connectionTimeout: 12000,
+    greetingTimeout: 12000,
+    socketTimeout: 25000,
     auth: {
       user: cfg.user,
       pass: cfg.pass,
@@ -51,7 +86,12 @@ function getTransporter() {
   });
 }
 
-function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: string): string {
+export function createPooledMailTransporter(): Transporter | null {
+  if (!hasSmtpCredentials()) return null;
+  return getTransporter(true);
+}
+
+export function wrapEmailTemplate(title: string, bodyHtml: string, customFooterNote?: string): string {
   const logoUrl = "cid:geocon-logo";
   return `<!DOCTYPE html>
 <html lang="en">
@@ -142,12 +182,8 @@ async function sendMail(options: {
     return { mode: "dev-log" };
   }
 
-  const logoPath = path.join(
-    process.cwd(),
-    "public",
-    BRAND_ASSETS.geocon.darkPngPath.replace(/^\//, "")
-  );
-  const attachments = fs.existsSync(logoPath)
+  const logoPath = resolveGeoconLogoPath();
+  const attachments = logoPath
     ? [
         {
           filename: "geocon-logo.png",
@@ -165,6 +201,68 @@ async function sendMail(options: {
     subject: options.subject,
     text: options.textFallback,
     html,
+    attachments,
+  });
+  return { mode: "smtp" };
+}
+
+export async function sendInvitationMail(options: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  attachment: {
+    filename: string;
+    content: Buffer;
+    contentType: "application/pdf";
+  };
+  transporter?: Transporter | null;
+}): Promise<MailDeliveryResult> {
+  const from = resolveInvitationFromAddress();
+
+  if (!hasSmtpCredentials()) {
+    const isLocalHost =
+      process.env.NODE_ENV !== "production" ||
+      (process.env.NEXT_PUBLIC_APP_URL || "").includes("localhost");
+    if (!isLocalHost) {
+      throw new Error("SMTP credentials are not configured in production environment.");
+    }
+    console.info(
+      `\n[${SITE_CONFIG.shortName} DEV INVITATION EMAIL LOG]\nTo: ${options.to}\nFrom: ${from}\nReply-To: ${INVITATION_CONFIG.replyTo}\nAttachment: ${options.attachment.filename} (${options.attachment.content.length} bytes)\nSubject: ${options.subject}\n${options.text}\n`
+    );
+    return { mode: "dev-log" };
+  }
+
+  const logoPath = resolveGeoconLogoPath();
+  const attachments: Array<{
+    filename: string;
+    path?: string;
+    cid?: string;
+    content?: Buffer;
+    contentType?: string;
+  }> = [
+    {
+      filename: options.attachment.filename,
+      content: options.attachment.content,
+      contentType: options.attachment.contentType,
+    },
+  ];
+  if (logoPath) {
+    attachments.unshift({
+      filename: "geocon-logo.png",
+      path: logoPath,
+      cid: "geocon-logo",
+    });
+  }
+
+  const mailer = options.transporter || getTransporter(false);
+  await mailer.sendMail({
+    from,
+    replyTo: INVITATION_CONFIG.replyTo,
+    to: options.to,
+    subject: options.subject,
+    text: options.text,
+    html: options.html,
     attachments,
   });
   return { mode: "smtp" };

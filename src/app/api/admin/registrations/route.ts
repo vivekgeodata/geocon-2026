@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
   const category = (searchParams.get("category") || "ALL").toUpperCase();
   const mode = (searchParams.get("mode") || "ALL").toUpperCase();
   const participationType = (searchParams.get("participationType") || "ALL").toUpperCase();
+  const invitationStatus = (searchParams.get("invitationStatus") || "ALL").toUpperCase();
   const includeDeleted = searchParams.get("includeDeleted") === "1";
   const onlyDeleted = searchParams.get("onlyDeleted") === "1";
   const page = Math.max(1, Number(searchParams.get("page") || "1") || 1);
@@ -43,6 +44,12 @@ export async function GET(request: NextRequest) {
 
   if (mode === "ORAL" || mode === "POSTER") {
     andClauses.push({ abstract: { is: { mode } } });
+  }
+
+  if (invitationStatus === "SENT") {
+    andClauses.push({ emailRecipients: { some: { status: "SENT" } } });
+  } else if (invitationStatus === "NOT_SENT") {
+    andClauses.push({ emailRecipients: { none: { status: "SENT" } } });
   }
 
   if (status === "NOT_SUBMITTED") {
@@ -109,6 +116,16 @@ export async function GET(request: NextRequest) {
         createdAt: true,
         abstract: true,
         payment: true,
+        emailRecipients: {
+          where: { status: "SENT", sentAt: { not: null } },
+          orderBy: { sentAt: "desc" },
+          take: 1,
+          select: {
+            sentAt: true,
+            toEmail: true,
+            campaign: { select: { segment: true, id: true } },
+          },
+        },
       },
     }),
     getSiteSettings(),
@@ -118,8 +135,16 @@ export async function GET(request: NextRequest) {
     const currentCategoryFee = getFeeForCategory(u.category, settings.fees);
     const feeDue = u.feeDue ?? currentCategoryFee;
     const amountMismatch = Boolean(u.payment && u.payment.amount !== feeDue);
+    const latestSent = u.emailRecipients[0];
     return {
       ...u,
+      latestInvitation: latestSent?.sentAt
+        ? {
+            sentAt: latestSent.sentAt.toISOString(),
+            toEmail: latestSent.toEmail,
+            segment: latestSent.campaign.segment,
+          }
+        : null,
       expectedFee: feeDue,
       currentCategoryFee,
       amountMismatch,

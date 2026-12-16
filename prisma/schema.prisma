@@ -53,10 +53,12 @@ model User {
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 
-  otpTokens   OtpToken[]
-  resetTokens PasswordResetToken[]
-  abstract    Abstract?
-  payment     Payment?
+  otpTokens         OtpToken[]
+  resetTokens       PasswordResetToken[]
+  abstract          Abstract?
+  payment           Payment?
+  createdCampaigns  EmailCampaign[]      @relation("CampaignCreator")
+  emailRecipients   EmailRecipient[]
 
   @@index([role])
   @@index([category])
@@ -172,4 +174,78 @@ model AuditLog {
   @@index([action])
   @@index([entityType, entityId])
   @@index([createdAt])
+}
+
+enum EmailCampaignType {
+  INVITATION
+}
+
+enum EmailCampaignSegment {
+  POSTER
+  ORAL
+  DELEGATE
+}
+
+enum EmailCampaignStatus {
+  DRAFT
+  SENDING
+  COMPLETED
+  PARTIAL
+  CANCELLED
+}
+
+enum EmailRecipientStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model EmailCampaign {
+  id               String               @id @default(cuid())
+  segment          EmailCampaignSegment
+  type             EmailCampaignType    @default(INVITATION)
+  subject          String
+  customNote       String?
+  status           EmailCampaignStatus  @default(DRAFT)
+  createdById      String
+  createdAt        DateTime             @default(now())
+  startedAt        DateTime?
+  completedAt      DateTime?
+  totalCount       Int                  @default(0)
+  attachmentName   String
+  attachmentBytes  Int
+  attachmentSha256 String
+
+  createdBy  User             @relation("CampaignCreator", fields: [createdById], references: [id])
+  recipients EmailRecipient[]
+
+  @@index([segment, createdAt])
+  @@index([status, createdAt])
+  @@index([createdById, createdAt])
+}
+
+model EmailRecipient {
+  id             String               @id @default(cuid())
+  campaignId     String
+  registrationId String
+  userId         String
+  toEmail        String
+  status         EmailRecipientStatus @default(PENDING)
+  attempts       Int                  @default(0)
+  lastError      String?
+  claimedAt      DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  campaign EmailCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, registrationId])
+  @@index([campaignId, status])
+  @@index([userId, status])
+  @@index([status, sentAt])
+  @@index([claimedAt])
 }

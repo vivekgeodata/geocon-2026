@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
       "./node_modules/pdfkit/js/standard-fonts/**/*",
     ],
     "/api/user/confirmation-pdf": ["./src/assets/pdf/**/*"],
+    "/api/admin/email-campaigns/**": [
+      "./assets/email/GEOCON-2026_Schedule.pdf",
+      "./src/assets/pdf/geocon-white-520.png",
+    ],
+    "/api/admin/invitations/**": [
+      "./assets/email/GEOCON-2026_Schedule.pdf",
+      "./src/assets/pdf/geocon-white-520.png",
+    ],
   },
   outputFileTracingExcludes: {
     "/api/admin/abstracts/download": [
@@ -21,6 +29,16 @@ const nextConfig: NextConfig = {
       "./public/*.pdf",
     ],
     "/api/user/confirmation-pdf": [
+      "./public/images/**/*",
+      "./public/downloads/**/*",
+      "./public/*.pdf",
+    ],
+    "/api/admin/email-campaigns/**": [
+      "./public/images/**/*",
+      "./public/downloads/**/*",
+      "./public/*.pdf",
+    ],
+    "/api/admin/invitations/**": [
       "./public/images/**/*",
       "./public/downloads/**/*",
       "./public/*.pdf",

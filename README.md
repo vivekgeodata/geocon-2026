@@ -128,3 +128,20 @@ The website displays consistent spam-folder notices on the Registration, OTP, Pa
     ```
   - Quick inspection via Prisma Studio (`npm run db:studio`) or the Neon Console SQL Editor / Branching & Point-in-Time Restore (PITR).
   - Use **Admin -> Data & Backup** (`SUPER_ADMIN`) for full sanitized `.json` / `.xlsx` exports and safe cleanup of expired tokens or stale unverified accounts.
+
+---
+
+### 4. Sending Invitations (with Schedule PDF Attachment)
+- **Private Attachment Location**: `assets/email/GEOCON-2026_Schedule.pdf` (private server-only asset directory traced into `/api/admin/invitations/**` and `/api/admin/email-campaigns/**` via `next.config.ts`). There is no runtime file-upload UI by design; to update the schedule PDF later, replace `assets/email/GEOCON-2026_Schedule.pdf` in the repository and redeploy.
+- **Segments & Eligibility**:
+  - `POSTER`: `participationType = ABSTRACT` and `abstract.mode = POSTER`
+  - `ORAL`: `participationType = ABSTRACT` and `abstract.mode = ORAL`
+  - `DELEGATE`: `participationType = DELEGATE`
+  - Only **APPROVED**, active (non-deleted, non-disabled) registrations with a valid account email receive invitations; eligibility is re-checked immediately before each email is dispatched.
+- **Batching & Daily Limit Controls** (`.env.example`):
+  - `EMAIL_BATCH_SIZE` (default `10`): Emails processed per serverless batch call.
+  - `EMAIL_BATCH_DELAY_MS` (default `1500`): Delay in milliseconds between sends over a pooled SMTP connection.
+  - `EMAIL_DAILY_LIMIT` (default `400`): Rolling 24-hour cap enforced before claiming new recipients.
+- **Deliverability Warning**:
+  - Standard Gmail SMTP (`smtp.gmail.com`) enforces strict daily sending caps (~100–500/day depending on account type), and bulk emails carrying PDF attachments frequently land in recipients' Spam/Junk folders.
+  - For reliable inbox delivery, use a dedicated transactional email provider (**Resend** or **Brevo**) configured with **SPF**, **DKIM**, and **DMARC** records on a domain you control, and always remind participants to check their Spam folder (`SITE_CONFIG.spamNotice`).
