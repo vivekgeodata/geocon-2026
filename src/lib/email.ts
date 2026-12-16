@@ -206,6 +206,22 @@ async function sendMail(options: {
   return { mode: "smtp" };
 }
 
+let cachedLogoBuffer: Buffer | null | undefined;
+function getCachedGeoconLogoBuffer(): Buffer | null {
+  if (cachedLogoBuffer !== undefined) return cachedLogoBuffer;
+  const logoPath = resolveGeoconLogoPath();
+  if (!logoPath) {
+    cachedLogoBuffer = null;
+    return null;
+  }
+  try {
+    cachedLogoBuffer = fs.readFileSync(logoPath);
+  } catch {
+    cachedLogoBuffer = null;
+  }
+  return cachedLogoBuffer;
+}
+
 export async function sendInvitationMail(options: {
   to: string;
   subject: string;
@@ -233,12 +249,11 @@ export async function sendInvitationMail(options: {
     return { mode: "dev-log" };
   }
 
-  const logoPath = resolveGeoconLogoPath();
+  const logoBuffer = getCachedGeoconLogoBuffer();
   const attachments: Array<{
     filename: string;
-    path?: string;
     cid?: string;
-    content?: Buffer;
+    content: Buffer;
     contentType?: string;
   }> = [
     {
@@ -247,10 +262,11 @@ export async function sendInvitationMail(options: {
       contentType: options.attachment.contentType,
     },
   ];
-  if (logoPath) {
+  if (logoBuffer) {
     attachments.unshift({
       filename: "geocon-logo.png",
-      path: logoPath,
+      content: logoBuffer,
+      contentType: "image/png",
       cid: "geocon-logo",
     });
   }

@@ -186,7 +186,8 @@ export async function runAdminMutation<TInput>(
       }
 
       return handlerOut;
-    });
+    },
+    { maxWait: 5000, timeout: 25000 });
 
     return NextResponse.json(output.result, {
       status: output.status ?? 200,

@@ -34,17 +34,17 @@ export const INVITATION_CONFIG = {
 } as const;
 
 export function getInvitationLimits() {
-  const batchSizeRaw = Number(process.env.EMAIL_BATCH_SIZE || "10");
-  const delayRaw = Number(process.env.EMAIL_BATCH_DELAY_MS || "1500");
+  const batchSizeRaw = Number(process.env.EMAIL_BATCH_SIZE || "4");
+  const delayRaw = Number(process.env.EMAIL_BATCH_DELAY_MS || "400");
   const dailyRaw = Number(process.env.EMAIL_DAILY_LIMIT || "400");
 
   return {
     batchSize: Number.isFinite(batchSizeRaw)
       ? Math.min(25, Math.max(1, Math.floor(batchSizeRaw)))
-      : 10,
+      : 4,
     batchDelayMs: Number.isFinite(delayRaw)
       ? Math.min(10000, Math.max(0, Math.floor(delayRaw)))
-      : 1500,
+      : 400,
     dailyLimit: Number.isFinite(dailyRaw)
       ? Math.min(5000, Math.max(1, Math.floor(dailyRaw)))
       : 400,

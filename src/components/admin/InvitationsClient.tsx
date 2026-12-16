@@ -202,6 +202,7 @@ export function InvitationsClient({
 
   const [sendConfirmSeg, setSendConfirmSeg] = useState<InvitationSegment | null>(null);
   const [sendAllModalOpen, setSendAllModalOpen] = useState(false);
+  const [sendAllError, setSendAllError] = useState<string | null>(null);
   const [typedConfirm, setTypedConfirm] = useState("");
   const [creatingCampaign, setCreatingCampaign] = useState(false);
   const [testSendingSeg, setTestSendingSeg] = useState<InvitationSegment | null>(null);
@@ -360,10 +361,15 @@ export function InvitationsClient({
 
         if (json.done) {
           outcome = "DONE";
+          if (json.status === "PARTIAL") {
+            setRunnerPausedMessage(
+              `Batch finished with ${json.counts?.failed ?? json.batchFailed ?? "some"} failed delivery/deliveries. Open Campaign History Details to inspect the exact SMTP error or Retry Failed.`
+            );
+          }
           if (!opts?.silentSuccessToast) {
             showToast(
               json.status === "PARTIAL"
-                ? "Campaign finished with some failed deliveries. You can retry failed rows below."
+                ? "Campaign finished with some failed deliveries. Check Campaign History Details below."
                 : "Invitation campaign completed successfully.",
               json.status === "PARTIAL" ? "info" : "success"
             );
@@ -393,34 +399,46 @@ export function InvitationsClient({
     }
   };
 
-  const handleConfirmSendAll = async () => {
+  const handleConfirmSendAll = async (confirmOverride?: string) => {
+    const confirmCode = (confirmOverride ?? typedConfirm).trim().toUpperCase();
+    if (confirmCode !== "SEND") {
+      setSendAllError('Please type "SEND" to confirm dispatching emails.');
+      return;
+    }
+
     setCreatingCampaign(true);
+    setSendAllError(null);
     try {
       const res = await apiFetch("/api/admin/invitations/send-all", {
         method: "POST",
         body: JSON.stringify({
           subjects,
           includeAlreadySent: false,
-          confirmText: typedConfirm.trim(),
+          confirmText: confirmCode,
         }),
       });
       const json = await res.json();
 
       if (res.status === 403 && json.code === "STEP_UP_REQUIRED") {
+        setSendAllModalOpen(false);
         setStepUpLabel("Send all approved participant invitations");
         setPendingRetry(() => async () => {
-          await handleConfirmSendAll();
+          await handleConfirmSendAll(confirmCode);
         });
         setStepUpOpen(true);
         return;
       }
 
       if (!res.ok) {
-        showToast(json.error || "Unable to start all-segment dispatch.", "error");
+        const errMsg = json.error || "Unable to start all-segment dispatch.";
+        setSendAllError(errMsg);
+        setSendAllModalOpen(true);
+        showToast(errMsg, "error");
         return;
       }
 
       setSendAllModalOpen(false);
+      setSendAllError(null);
       setTypedConfirm("");
       showToast(json.message || "Dispatch started for all approved applicants.", "success");
       await loadData(false);
@@ -428,7 +446,10 @@ export function InvitationsClient({
         await runCampaignQueue(json.campaignIds);
       }
     } catch {
-      showToast("Network error while starting bulk dispatch.", "error");
+      const errMsg = "Network error while starting bulk dispatch.";
+      setSendAllError(errMsg);
+      setSendAllModalOpen(true);
+      showToast(errMsg, "error");
     } finally {
       setCreatingCampaign(false);
     }
@@ -564,9 +585,10 @@ export function InvitationsClient({
     });
   };
 
-  const activeCampaign = campaigns.find(
+  const activeCampaigns = campaigns.filter(
     (c) => c.status === "SENDING" || c.status === "DRAFT"
   );
+  const activeCampaign = activeCampaigns[0];
 
   const totalRemainingAllSegments = segments
     ? INVITATION_SEGMENTS.reduce((sum, seg) => sum + segments[seg].remainingCount, 0)
@@ -722,6 +744,7 @@ export function InvitationsClient({
               }
               onClick={() => {
                 setTypedConfirm("");
+                setSendAllError(null);
                 setSendAllModalOpen(true);
               }}
               className="btn-touch h-11 whitespace-nowrap rounded-full bg-gold text-navy px-6 text-xs sm:text-sm font-heading font-extrabold hover:bg-gold-light transition disabled:opacity-50"
@@ -782,11 +805,22 @@ export function InvitationsClient({
                 <button
                   type="button"
                   disabled={!attachment?.valid}
-                  onClick={() => runCampaignBatches(activeCampaign.id)}
+                  onClick={() =>
+                    runCampaignQueue(
+                      activeCampaigns
+                        .filter((c) => c.counts.pending > 0 || c.counts.sending > 0)
+                        .map((c) => c.id)
+                        .concat(
+                          activeCampaigns
+                            .filter((c) => c.counts.pending === 0 && c.counts.sending === 0)
+                            .map((c) => c.id)
+                        )
+                    )
+                  }
                   className="btn-touch h-10 whitespace-nowrap rounded-full bg-gold text-navy hover:bg-gold-light px-4 text-xs font-heading font-extrabold disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5 shrink-0" />
-                  Resume Sending
+                  {activeCampaigns.length > 1 ? "Resume All Sending" : "Resume Sending"}
                 </button>
               )}
               <button
@@ -1497,7 +1531,7 @@ export function InvitationsClient({
               <input
                 type="text"
                 value={typedConfirm}
-                onChange={(e) => setTypedConfirm(e.target.value)}
+                onChange={(e) => setTypedConfirm(e.target.value.toUpperCase())}
                 placeholder="SEND"
                 className="w-full rounded-xl border border-ice-border px-3.5 py-2 text-sm font-mono uppercase focus:border-teal focus:outline-none"
               />
@@ -1685,14 +1719,30 @@ export function InvitationsClient({
             </span>
           </div>
 
+          {sendAllError && (
+            <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+              {sendAllError}
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-heading font-bold text-navy mb-1">
               Type <code>SEND</code> to confirm dispatch:
             </label>
             <input
               type="text"
+              autoFocus
               value={typedConfirm}
-              onChange={(e) => setTypedConfirm(e.target.value)}
+              onChange={(e) => {
+                setTypedConfirm(e.target.value.toUpperCase());
+                if (sendAllError) setSendAllError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && typedConfirm.trim().toUpperCase() === "SEND" && !creatingCampaign) {
+                  e.preventDefault();
+                  void handleConfirmSendAll();
+                }
+              }}
               placeholder="SEND"
               className="w-full rounded-xl border border-ice-border px-3.5 py-2 text-sm font-mono uppercase focus:border-teal focus:outline-none"
             />
@@ -1701,15 +1751,22 @@ export function InvitationsClient({
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setSendAllModalOpen(false)}
+              onClick={() => {
+                setSendAllModalOpen(false);
+                setSendAllError(null);
+              }}
               className="btn-touch h-10 whitespace-nowrap rounded-full border border-ice-border px-5 text-xs text-navy"
             >
               Cancel
             </button>
             <button
               type="button"
-              disabled={creatingCampaign || typedConfirm.trim() !== "SEND" || totalRemainingAllSegments === 0}
-              onClick={handleConfirmSendAll}
+              disabled={
+                creatingCampaign ||
+                typedConfirm.trim().toUpperCase() !== "SEND" ||
+                totalRemainingAllSegments === 0
+              }
+              onClick={() => void handleConfirmSendAll()}
               className="btn-touch h-10 whitespace-nowrap rounded-full bg-gold text-navy px-5 text-xs font-heading font-extrabold hover:bg-gold-light disabled:opacity-50"
             >
               {creatingCampaign ? (
