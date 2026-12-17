@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, Compass, FileText, GraduationCap, MapPin } from "
 import { ABOUT_COPY, CATEGORY_LABELS, FOCAL_THEMES, GOLDEN_JUBILEE_COPY } from "@/data/conference";
 import { getSiteSettings } from "@/lib/settings";
 import { HeroSection } from "@/components/home/HeroSection";
+import { SpeakerPostersCarousel } from "@/components/home/SpeakerPostersCarousel";
 import { NoBreakUniversity } from "@/components/ui/NoBreakUniversity";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export default async function HomePage() {
   return (
     <div>
       <HeroSection deadlineLabel={importantDates.abstractDeadlineLabel} />
+
+      <SpeakerPostersCarousel />
 
       {/* Golden Jubilee Introduction + Milestones */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8 sm:space-y-12">
