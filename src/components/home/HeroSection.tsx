@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "@/config/site";
 import { CONFERENCE_INFO } from "@/data/conference";
 import { GoldenJubileeBadge } from "@/components/home/GoldenJubileeBadge";
 import { HeroEventsShowcase } from "@/components/home/HeroEventsShowcase";
-import { SpeakerPostersCarousel } from "@/components/home/SpeakerPostersCarousel";
+import { ValedictoryPosterCard } from "@/components/home/ValedictoryPosterCard";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const JUBILEE_SPARKLES = [
@@ -194,8 +194,8 @@ export function HeroSection({ deadlineLabel }: { deadlineLabel: string }) {
         {/* Display-Only Conference Event Highlights */}
         <HeroEventsShowcase />
 
-        {/* Plenary, Panel & Invited Speaker Posters */}
-        <SpeakerPostersCarousel embeddedInHero />
+        {/* Valedictory Function Poster */}
+        <ValedictoryPosterCard />
       </div>
     </section>
   );
